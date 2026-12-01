@@ -14,7 +14,7 @@
   min-height: var(--k5-control-h);
   padding: 0.1875rem var(--k5-space-8) 0.1875rem var(--k5-space-1);
   border: 1px solid transparent;
-  border-radius: var(--k5-radius);
+  border-radius: var(--k5-radius-control);
   background: var(--k5-field);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23828282' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
   background-position: right var(--k5-space-3) center;

@@ -8,7 +8,7 @@
   min-width: 0;
   height: var(--_h);
   border: 1px solid transparent;
-  border-radius: var(--k5-radius);
+  border-radius: var(--k5-radius-control);
   background: var(--k5-field);
   box-shadow: 0 0 0 1px var(--_ring);
   overflow: hidden;
@@ -16,7 +16,7 @@
 }
 .k5-number--sm {
   --_h: var(--k5-control-h-sm);
-  border-radius: calc(var(--k5-radius) - 2px);
+  border-radius: var(--k5-radius-control);
 }
 .k5-number--lg {
   --_h: var(--k5-control-h-lg);

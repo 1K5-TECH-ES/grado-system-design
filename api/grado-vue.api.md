@@ -747,6 +747,7 @@ function
   selected: Boolean
   tone: String
   trend: Array
+  unit: String
   value: String | Number  // obligatoria
 ```
 
@@ -914,6 +915,7 @@ emits: update:modelValue
 
 ```ts
   as: String  // con valor por defecto
+  eyebrow: String
   subtitle: String
   title: String  // obligatoria
   variant: String

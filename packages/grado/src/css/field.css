@@ -1,5 +1,5 @@
-/* Campo (0.10 «Calidez»): etiqueta de 14 px, control blanco con anillo en vez de borde, radio de
-   12 px y foco con halo. El borde transparente solo se ve en alto contraste, donde no hay sombras. */
+/* Campo (0.10 «Calidez»), como los formularios de telli: etiqueta de 14 px a peso normal, control
+   blanco en píldora con anillo en vez de borde (el área de texto, radio de 20 px) y foco con halo. El borde transparente solo se ve en alto contraste, donde no hay sombras. */
 /* align-content: start. Si la fila de una rejilla estira el campo (un Select junto a un
    Textarea), el espacio sobrante no se reparte entre la etiqueta y el control. */
 .k5-field {
@@ -9,13 +9,14 @@
   min-width: 0;
 }
 .k5-field__label {
-  color: var(--k5-foreground);
+  color: color-mix(in srgb, var(--k5-foreground) 80%, transparent);
   font-size: var(--k5-text-ui);
-  font-weight: var(--k5-weight-medium);
+  font-weight: var(--k5-weight-regular);
+  letter-spacing: 0.025em;
 }
 .k5-field__required {
   margin-left: var(--k5-space-0-5);
-  color: var(--k5-destructive-text);
+  color: var(--k5-muted-foreground);
 }
 .k5-field__hint,
 .k5-field__error {
@@ -41,7 +42,7 @@
   height: var(--_h);
   padding: 0 var(--k5-space-3-5);
   border: 1px solid transparent;
-  border-radius: var(--k5-radius);
+  border-radius: var(--k5-radius-control);
   background: var(--k5-field);
   box-shadow: 0 0 0 1px var(--_ring);
   transition: box-shadow var(--k5-duration-fast);
@@ -65,7 +66,6 @@
 .k5-input-wrap--sm {
   --_h: var(--k5-control-h-sm);
   padding: 0 var(--k5-space-3);
-  border-radius: calc(var(--k5-radius) - 2px);
   font-size: var(--k5-text-small);
 }
 .k5-input--lg,
@@ -75,7 +75,8 @@
 .k5-textarea {
   height: auto;
   min-height: 5rem;
-  padding: var(--k5-space-2) var(--k5-space-3-5);
+  padding: var(--k5-space-2-5) var(--k5-space-3-5);
+  border-radius: var(--k5-radius-lg);
   resize: vertical;
 }
 .k5-select {

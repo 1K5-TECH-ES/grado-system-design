@@ -1,8 +1,8 @@
-/* Tarjeta: superficie blanca sobre el blanco roto de la página, con sombra de anillo en vez de
-   borde y radio de 16 px. La variante alert marca el problema con el anillo, no con el fondo. */
+/* Tarjeta, como las de telli: superficie blanca sobre el blanco roto de la página, solo con un
+   anillo de 1 px al 8 % en vez de borde, radio de 20 px y 24 px de relleno. La variante alert marca el problema con el anillo, no con el fondo. */
 .k5-card {
   overflow: hidden;
-  border-radius: var(--k5-radius-panel);
+  border-radius: var(--k5-radius-lg);
   background: var(--k5-card);
   color: var(--k5-card-foreground);
   box-shadow: var(--k5-shadow-card);
@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--k5-space-1);
-  padding: var(--k5-space-5);
+  padding: var(--k5-space-6);
 }
 .k5-card__title {
   display: flex;
@@ -44,7 +44,7 @@
   line-height: var(--k5-leading-ui);
 }
 .k5-card__content {
-  padding: var(--k5-space-5);
+  padding: var(--k5-space-6);
 }
 .k5-card__header + .k5-card__content {
   padding-top: 0;
@@ -54,5 +54,5 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--k5-space-2);
-  padding: 0 var(--k5-space-5) var(--k5-space-5);
+  padding: 0 var(--k5-space-6) var(--k5-space-6);
 }

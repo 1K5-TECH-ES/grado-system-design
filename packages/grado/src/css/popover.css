@@ -28,7 +28,7 @@
   margin-top: var(--k5-space-1-5);
   padding: var(--k5-space-4);
   border: 1px solid transparent;
-  border-radius: var(--k5-radius);
+  border-radius: var(--k5-radius-panel);
   background: var(--k5-popover);
   color: var(--k5-popover-foreground);
   box-shadow: var(--k5-shadow-popover);

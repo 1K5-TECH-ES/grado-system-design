@@ -1,23 +1,25 @@
-/* Separator (0.10 «Calidez»): filete de 1 px en el color de borde cálido, horizontal o vertical,
-   con un texto opcional en el centro («o») en gris terciario. */
+/* Separator (0.10 «Calidez»): filete discontinuo de 1 px en el color de borde cálido, como los de
+   telli, horizontal o vertical, con un texto opcional en el centro («o») en gris terciario. */
 .k5-separator {
   flex-shrink: 0;
   width: 100%;
-  height: var(--k5-border-width);
-  background: var(--k5-border);
+  height: 0;
+  border-top: var(--k5-border-width) dashed var(--k5-border);
 }
 .k5-separator--vertical {
   align-self: stretch;
-  width: var(--k5-border-width);
+  width: 0;
   height: auto;
   min-height: 1rem;
+  border-top: 0;
+  border-left: var(--k5-border-width) dashed var(--k5-border);
 }
 .k5-separator--label {
   display: flex;
   align-items: center;
   gap: var(--k5-space-3);
   height: auto;
-  background: none;
+  border: 0;
   color: var(--k5-tertiary-foreground);
   font-size: var(--k5-text-caption);
   line-height: var(--k5-leading-caption);
@@ -29,8 +31,7 @@
 .k5-separator--label::after {
   content: '';
   flex: 1;
-  height: var(--k5-border-width);
-  background: var(--k5-border);
+  border-top: var(--k5-border-width) dashed var(--k5-border);
 }
 .k5-separator--vertical.k5-separator--label {
   flex-direction: column;
@@ -38,6 +39,6 @@
 }
 .k5-separator--vertical.k5-separator--label::before,
 .k5-separator--vertical.k5-separator--label::after {
-  width: var(--k5-border-width);
-  height: auto;
+  border-top: 0;
+  border-left: var(--k5-border-width) dashed var(--k5-border);
 }

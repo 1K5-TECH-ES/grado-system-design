@@ -897,6 +897,7 @@ ref: HTMLElement · admite además los atributos HTML de ese elemento
   selected?: boolean
   tone?: KpiTone
   trend?: number[]
+  unit?: string
   value: ReactNode
 ```
 
@@ -1097,6 +1098,7 @@ ref: HTMLElement · admite además los atributos HTML de ese elemento
 ```ts
   actions?: ReactNode
   as?: "h2" | "h1"
+  eyebrow?: ReactNode
   subtitle?: ReactNode
   title: ReactNode
   variant?: "default" | "bar"

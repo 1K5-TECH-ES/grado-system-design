@@ -44,6 +44,24 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - `Accordion`: filas de 56 px con filete, pregunta de 16 px y el chevrón a la derecha. `Stepper`: barras de 3 px, la del paso actual a medias. `Pagination`: botones redondos y la página actual en blanco con anillo. `Calendar`: días redondos, el elegido en berenjena y hoy con anillo berenjena.
 - `Progress`, `Meter`, gráficos, `EnergyFlow`, `BatteryLevel`, `Timeline`, `FileUpload`, `EmptyState`, `Breadcrumbs`, `FilterBar`, `Kbd`, `Skeleton` y los componentes de `labs`: mismos ajustes de peso, radio y superficies.
 
+### Pulido frente a telli.com
+
+Comparado pieza a pieza con capturas y estilos calculados de telli.com:
+
+- Filetes interiores discontinuos, como los de telli: tablas, acordeón, `Separator`, separadores de menú, `KpiGroup`, `PageHeader bar`, `CommandPalette`, `Timeline` y `Tabs line`.
+- `Input`, `Select`, `NumberInput`, `MultiSelect` y `PhoneInput` en píldora; `Textarea` con radio de 20 px. Etiqueta de 14 px a peso normal en el color del texto al 80 %, con +0,025em, y el asterisco de obligatorio en gris.
+- `Table` y `DataTable`: caja blanca y cuadrada con rejilla discontinua (filas, columnas y contorno), cabecera en texto normal de peso medio y celdas de 16 × 20 px. Sin filete junto a la casilla y las acciones.
+- `Accordion`: pregunta de 20 px a peso normal y un + que gira a × al abrir (dibujado con CSS; el chevron del HTML queda oculto). Respuesta en gris a 16 px.
+- `Tabs`: sin carril. Las inactivas en gris y la elegida en blanco con un contorno fino.
+- `Stepper`: en fila, con el número en un círculo de 18 px (berenjena en el actual, check en los hechos) y un guion corto entre pasos.
+- `Card`: radio de 20 px, 24 px de relleno y solo el anillo al 8 % (`--k5-shadow-card` deja la sombra de 1 px).
+- Menús, listas y `Popover`: radio de 16 px y fondo blanco roto (`--k5-popover` pasa a `#FCFAF5` en claro).
+- `PageHeader`: prop nueva `eyebrow`, el antetítulo en mayúsculas pequeñas sobre el título que telli pone en cada sección.
+- `Kpi`: prop nueva `unit`. La unidad va en sans pequeña y gris junto a la cifra en serif («412 kWh»).
+- `--k5-shadow-popover` añade el brillo interior blanco de 1 px de los menús de telli.
+- `EmptyState`: título en serif de 24 px a peso normal, como la página 404 de telli (en `compact`, sans).
+- El gris del texto inactivo de telli (60 %) no llega a AA: las pestañas y los pasos inactivos usan `--k5-muted-foreground`.
+
 ### Web y herramientas
 
 - La web abre con el único diseño: sin selector de tema, solo claro y oscuro. La portada presenta «Calidez»; Fundamentos enseña neutros, sombras de anillo, radios y la serif; Instalación explica un diseño y dos modos.

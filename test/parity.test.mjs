@@ -140,6 +140,19 @@ const SCENARIOS = {
         ],
       }),
   ],
+  'antetítulo y unidad (0.10)': [
+    r(
+      'div',
+      null,
+      r(R.PageHeader, { eyebrow: 'Autoconsumo', title: 'Instalaciones' }),
+      r(R.Kpi, { label: 'Producción', value: '412', unit: 'kWh' }),
+    ),
+    () =>
+      h('div', null, [
+        h(V.PageHeader, { eyebrow: 'Autoconsumo', title: 'Instalaciones' }),
+        h(V.Kpi, { label: 'Producción', value: '412', unit: 'kWh' }),
+      ]),
+  ],
   'indicadores en tira': [
     r(R.KpiGroup, { variant: 'strip' }, r(R.Kpi, { label: 'Abiertos', value: '128' })),
     () => h(V.KpiGroup, { variant: 'strip' }, () => h(V.Kpi, { label: 'Abiertos', value: '128' })),

@@ -51,6 +51,11 @@ th[aria-sort] .k5-data-table__sort {
   width: 1px;
   padding-right: 0;
 }
+/* La casilla y las acciones van pegadas a su columna: sin filete vertical a su lado. */
+.k5-table .k5-data-table__check + :is(th, td),
+.k5-table .k5-data-table__actions {
+  border-left: 0;
+}
 .k5-data-table__check .k5-checkbox {
   display: block;
   margin: 0;
@@ -121,7 +126,7 @@ th[aria-sort] .k5-data-table__sort {
   font-weight: var(--k5-weight-medium);
 }
 .k5-table .k5-data-table__group + .k5-data-table__group .k5-data-table__group-row th {
-  border-top: 1px solid var(--k5-border);
+  border-top: 1px dashed var(--k5-border);
 }
 .k5-data-table__group-toggle {
   display: flex;
@@ -129,7 +134,7 @@ th[aria-sort] .k5-data-table__sort {
   gap: var(--k5-space-2);
   width: 100%;
   min-height: var(--k5-control-h);
-  padding: 0 var(--k5-space-3);
+  padding: 0 var(--k5-space-5);
   border: 0;
   background: transparent;
   color: inherit;

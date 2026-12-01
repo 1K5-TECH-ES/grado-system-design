@@ -127,7 +127,7 @@ const WARM = {
     background: [0.196, 0.0042, 85],
     foreground: [0.958, 0.007, 89],
     card: [0.231, 0.0041, 85],
-    popover: [0.248, 0.004, 85],
+    raised: [0.248, 0.004, 85],
     secondary: [0.281, 0.0056, 92],
     muted: [0.264, 0.0057, 92],
     'muted-foreground': [0.733, 0.014, 82],
@@ -347,7 +347,8 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     foreground: lightFg,
     card: WHITE,
     'card-foreground': lightFg,
-    popover: WHITE,
+    // Menús y popovers en el blanco roto de la página, como el menú de telli.
+    popover: lightBg,
     'popover-foreground': lightFg,
     primary,
     'primary-foreground': onPrimary,
@@ -388,7 +389,9 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
   const darkCard = warm('dark', 'card')
   const darkFg = warm('dark', 'foreground')
   const darkMuted = warm('dark', 'muted')
-  const darkPopover = warm('dark', 'popover')
+  const darkPopover = darkCard
+  // Sección activa de la barra lateral: un punto por encima de la tarjeta.
+  const darkRaised = warm('dark', 'raised')
   // El principal oscuro es una versión clara y suave del de serie (con la berenjena, #C39BDB
   // aprox.) y se aclara más si su texto no llega al mínimo.
   const darkTone = (light) => fromHsl(h, Math.min(ps, 47), light)
@@ -434,7 +437,7 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     'sidebar-foreground': darkFg,
     'sidebar-primary': darkPrimary,
     'sidebar-primary-foreground': onColor(darkPrimary),
-    'sidebar-accent': darkPopover,
+    'sidebar-accent': darkRaised,
     'sidebar-accent-foreground': darkFg,
     'sidebar-border': warm('dark', 'sidebar-border'),
     'sidebar-ring': darkPrimary,

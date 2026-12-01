@@ -9,7 +9,7 @@
   position: relative;
   margin-left: 0.3125rem;
   padding: 0 0 var(--k5-space-5) var(--k5-space-5);
-  border-left: 1px solid var(--k5-border);
+  border-left: 1px dashed var(--k5-border);
   font-size: var(--k5-text-ui);
   line-height: var(--k5-leading-ui);
 }

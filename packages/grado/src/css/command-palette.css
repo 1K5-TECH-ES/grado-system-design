@@ -17,7 +17,7 @@
   align-items: center;
   gap: var(--k5-space-2);
   padding: 0 var(--k5-space-4);
-  border-bottom: 1px solid var(--k5-border);
+  border-bottom: 1px dashed var(--k5-border);
 }
 .k5-command__search > svg {
   width: 1rem;
@@ -124,7 +124,7 @@
   align-items: center;
   height: 2.125rem;
   padding: 0 var(--k5-space-3-5);
-  border-top: 1px solid var(--k5-border);
+  border-top: 1px dashed var(--k5-border);
   color: var(--k5-tertiary-foreground);
   font-size: var(--k5-text-caption);
 }

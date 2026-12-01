@@ -1,16 +1,14 @@
-/* Tabla (0.10 «Calidez»): caja blanca con sombra de anillo y radio de panel, cabecera en
-   mayúsculas pequeñas, filas de 48 px separadas por un filete y fondo arena al pasar.
-   k5-table-wrap--plain quita la caja cuando la tabla ya está en un panel. */
+/* Tabla (0.10 «Calidez»), como las de telli: caja blanca y cuadrada, rejilla de filetes discontinuos
+   (filas, columnas y contorno), cabecera en texto normal de peso medio y celdas de 16 × 20 px de
+   relleno. k5-table-wrap--plain quita la caja y el contorno cuando la tabla ya está en un panel. */
 .k5-table-wrap {
   overflow-x: auto;
-  border-radius: var(--k5-radius-panel);
+  border: 1px dashed var(--k5-border);
   background: var(--k5-card);
-  box-shadow: var(--k5-shadow-card);
 }
 .k5-table-wrap--plain {
-  border-radius: 0;
+  border: 0;
   background: transparent;
-  box-shadow: none;
 }
 .k5-table {
   width: 100%;
@@ -19,44 +17,42 @@
   font-size: var(--k5-text-ui);
 }
 .k5-table caption {
-  padding: var(--k5-space-4) var(--k5-space-4) var(--k5-space-2);
+  padding: var(--k5-space-5) var(--k5-space-5) var(--k5-space-3);
   color: var(--k5-foreground);
   font-size: var(--k5-text-lead);
   font-weight: var(--k5-weight-medium);
   letter-spacing: -0.01em;
   text-align: left;
 }
+.k5-table th,
+.k5-table td {
+  padding: var(--k5-space-2) var(--k5-space-5);
+  border-left: 1px dashed var(--k5-border);
+  vertical-align: middle;
+}
+.k5-table :is(th, td):first-child {
+  border-left: 0;
+}
 .k5-table th {
-  height: var(--k5-control-h-lg);
-  padding: var(--k5-space-1) var(--k5-space-3);
-  border-bottom: 1px solid var(--k5-border);
-  color: var(--k5-tertiary-foreground);
-  font-size: var(--k5-text-caption);
+  height: calc(var(--k5-row-h) + var(--k5-space-4));
+  border-bottom: 1px dashed var(--k5-border);
+  color: var(--k5-foreground);
   font-weight: var(--k5-weight-medium);
-  letter-spacing: var(--k5-tracking-caps);
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .k5-table td {
   height: var(--k5-row-h);
-  padding: var(--k5-space-1-5) var(--k5-space-3);
-  border-top: 1px solid var(--k5-border);
-  vertical-align: middle;
+  border-top: 1px dashed var(--k5-border);
   transition: background-color var(--k5-duration-fast);
 }
-/* La cabecera de fila (<th scope="row">) es una celda más, con el nombre en peso medium. */
+/* La cabecera de fila (<th scope="row">) es una celda más, con el nombre en peso medio. */
 .k5-table tbody th,
 .k5-table tfoot th {
   height: var(--k5-row-h);
-  border-top: 1px solid var(--k5-border);
+  border-top: 1px dashed var(--k5-border);
   border-bottom: 0;
   color: inherit;
-  font-size: inherit;
-  font-weight: var(--k5-weight-medium);
-  letter-spacing: normal;
-  text-transform: none;
-  vertical-align: middle;
   white-space: normal;
 }
 .k5-table tbody tr:first-child td,
@@ -74,5 +70,5 @@
 .k5-table--compact th,
 .k5-table--compact td {
   height: var(--k5-control-h);
-  padding: var(--k5-space-1) var(--k5-space-2-5);
+  padding: var(--k5-space-1) var(--k5-space-3);
 }
