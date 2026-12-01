@@ -1,5 +1,5 @@
-/* Historial: línea vertical de 1 px con un punto por evento. El punto es gris salvo que el evento
-   tenga tono (un solo acento por vista); la fecha va en gris terciario. */
+/* Historial (0.10 «Calidez»): filete vertical de 1 px con un punto de 6 px por evento, gris salvo
+   que el evento tenga tono; la fecha en gris terciario y el comentario en una caja arena. */
 .k5-timeline {
   margin: 0;
   padding: 0;
@@ -19,13 +19,13 @@
 }
 .k5-timeline__dot {
   position: absolute;
-  top: 0.3125rem;
-  left: -0.3125rem;
-  width: 0.5625rem;
-  height: 0.5625rem;
+  top: 0.4375rem;
+  left: -0.25rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border-radius: 50%;
-  background: var(--k5-muted-foreground);
-  box-shadow: 0 0 0 3px var(--k5-background);
+  background: var(--k5-tertiary-foreground);
+  box-shadow: 0 0 0 3px var(--k5-card);
 }
 .k5-timeline__dot--success {
   background: var(--k5-success);
@@ -66,7 +66,7 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
-  background: var(--k5-background);
+  background: var(--k5-card);
 }
 .k5-timeline__icon .k5-status__dot {
   width: 0.875rem;
@@ -83,9 +83,9 @@
 }
 .k5-timeline__comment {
   margin: var(--k5-space-1-5) 0 0;
-  padding: var(--k5-space-2-5) var(--k5-space-3);
-  border: 1px solid var(--k5-border);
+  padding: var(--k5-space-2-5) var(--k5-space-3-5);
   border-radius: var(--k5-radius);
+  background: var(--k5-muted);
   color: var(--k5-foreground);
   overflow-wrap: anywhere;
 }

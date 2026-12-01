@@ -169,10 +169,9 @@ import App from './App.vue';
 
 createApp(App).use(Grado, { locale: 'de-DE', messages: de }).mount('#app');`
 
-const themeOptions = [
-  ['Consola', 'Herramientas internas', 'sin atributo'],
-  ['Marca', 'Lo que ve el cliente', 'data-k5-theme="marca"'],
-  ['Campo', 'Técnicos al sol: 7 : 1 y controles de 44 px. Carga además @1k5-tech-es/grado/themes/campo.css', 'data-k5-theme="campo"'],
+const modeOptions = [
+  ['Claro', 'Por defecto: blanco roto cálido y tarjetas blancas', 'sin atributo'],
+  ['Oscuro', 'En <html> o en cualquier contenedor', 'class="dark"'],
 ]
 const migration = [
   ['Empieza por los tokens', 'Reemplaza las variables equivalentes y revisa los colores escritos directamente.'],
@@ -353,7 +352,6 @@ export default function Installation() {
         P('Importa los estilos una sola vez. Elige la opción que use tu aplicación.'),
         h(G.Tabs, {
           label: 'Configuración de estilos',
-          variant: 'pill',
           items: [
             {
               value: 'tailwind4',
@@ -434,7 +432,8 @@ export default function Installation() {
                   {
                     term: 'fonts.css',
                     mono: true,
-                    description: 'Inter en 400, 500, 600 y 700. Si tu app ya carga Inter, no lo importes.',
+                    description:
+                      'Inter (100 a 900) para la interfaz y Newsreader (200 a 800) para los titulares, las dos como fuentes variables. Si tu app ya carga las dos, no lo importes.',
                   },
                 ],
               }),
@@ -444,14 +443,17 @@ export default function Installation() {
       ),
       h(
         Step,
-        { id: 'temas', number: 4, title: 'Elige tu tema' },
+        { id: 'modo', number: 4, title: 'Un diseño, dos modos' },
         P(
-          '**Consola** es el tema por defecto. Activa **Marca** en el documento o en un contenedor. El modo oscuro se controla con la clase `dark` o el atributo `data-theme="dark"`.',
+          'Grado tiene un solo diseño desde 0.10, «Calidez»: blanco roto cálido, titulares en serif, controles en píldora y sombras de anillo en vez de bordes. No hay tema que elegir ni atributo que poner: con `tokens.css` y `grado.css` ya se ve así.',
+        ),
+        P(
+          'El modo oscuro se activa con la clase `dark` o con el atributo `data-theme="dark"`, en `<html>` o en cualquier contenedor. Al imprimir, siempre sale el claro.',
         ),
         h(
           G.Grid,
           { columns: 3 },
-          themeOptions.map(([title, use, attribute]) =>
+          modeOptions.map(([title, use, attribute]) =>
             h(
               G.Card,
               { key: title, variant: 'plain', className: 'docs-option' },
@@ -464,23 +466,25 @@ export default function Installation() {
             G.Card,
             { variant: 'plain', className: 'docs-option' },
             h(G.Text, { weight: 'semibold' }, 'Tu tema'),
-            h(G.Text, { size: 'small', tone: 'muted' }, 'Tus colores sobre cualquiera de ellos'),
+            h(G.Text, { size: 'small', tone: 'muted' }, 'Tu principal, tu acento y tu fuente, en claro y en oscuro'),
             h(TextLink, { to: '/personalizar' }, 'Crear en Personalizar'),
           ),
         ),
-        h(CodeBlock, { code: '<html lang="es" data-k5-theme="marca" class="dark">', label: 'Marca · modo oscuro' }),
-        P('Para crear componentes propios, utiliza los tokens semánticos. Así responderán al tema y al modo de color:'),
+        h(CodeBlock, { code: '<html lang="es" class="dark">', label: 'Modo oscuro' }),
+        P(
+          'Para crear componentes propios, utiliza los tokens semánticos. Así responderán al modo de color y a tu tema. Lo suelto lleva sombra de anillo, no borde:',
+        ),
         h(CodeBlock, {
           code: `.mi-panel {
   background: var(--k5-card);
   color: var(--k5-card-foreground);
-  border: 1px solid var(--k5-border);
   border-radius: var(--k5-radius-panel);
+  box-shadow: var(--k5-shadow-card);
 }`,
           label: 'CSS',
         }),
         P(
-          'Los tokens de marca como `--k5-mint` son constantes. Los semánticos como `--k5-primary` cambian con el tema. Para gráficos también puedes importar `themes` desde `@1k5-tech-es/grado/tokens`.',
+          'Los tokens de marca como `--k5-mint` son constantes. Los semánticos como `--k5-primary` cambian con el modo y con tu tema. Para gráficos también puedes importar `themes` desde `@1k5-tech-es/grado/tokens`: `themes.grado.light` y `themes.grado.dark`.',
         ),
       ),
       h(
@@ -545,7 +549,7 @@ export default function Installation() {
         h(
           G.Alert,
           { tone: 'info', title: 'Estado de accesibilidad' },
-          'Todas las combinaciones de color llegan a 4,5 : 1 en los dos temas y los dos modos, y axe-core revisa cada componente en el navegador con React y con Vue. Las comprobaciones automáticas no sustituyen a una revisión con personas ni equivalen a una certificación.',
+          'Todas las combinaciones de color llegan a 4,5 : 1 en los dos modos, y axe-core revisa cada componente en el navegador con React y con Vue. Las comprobaciones automáticas no sustituyen a una revisión con personas ni equivalen a una certificación.',
         ),
       ),
       h(

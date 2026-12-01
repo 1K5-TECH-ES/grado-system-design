@@ -1,4 +1,4 @@
-/* CopyButton: botón ghost que copia un texto y confirma con una marca durante 2 s. */
+/* CopyButton: botón ghost redondo que copia un texto y confirma con una marca verde durante 2 s. */
 .k5-copy {
   display: inline-flex;
   align-items: center;

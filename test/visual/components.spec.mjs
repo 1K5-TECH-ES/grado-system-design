@@ -1,5 +1,5 @@
 // Una captura por componente: la vista previa real de cada ficha de /componentes en la web,
-// en los tres temas y los dos modos. Si cambia un componente, falla solo su captura y
+// en claro y en oscuro (un único diseño desde 0.10). Si cambia un componente, falla solo su captura y
 // Playwright deja la diferencia en test-results/. La web la sirve playwright.config.mjs.
 // Para regenerar: npm run test:visual:docker -- --update-snapshots (misma imagen que el CI).
 import { test, expect } from '@playwright/test'
@@ -10,20 +10,14 @@ test.use({ viewport: { width: 1280, height: 2000 } })
 // Fecha fija: calendarios, «hoy» y la franja actual de PriceChart salen siempre igual.
 const NOW = new Date('2026-10-16T10:30:00+02:00')
 
-async function openComponents(page, theme, mode) {
-  await page.addInitScript(
-    ([theme, mode]) => {
-      localStorage.setItem('grado-docs-tema-0.9', theme)
-      localStorage.setItem('grado-docs-mode', mode)
-    },
-    [theme, mode],
-  )
+async function openComponents(page, mode) {
+  await page.addInitScript((mode) => localStorage.setItem('grado-docs-mode', mode), mode)
   await page.clock.setFixedTime(NOW)
   await page.goto('/componentes')
   await expect(page.locator('.docs-component').first()).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   expect(await page.evaluate(() => document.fonts.check('600 14px Inter'))).toBe(true)
-  expect(await page.evaluate(() => document.documentElement.dataset.k5Theme)).toBe(theme)
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(mode === 'dark')
   // La vista previa que se captura sale de su sitio y va arriba a la izquierda, con un ancho
   // fijo: así la captura no depende de lo que haya encima en la página (una línea más en una
   // guía movía todo una fracción de píxel y cambiaba el suavizado de todas las capturas). La
@@ -44,25 +38,23 @@ async function isolate(page, id) {
   return page.locator(`#${id} .demo-preview`)
 }
 
-for (const theme of ['consola', 'marca', 'campo']) {
-  for (const mode of ['light', 'dark']) {
-    test(`componentes · ${theme} · ${mode}`, async ({ page }) => {
-      test.setTimeout(240_000)
-      await openComponents(page, theme, mode)
-      const ids = await page.locator('.docs-component').evaluateAll((sections) => sections.map((s) => s.id))
-      expect(ids.length).toBeGreaterThan(80)
-      for (const id of ids) {
-        const preview = await isolate(page, id)
-        // Soft: una diferencia no esconde las de los demás componentes.
-        await expect.soft(preview, id).toHaveScreenshot(['componentes', `${id}-${theme}-${mode}.png`])
-      }
-    })
-  }
+for (const mode of ['light', 'dark']) {
+  test(`componentes · ${mode}`, async ({ page }) => {
+    test.setTimeout(240_000)
+    await openComponents(page, mode)
+    const ids = await page.locator('.docs-component').evaluateAll((sections) => sections.map((s) => s.id))
+    expect(ids.length).toBeGreaterThan(80)
+    for (const id of ids) {
+      const preview = await isolate(page, id)
+      // Soft: una diferencia no esconde las de los demás componentes.
+      await expect.soft(preview, id).toHaveScreenshot(['componentes', `${id}-${mode}.png`])
+    }
+  })
 }
 
 // Estados que no se ven en reposo: la tarjeta de los gráficos, listas y menús abiertos.
-test('estados · consola · light', async ({ page }) => {
-  await openComponents(page, 'consola', 'light')
+test('estados · claro', async ({ page }) => {
+  await openComponents(page, 'light')
   const shot = (id, name) => expect.soft(page.locator(`#${id} .demo-preview`), name).toHaveScreenshot(['estados', `${name}.png`])
 
   await isolate(page, 'line-chart')

@@ -4,7 +4,7 @@ import { contrast, mix, parseColor, tint } from './color.mjs'
 
 export const TOKENS_PATH = fileURLToPath(new URL('../../src/tokens.json', import.meta.url))
 
-export const BASE_THEME = 'consola'
+export const BASE_THEME = 'grado'
 export const MODES = ['light', 'dark']
 
 /** Tokens de forma que también existen con nombre de shadcn. */

@@ -1,17 +1,17 @@
-/* Badge: pequeño, sin borde, con un tinte del 12 %. El color va en el punto y el texto en gris
-   secundario (4,5 : 1 sobre el tinte), para que varias etiquetas juntas no compitan con la acción.
-   Con un icono dentro, el icono lleva el color y no hay punto. Para el estado de una fila, Status. */
+/* Badge en píldora (0.10 «Calidez»): fondo arena neutro y un punto de color de 6 px; el color va en
+   el punto, no en el fondo, para que varias etiquetas juntas no compitan con la acción. La de marca
+   va sobre el tinte berenjena. Con un icono dentro, el icono lleva el color y no hay punto. */
 .k5-badge {
   --_c: var(--k5-muted-foreground);
   display: inline-flex;
   align-items: center;
-  gap: var(--k5-space-1);
-  min-height: 1.25rem;
-  padding: 0 var(--k5-space-1-5);
+  gap: var(--k5-space-1-5);
+  min-height: 1.375rem;
+  padding: 0 var(--k5-space-2);
   border: 0;
   border-radius: var(--k5-radius-badge);
-  background: color-mix(in srgb, var(--_c) 12%, transparent);
-  color: var(--k5-muted-foreground);
+  background: var(--k5-muted);
+  color: var(--k5-foreground);
   font-size: var(--k5-text-caption);
   font-weight: var(--k5-weight-medium);
   line-height: var(--k5-leading-caption);
@@ -24,7 +24,7 @@
   flex-shrink: 0;
   color: var(--_text, var(--_c));
 }
-.k5-badge:not(.k5-badge--neutral, :has(svg))::before {
+.k5-badge:not(.k5-badge--neutral, .k5-badge--brand, :has(svg))::before {
   content: '';
   width: 0.375rem;
   height: 0.375rem;
@@ -33,13 +33,11 @@
   background: var(--_c);
 }
 
-.k5-badge--neutral {
-  --_c: var(--k5-muted-foreground);
-  background: var(--k5-muted);
-}
 .k5-badge--brand {
   --_c: var(--k5-primary);
   --_text: var(--k5-primary-text);
+  background: var(--k5-primary-subtle);
+  color: var(--k5-primary-text);
 }
 .k5-badge--info {
   --_c: var(--k5-info);
@@ -57,9 +55,7 @@
   --_c: var(--k5-destructive);
   --_text: var(--k5-destructive-text);
 }
-/* Novedades y destacados: punto fucsia de marca sobre un tinte fucsia.
-   Llama la atención sin competir con la acción principal. */
+/* Novedades y destacados: punto menta, el acento de marca. */
 .k5-badge--highlight {
-  --_c: var(--k5-fuchsia);
-  color: var(--k5-foreground);
+  --_c: var(--k5-accent);
 }

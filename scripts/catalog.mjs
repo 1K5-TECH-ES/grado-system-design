@@ -1,7 +1,7 @@
 // Genera el catálogo con @1k5-tech-es/grado-react sobre tokens.css + grado.css:
 //   catalog/index.html  todos los componentes
 //   catalog/app.html    el armazón de aplicación con una página de ejemplo
-// Parámetros de la URL: ?tema=marca&modo=dark&menu=abierto&plegado=si
+// Parámetros de la URL: ?modo=dark&menu=abierto&plegado=si
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createElement as r, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -15,7 +15,7 @@ import superposicionesSections from './catalog/superposiciones.mjs'
 const pkg = (p) => new URL(`../packages/grado/${p}`, import.meta.url)
 const tokens = readFileSync(pkg('dist/tokens.css'), 'utf8')
 const grado = readFileSync(pkg('dist/grado.css'), 'utf8')
-const logo = readFileSync(pkg('assets/logo-1k5-white.svg'), 'utf8')
+const logo = readFileSync(pkg('assets/logo-1k5.svg'), 'utf8')
 // Inter del propio paquete: sin Google Fonts, las capturas de regresión visual son estables.
 const fonts = readFileSync(pkg('dist/fonts.css'), 'utf8').replaceAll('../assets/fonts/', '../packages/grado/assets/fonts/')
 
@@ -380,7 +380,6 @@ const body = r(
 )
 
 const toggles = `<div class="bar-controls">
-  <div class="seg" role="group" aria-label="Tema"><button type="button" data-t="consola" aria-pressed="true">Consola</button><button type="button" data-t="marca" aria-pressed="false">Marca</button></div>
   <div class="seg" role="group" aria-label="Modo"><button type="button" data-m="light" aria-pressed="true">Claro</button><button type="button" data-m="dark" aria-pressed="false">Oscuro</button></div>
 </div>`
 
@@ -396,22 +395,22 @@ const page = (title, content, extraCss = '') => `<!doctype html>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--k5-background); color: var(--k5-foreground); font-family: var(--k5-font-sans); font-size: var(--k5-text-body); line-height: 1.5; }
-.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 56px; padding: 8px 20px; background: var(--k5-header); color: var(--k5-header-foreground); }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 56px; padding: 8px 20px; background: color-mix(in srgb, var(--k5-background) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--k5-border); color: var(--k5-foreground); }
 .bar svg { height: 26px; width: auto; }
-.bar b { font-size: 14px; }
+.bar b { font-size: 14px; font-weight: 500; }
 .bar-controls { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
-.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: calc(var(--k5-radius) + 2px); background: color-mix(in srgb, currentColor 12%, transparent); }
-.seg button { font: inherit; font-size: 12px; font-weight: 500; border: 0; background: none; color: inherit; opacity: .8; height: 24px; padding: 0 10px; border-radius: calc(var(--k5-radius) - 2px); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: color-mix(in srgb, currentColor 20%, transparent); opacity: 1; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--k5-radius-control); background: var(--k5-muted); }
+.seg button { font: inherit; font-size: 13px; font-weight: 500; border: 0; background: none; color: var(--k5-muted-foreground); height: 26px; padding: 0 12px; border-radius: var(--k5-radius-control); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--k5-card); color: var(--k5-foreground); box-shadow: var(--k5-shadow-raised); }
 main.cat { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
 .cat-sec { margin-top: 40px; display: grid; gap: 14px; }
-.cat-head h2 { margin: 0; font-size: var(--k5-text-heading); letter-spacing: -0.015em; }
+.cat-head h2 { margin: 0; font-size: var(--k5-text-heading); font-weight: 500; letter-spacing: var(--k5-tracking-title); }
 .cat-head p { margin: 2px 0 0; color: var(--k5-muted-foreground); font-size: var(--k5-text-caption); }
 .cat-row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; }
 .cat-stack { display: grid; gap: 6px; justify-items: start; }
 .cat-label { color: var(--k5-muted-foreground); font-size: var(--k5-text-caption); }
-.cat-big { font-size: var(--k5-text-title); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cat-big { font-family: var(--k5-font-serif); font-size: var(--k5-text-title); font-weight: 400; letter-spacing: var(--k5-tracking-display); font-variant-numeric: tabular-nums; }
 ${extraCss}
 </style>
 </head>
@@ -420,18 +419,15 @@ ${content}
 <script>
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
-let theme = params.get('tema') || 'consola', mode = params.get('modo') || 'light';
+let mode = params.get('modo') || 'light';
 function apply() {
   root.classList.toggle('dark', mode === 'dark');
-  if (theme === 'consola') root.removeAttribute('data-k5-theme'); else root.setAttribute('data-k5-theme', theme);
-  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === theme)));
   document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
 }
 // El catálogo es HTML estático: este script imita el estado que llevan los componentes.
 const app = document.querySelector('.k5-app');
 const setMenu = (open) => { app.classList.toggle('k5-app--nav-open', open); app.querySelector('.k5-app__menu').setAttribute('aria-expanded', String(open)); };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-t]'); if (t) { theme = t.dataset.t; apply(); }
   const m = e.target.closest('[data-m]'); if (m) { mode = m.dataset.m; apply(); }
   if (!app) return;
   if (e.target.closest('.k5-app__menu')) setMenu(!app.classList.contains('k5-app--nav-open'));

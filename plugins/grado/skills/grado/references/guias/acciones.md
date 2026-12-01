@@ -96,7 +96,7 @@ Acciones en lote sobre las filas elegidas de una tabla, en una barra que flota a
 - Flechas izquierda y derecha, Home y End mueven el foco entre los botones.
 - Escape dentro de la barra quita la selección y el foco vuelve a donde estaba antes de entrar.
 
-**Nota:** Superficie invertida: oscura en tema claro y clara en oscuro. Por debajo de 600 px ocupa el ancho con margen. Los botones fantasma, secundarios y danger toman el color de la barra.
+**Nota:** Superficie invertida: oscura en modo claro y clara en oscuro. Por debajo de 600 px ocupa el ancho con margen. Los botones fantasma, secundarios y danger toman el color de la barra.
 
 ## IconButton
 

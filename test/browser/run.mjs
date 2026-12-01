@@ -57,14 +57,14 @@ await build({
   },
 })
 mkdirSync(join(directory, 'themes'))
-for (const file of ['grado.css', 'tokens.css', 'labs.css', 'themes/campo.css'])
+for (const file of ['grado.css', 'tokens.css', 'labs.css'])
   writeFileSync(join(directory, file), readFileSync(new URL(`packages/grado/dist/${file}`, root)))
 // grado-elements: una página HTML sin framework con el archivo para usar sin bundler.
 writeFileSync(join(directory, 'grado-elements.min.js'), readFileSync(new URL('packages/grado-elements/dist/grado-elements.min.js', root)))
 writeFileSync(join(directory, 'elements.html'), elementsPage)
 writeFileSync(
   join(directory, 'index.html'),
-  '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Grado · pruebas</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="themes/campo.css"><link rel="stylesheet" href="grado.css"><link rel="stylesheet" href="labs.css"><style>*{box-sizing:border-box}body{font:14px system-ui;margin:0;background:var(--k5-background);color:var(--k5-foreground)}section{max-width:800px}input{font:inherit}</style></head><body><div id="app"></div><script src="fixture.js"></script></body></html>',
+  '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Grado · pruebas</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="grado.css"><link rel="stylesheet" href="labs.css"><style>*{box-sizing:border-box}body{font:14px system-ui;margin:0;background:var(--k5-background);color:var(--k5-foreground)}section{max-width:800px}input{font:inherit}</style></head><body><div id="app"></div><script src="fixture.js"></script></body></html>',
 )
 const server = createServer((request, response) => {
   const pathname = new URL(request.url, 'http://local').pathname
@@ -400,26 +400,15 @@ try {
     ])
       await check(page, { expect, framework })
     expect(errors).toEqual([])
-    // Accesibilidad en los tres temas y los dos modos, más una pasada con listas y la paleta abiertas.
+    // Accesibilidad en claro y en oscuro, más una pasada con listas y la paleta abiertas.
     // Con «reducir movimiento» las duraciones valen 0 y axe no mide colores a mitad de transición.
     await page.emulateMedia({ reducedMotion: 'reduce' })
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--k5-duration-base').trim())).toBe('0s')
-    for (const theme of ['consola', 'marca', 'campo']) {
-      for (const mode of ['light', 'dark']) {
-        await page.evaluate(
-          ([t, m]) => {
-            document.documentElement.dataset.k5Theme = t
-            document.documentElement.classList.toggle('dark', m === 'dark')
-          },
-          [theme, mode],
-        )
-        await axe(page, `${framework} · ${theme} · ${mode}`)
-      }
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.classList.toggle('dark', m === 'dark'), mode)
+      await axe(page, `${framework} · ${mode}`)
     }
-    await page.evaluate(() => {
-      delete document.documentElement.dataset.k5Theme
-      document.documentElement.classList.remove('dark')
-    })
+    await page.evaluate(() => document.documentElement.classList.remove('dark'))
     await page.locator('#multi input[role=combobox]').click()
     await axe(page, `${framework} · MultiSelect abierto`)
     await page.locator('#combo input[role=combobox]').click()
@@ -489,7 +478,7 @@ try {
     expect(tab).toBe(highlight)
     await forced.close()
     console.log(
-      `✓ ${framework}: modal, foco, teclado, filtros, archivos, fechas, temporizadores, tabla, componentes nuevos, idioma, armazón móvil, impresión, alto contraste y axe (3 temas × 2 modos)`,
+      `✓ ${framework}: modal, foco, teclado, filtros, archivos, fechas, temporizadores, tabla, componentes nuevos, idioma, armazón móvil, impresión, alto contraste y axe (claro y oscuro)`,
     )
   }
   // ref: cada componente de React la pasa al elemento que toca.
@@ -503,7 +492,7 @@ try {
   await refs.close()
   console.log(`✓ react: ${results.length} componentes pasan ref al elemento esperado`)
   await checkElements(browser, base, { expect, axe })
-  console.log('✓ grado-elements: mismo HTML que React, teclado, formulario, avisos y axe (3 temas × 2 modos)')
+  console.log('✓ grado-elements: mismo HTML que React, teclado, formulario, avisos y axe (claro y oscuro)')
 } finally {
   await browser.close()
   await new Promise((done) => server.close(done))

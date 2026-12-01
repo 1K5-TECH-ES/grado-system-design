@@ -11,8 +11,8 @@ Tokens de diseño de 1KOMMA5° España: colores de marca, tipografía, radios, s
 | Tailwind 3 + shadcn-vue (1komma5es_help, Sales Coach) | `tokens-hsl.css` y `tailwind-preset` | `hsl(var(--primary))`, `bg-primary/10` |
 | Tailwind 4 + shadcn (Kompilot, IRVE, Memorias) | `tailwind.css` | `var(--primary)`, `bg-primary/10` |
 | CSS sin Tailwind (OfferTool, páginas sueltas) | `tokens.css` | `var(--k5-primary)` |
-| JavaScript: gráficos, React Native, correos | `@1k5-tech-es/grado/tokens` | `themes.consola.light.color.primary` |
-| Figma con Tokens Studio | `@1k5-tech-es/grado/tokens.dtcg.json` | Formato W3C: un conjunto global y uno por tema y modo |
+| JavaScript: gráficos, React Native, correos | `@1k5-tech-es/grado/tokens` | `themes.grado.light.color.primary` |
+| Figma con Tokens Studio | `@1k5-tech-es/grado/tokens.dtcg.json` | Formato W3C: un conjunto global y uno por modo |
 
 Y, en cualquier caso, `@1k5-tech-es/grado/fonts.css` para la fuente Inter (ver [Fuente](#fuente)).
 
@@ -98,7 +98,7 @@ Las clases para cada combinación de props salen de `@1k5-tech-es/grado/classes`
 
 ### Texto sobre fondos tintados
 
-Los badges, el botón de borrar y las variaciones de KPI ponen texto de color sobre un tinte del mismo color. Para eso existen `--k5-primary-text`, `--k5-success-text`, `--k5-warning-text`, `--k5-destructive-text` y `--k5-info-text`. El build los calcula en cada tema: mezcla el color con el texto principal hasta llegar a 4,5 : 1 sobre su tinte al 10 %.
+Los badges, el botón de borrar y las variaciones de KPI ponen texto de color sobre un tinte del mismo color. Para eso existen `--k5-primary-text`, `--k5-success-text`, `--k5-warning-text`, `--k5-destructive-text` y `--k5-info-text`. El build los calcula en claro y en oscuro: mezcla el color con el texto principal hasta llegar a 4,5 : 1 sobre su tinte al 10 %.
 
 ### Otras versiones de grado.css
 
@@ -126,23 +126,17 @@ Con bundler, impórtalo una vez junto a los tokens. Sin bundler, copia `dist/` y
 
 Pon la clase `dark` o el atributo `data-theme="dark"` en `<html>`. Es lo que ya hacen 1komma5es_help (clase `dark`) y `next-themes` en las apps de React.
 
-## Temas
+## Un único diseño
 
-| Tema | Cómo se activa | Para qué |
-|---|---|---|
-| `consola` | Por defecto | Herramientas internas. Es 1komma5es_help con los colores oficiales. |
-| `marca` | `data-k5-theme="marca"` en `<html>` o en cualquier contenedor | Lo que ve el cliente: portal, widget, ofertas. Barra lateral berenjena, fondo lila claro, radios y controles más grandes, anillo menta en la sección activa (`--sidebar-primary`). |
-| `campo` | `data-k5-theme="campo"`, y cargar `@1k5-tech-es/grado/themes/campo.css` (o `campo-hsl.css` con Tailwind 3) después de los tokens | Trabajo de campo, con la tablet al sol: todo el texto a 7 : 1, bordes que se ven y controles de 44 px. Hereda de Consola. |
-
-Los tres temas tienen exactamente los mismos tokens, así que una pantalla funciona igual en todos.
+Desde 0.10 («Calidez») hay un único diseño, `grado`: blanco roto cálido, superficies blancas con sombra de anillo, controles en píldora y titulares grandes en serif (Newsreader, en `fonts.css`), con los colores de 1KOMMA5°. Los temas Consola, Marca y Campo desaparecieron: `data-k5-theme` ya no hace nada y `themes/campo.css` ya no existe.
 
 ## Tokens
 
-Abre `dist/preview.html` en el navegador para verlos todos, con tema y modo intercambiables y el contraste de cada combinación.
+Abre `dist/preview.html` en el navegador para verlos todos, con el modo intercambiable y el contraste de cada combinación.
 
 - **Marca y neutros:** `--k5-aubergine`, `--k5-mint`, `--k5-fuchsia` con sus tonos `-75`, `-50`, `-25` y `-10`; `--k5-graphite` con `-75`, `-50`, `-25` y `-10`; `--k5-white` y `--k5-black`.
 - **Semánticos:** los de shadcn (`background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `sidebar-*`, `chart-1` a `chart-5`) y los que usa 1komma5es_help (`success`, `warning`, `warning-strong`, `info`, `header`, `brand-pink`).
-- **Tipografía:** `--k5-font-sans` (Inter y la fuente del sistema de respaldo) y `--k5-font-mono`, tamaños `--k5-text-badge` (11 px) a `--k5-text-title` (24 px), pesos y `--k5-tracking-title`.
+- **Tipografía:** `--k5-font-sans` (Inter), `--k5-font-serif` (Newsreader, para titulares grandes, cifras de KPI y citas) y `--k5-font-mono`, tamaños `--k5-text-caption` (12 px) a `--k5-text-display` (48 px), pesos y `--k5-tracking-title`.
 - **Espaciado:** escala de 4 px, `--k5-space-0-5` (2 px) a `--k5-space-16` (64 px). `space-4` = 1rem.
 - **Movimiento:** `--k5-duration-fast` (100 ms), `-base` (150 ms), `-slow` (200 ms), `-slower` (300 ms); `--k5-ease-standard`, `--k5-ease-out`, `--k5-ease-emphasized`. Con `prefers-reduced-motion` las duraciones valen 0.
 - **Capas:** `--k5-z-overlay` (40), `-drawer` (50), `-dropdown` (60), `-tooltip` (70), `-toast` (80), `-skip-link` (90). Los diálogos usan `<dialog>` nativo y no necesitan `z-index`.

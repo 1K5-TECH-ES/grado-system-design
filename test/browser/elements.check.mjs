@@ -13,7 +13,7 @@ const options = [
 
 /** La página: los cinco elementos como los escribiría una plantilla PHP. */
 export const page = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Grado · Web Components</title>
-<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="themes/campo.css"><link rel="stylesheet" href="grado.css">
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="grado.css">
 <style>body{font:14px system-ui;margin:0;padding:16px;background:var(--k5-background);color:var(--k5-foreground)}section{max-width:600px;margin-bottom:24px}</style>
 <script type="module" src="grado-elements.min.js"></script></head><body><main>
 <section id="combo"><form id="form" onsubmit="event.preventDefault()">
@@ -146,18 +146,11 @@ export async function checkElements(browser, base, { expect, axe }) {
   await p.locator('k5-toaster .k5-close').click()
   await expect(p.locator('k5-toaster .k5-toast')).toHaveCount(0)
 
-  // Accesibilidad en los tres temas y los dos modos.
-  for (const theme of ['consola', 'marca', 'campo'])
-    for (const mode of ['light', 'dark']) {
-      await p.evaluate(
-        ([t, m]) => {
-          document.documentElement.dataset.k5Theme = t
-          document.documentElement.classList.toggle('dark', m === 'dark')
-        },
-        [theme, mode],
-      )
-      await axe(p, `grado-elements · ${theme} · ${mode}`)
-    }
+  // Accesibilidad en claro y en oscuro.
+  for (const mode of ['light', 'dark']) {
+    await p.evaluate((m) => document.documentElement.classList.toggle('dark', m === 'dark'), mode)
+    await axe(p, `grado-elements · ${mode}`)
+  }
   expect(errors).toEqual([])
   await p.close()
 }

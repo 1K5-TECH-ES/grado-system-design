@@ -1,4 +1,5 @@
-/* Barra de filtros: búsqueda con lupa, controles propios y chips quitables, en gris (el acento queda para la acción). */
+/* Barra de filtros (0.10 «Calidez»): búsqueda con lupa, controles propios y chips en píldora
+   arena de 26 px, quitables (el acento queda para la acción). */
 .k5-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -26,17 +27,17 @@
   align-items: center;
   gap: var(--k5-space-1);
   max-width: 100%;
-  padding: 0.1875rem var(--k5-space-1) 0.1875rem var(--k5-space-2);
-  border: 1px solid transparent;
-  border-radius: var(--k5-radius-badge);
+  padding: 0.1875rem var(--k5-space-1) 0.1875rem var(--k5-space-2-5);
+  border: 0;
+  border-radius: var(--k5-radius-full);
   background: var(--k5-muted);
   color: var(--k5-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-medium);
   line-height: 1.25rem;
 }
 .k5-chip:not(:has(.k5-chip__remove)) {
-  padding-right: var(--k5-space-2);
+  padding-right: var(--k5-space-2-5);
 }
 .k5-chip__remove {
   display: inline-grid;
@@ -45,7 +46,7 @@
   height: 1.125rem;
   padding: 0;
   border: 0;
-  border-radius: calc(var(--k5-radius-badge) - 1px);
+  border-radius: var(--k5-radius-full);
   background: transparent;
   color: var(--k5-muted-foreground);
   cursor: pointer;
@@ -63,7 +64,7 @@
   outline-offset: 1px;
 }
 
-/* Filtro en partes: campo · operador · valores · quitar, separadas por una línea del color del fondo.
+/* Filtro en partes: campo · operador · valores · quitar, separadas por una línea blanca.
    Con onEdit (Vue: editable) cada parte es un botón. */
 .k5-chip--parts {
   gap: 0;
@@ -71,7 +72,7 @@
   overflow: hidden;
 }
 .k5-chip__part {
-  padding: 0.1875rem var(--k5-space-2);
+  padding: 0.1875rem var(--k5-space-2-5);
   border: 0;
   background: transparent;
   color: inherit;
@@ -80,7 +81,7 @@
 }
 .k5-chip__part + .k5-chip__part,
 .k5-chip--parts .k5-chip__remove {
-  border-left: 1px solid var(--k5-background);
+  border-left: 1px solid var(--k5-card);
 }
 .k5-chip__field,
 .k5-chip__operator {
@@ -109,7 +110,7 @@ button.k5-chip__part:focus-visible {
   width: auto;
   height: auto;
   align-self: stretch;
-  padding: 0 var(--k5-space-1-5);
+  padding: 0 var(--k5-space-2) 0 var(--k5-space-1-5);
   border-radius: 0;
 }
 .k5-chip--parts .k5-chip__remove:focus-visible {

@@ -14,12 +14,10 @@ const KB = 1024
 const LIMITS = {
   // 0.9: de 17 a 19,5 KB por los atajos (shortcut), Status progress, Tabs view, PageHeader bar,
   // los grupos de DataTable, el filtro en partes, RadioGroup card, Select property, los controles
-  // propios (checkbox, radio, campos hundidos), Timeline de actividad y KPI en tira; incluye la
-  // cabecera de 0.8 (brandHeader, se retira en 0.10).
+  // propios (checkbox, radio, campos hundidos), Timeline de actividad y KPI en tira. 0.10 («Calidez»)
+  // quita la cabecera de 0.8 y las reglas de Marca y Campo: 18 KB.
   'grado.min.css': 19.5 * KB,
   'tokens.css': 4 * KB,
-  // Temas en su propio archivo (0.6): solo los cargan las apps que los usan.
-  'themes/campo.css': 1.6 * KB,
   // Web Components (0.6): el archivo para usar sin bundler, con todo dentro. 12,6 KB al crearlo.
   'grado-elements.min.js': 14 * KB,
   // Los adaptadores, con los componentes que usan; sin la librería de formularios.
@@ -79,7 +77,6 @@ async function bundleImport(entry, names) {
 const rows = [
   { name: 'grado.min.css', size: gzip(readFileSync(path('packages/grado/dist/grado.min.css'))) },
   { name: 'tokens.css', size: gzip(readFileSync(path('packages/grado/dist/tokens.css'))) },
-  { name: 'themes/campo.css', size: gzip(readFileSync(path('packages/grado/dist/themes/campo.css'))) },
   { name: 'grado-elements.min.js', size: gzip(readFileSync(path('packages/grado-elements/dist/grado-elements.min.js'))) },
   { name: '@1k5-tech-es/grado-react/react-hook-form', size: gzip(await bundle('packages/grado-react/dist/react-hook-form.js')) },
   { name: '@1k5-tech-es/grado-vue/vee-validate', size: gzip(await bundle('packages/grado-vue/dist/vee-validate.js')) },

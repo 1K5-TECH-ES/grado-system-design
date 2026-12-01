@@ -1,4 +1,5 @@
-/* Progress: barra de progreso con valor, indeterminada o por pasos. */
+/* Progress (0.10 «Calidez»): pista de 6 px en arena y relleno redondeado en berenjena; con valor,
+   indeterminada o por pasos. */
 @keyframes k5-progress-slide {
   0% {
     transform: translateX(-100%);
@@ -56,7 +57,7 @@
   height: var(--_h);
   overflow: hidden;
   border-radius: var(--k5-radius-full);
-  background: color-mix(in srgb, var(--k5-foreground) 10%, transparent);
+  background: var(--k5-muted);
 }
 .k5-progress__bar {
   height: 100%;
@@ -79,7 +80,7 @@
 .k5-progress__step {
   flex: 1;
   border-radius: var(--k5-radius-full);
-  background: color-mix(in srgb, var(--k5-foreground) 10%, transparent);
+  background: var(--k5-muted);
   transition: background-color var(--k5-duration-slow) var(--k5-ease-standard);
 }
 .k5-progress__step--done {

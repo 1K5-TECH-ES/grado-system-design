@@ -12,6 +12,7 @@ Agrupa vistas relacionadas y permite recorrerlas con las flechas del teclado.
 
 - Úsalo para vistas de un mismo objeto, como Resumen y Documentos de una instalación.
 - Usa etiquetas cortas, de una o dos palabras.
+- La píldora es la de serie; con más de cuatro o cinco pestañas, usa variant="line".
 
 **Qué evitar**
 

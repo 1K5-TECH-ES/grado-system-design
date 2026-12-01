@@ -1,4 +1,5 @@
-/* Labs · energía y ventas: TariffComparison, SignaturePad y SolarForecast. */
+/* Labs · energía y ventas (0.10 «Calidez»): TariffComparison sobre la tabla de Grado, SignaturePad
+   como un campo (blanco, anillo en vez de borde) y SolarForecast con los ejes de k5-chart. */
 
 /* TariffComparison: una tabla con la más barata marcada y una barra con el coste relativo. */
 .k5-tariffs {
@@ -13,8 +14,9 @@
   gap: var(--k5-space-0-5);
 }
 .k5-tariffs__title {
-  font-size: var(--k5-text-body);
-  font-weight: var(--k5-weight-semibold);
+  font-size: var(--k5-text-lead);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: -0.01em;
 }
 .k5-tariffs__description {
   color: var(--k5-muted-foreground);
@@ -23,26 +25,12 @@
 .k5-tariffs__table {
   width: 100%;
 }
-/* El nombre de cada tarifa es encabezado de fila, pero se ve como una celda más. */
-.k5-tariffs__table tbody th {
-  border-top: 1px solid var(--k5-border);
-  border-bottom: 0;
-  color: var(--k5-card-foreground);
-  font-size: var(--k5-text-body);
-  white-space: normal;
-}
-.k5-tariffs__table tbody tr:first-child th {
-  border-top: 0;
-}
-.k5-tariffs__table tbody tr:hover th {
-  background: color-mix(in srgb, var(--k5-muted) 50%, transparent);
-}
 .k5-tariffs__name {
   margin-right: var(--k5-space-2);
 }
 .k5-tariffs__total {
   display: block;
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .k5-tariffs__detail {
@@ -54,25 +42,27 @@
 .k5-tariffs__bar {
   display: block;
   width: var(--_ratio, 100%);
-  height: 4px;
+  height: 6px;
   margin-top: var(--k5-space-1-5);
   margin-left: auto;
   border-radius: var(--k5-radius-full);
-  background: var(--k5-border);
+  background: var(--k5-input);
 }
 .k5-tariffs__table tr[data-cheapest] .k5-tariffs__bar {
   background: var(--k5-success);
 }
 
-/* SignaturePad: zona de firma con línea base; el trazo sigue al dedo sin desplazar la página. */
+/* SignaturePad: zona de firma con línea base; el trazo sigue al dedo sin desplazar la página.
+   El borde transparente solo se ve en colores forzados, donde no hay sombras. */
 .k5-signature__pad {
   position: relative;
-  border: 1px solid var(--k5-input);
-  border-radius: var(--k5-radius-md);
-  background: var(--k5-card);
+  border: 1px solid transparent;
+  border-radius: var(--k5-radius);
+  background: var(--k5-field);
+  box-shadow: 0 0 0 1px var(--k5-input);
 }
 .k5-signature__pad--invalid {
-  border-color: var(--k5-destructive);
+  box-shadow: 0 0 0 1px var(--k5-destructive);
 }
 .k5-signature__canvas {
   display: block;
@@ -128,7 +118,7 @@
 }
 .k5-forecast__summary strong {
   color: var(--k5-foreground);
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .k5-forecast__status--above {

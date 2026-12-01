@@ -1,4 +1,4 @@
-/* NIF e IBAN: cifras tabulares y el error de validación bajo el campo. */
+/* NIF e IBAN: campo con anillo, cifras tabulares y el error de validación bajo el campo. */
 .k5-nif-input,
 .k5-iban-input {
   display: grid;

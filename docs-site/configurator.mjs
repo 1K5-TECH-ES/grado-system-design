@@ -7,7 +7,6 @@ import { density as DENSITY_SIZES, themes } from '@1k5-tech-es/grado/tokens'
 import { GradoLogo } from './brand.mjs'
 import { CodeBlock, TextLink } from './site/ui.mjs'
 import {
-  BASES,
   BRAND,
   DEFAULTS,
   DENSITIES,
@@ -80,7 +79,7 @@ export function savedThemeVariables(mode) {
   const config = saved && decodeTheme(saved.code)
   if (!config) return null
   const theme = resolveTheme(config)
-  return { code: theme.code, base: config.base, font: theme.font, vars: cssVariables(theme.tokens, mode) }
+  return { code: theme.code, font: theme.font, vars: cssVariables(theme.tokens, mode) }
 }
 
 /** Añade a la página la hoja de Google Fonts de cada fuente que aún no la tenga. */
@@ -92,19 +91,25 @@ export function loadFonts(fonts) {
 }
 
 /**
- * Variables de la vista previa: todos los colores de la base de Grado para ese modo, las alturas
- * de control de la base (Campo: 44 px) o de la densidad y, encima, los colores del tema. Así la
- * vista previa clara no hereda tarjetas ni textos del modo oscuro de la página, y Campo se ve
- * aunque la web no cargue themes/campo.css.
+ * Variables de la vista previa: todos los colores y sombras de Grado para ese modo, las alturas
+ * de control de la densidad y, encima, los colores del tema. Así la vista previa clara no hereda
+ * tarjetas, textos ni sombras del modo oscuro de la página.
  */
 function previewVariables(theme, mode) {
   const out = {}
-  const base = themes[theme.config.base]?.[mode] ?? {}
-  for (const [name, value] of Object.entries(base.color ?? {})) out[`--k5-${name}`] = value
-  for (const [name, value] of Object.entries(base.size ?? {})) if (name.startsWith('control-h')) out[`--k5-${name}`] = value
+  const grado = themes.grado[mode]
+  for (const [name, value] of Object.entries(grado.color)) out[`--k5-${name}`] = value
+  for (const [name, value] of Object.entries(grado.shadow ?? {})) out[`--k5-shadow-${name}`] = value
+  for (const [name, value] of Object.entries(themes.grado.light.size)) if (name.startsWith('control-h')) out[`--k5-${name}`] = value
   for (const [name, value] of Object.entries(DENSITY_SIZES[theme.density.id] ?? {})) out[`--k5-${name}`] = value
   return { ...out, ...cssVariables(theme.tokens, mode) }
 }
+
+/** El lienzo de la vista previa toma la arena del modo que se ve, no la del modo de la página. */
+const stageVariables = (mode) =>
+  mode === 'both'
+    ? undefined
+    : Object.fromEntries(['muted', 'muted-foreground'].map((name) => [`--k5-${name}`, themes.grado[mode].color[name]]))
 
 function downloadFile(name, text) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/css' }))
@@ -229,33 +234,6 @@ function PaletteCard({ item, checked, onSelect }) {
     h(Swatches, { colors: item.colors }),
     h('span', { className: 'palette-card__text' }, h('strong', null, item.name), h('span', null, item.description)),
     h('span', { className: 'palette-card__check', 'aria-hidden': 'true' }, h(check, { width: 11, height: 11 })),
-  )
-}
-
-/** Base del tema: una miniatura de la disposición, con el color principal del tema. */
-function BaseTile({ base, selected, primary, onSelect }) {
-  return h(
-    'button',
-    {
-      type: 'button',
-      className: `style-tile style-tile--${base.id}`,
-      'aria-pressed': selected,
-      onClick: onSelect,
-      style: { '--tile-primary': primary },
-    },
-    h(
-      'span',
-      { className: 'style-tile__thumb', 'aria-hidden': 'true' },
-      h('i', { className: 'style-tile__header' }),
-      h('i', { className: 'style-tile__side' }),
-      h('i', { className: 'style-tile__main' }, h('b'), h('b')),
-    ),
-    h(
-      'span',
-      { className: 'style-tile__text' },
-      h('strong', null, base.name, base.min > 4.5 && h('em', null, '7 : 1')),
-      h('span', null, base.description),
-    ),
   )
 }
 
@@ -442,7 +420,6 @@ function PreviewComponents() {
 
 /** Aplicación de ejemplo con el tema: componentes reales de Grado con las variables del tema. */
 function ThemePreview({ theme, mode, scene }) {
-  const marca = theme.config.base === 'marca'
   const nav = h(
     G.Nav,
     { label: 'Navegación de ejemplo' },
@@ -454,19 +431,18 @@ function ThemePreview({ theme, mode, scene }) {
   return h(
     'div',
     {
-      className: `theme-preview theme-preview--${theme.base.id}${mode === 'dark' ? ' dark' : ''}`,
-      'data-k5-theme': theme.config.base,
+      className: `theme-preview${mode === 'dark' ? ' dark' : ''}`,
       'data-k5-density': theme.density.id === 'default' ? undefined : theme.density.id,
       style: previewVariables(theme, mode),
     },
     h(
       'div',
       { className: 'tp-header' },
-      !marca && h(GradoLogo, { className: 'tp-logo' }),
+      h(GradoLogo, { className: 'tp-logo' }),
       h('span', { className: 'tp-product' }, 'Mi aplicación'),
       h(G.Avatar, { name: 'Lucía Fernández', size: 'sm' }),
     ),
-    h('div', { className: 'tp-sidebar' }, marca && h(GradoLogo, { className: 'tp-logo tp-logo--sidebar' }), nav),
+    h('div', { className: 'tp-sidebar' }, nav),
     scene === 'components' ? h(PreviewComponents) : h(PreviewPanel),
   )
 }
@@ -492,11 +468,7 @@ function ContrastPanel({ theme, onFix }) {
       { className: 'contrast-panel__head' },
       h('h3', { id: 'cfg-contraste' }, 'Contraste'),
       h('span', null, summary),
-      h(
-        'span',
-        { className: 'contrast-panel__target' },
-        `Texto a ${String(theme.base.min).replace('.', ',')} : 1${theme.base.min > 4.5 ? ` · lo pide ${theme.base.name}` : ''}`,
-      ),
+      h('span', { className: 'contrast-panel__target' }, 'Texto a 4,5 : 1'),
       onFix && warnings + fails > 0 && h(G.Button, { variant: 'secondary', size: 'sm', onClick: onFix }, 'Probar «Alto contraste»'),
     ),
     h(
@@ -603,8 +575,7 @@ export function Configurator() {
 
   // «Alto contraste» solo se sugiere si arregla algo: no toca, por ejemplo, el principal en oscuro.
   const problems = (value) => contrastChecks(value).filter((item) => !item.pass).length
-  const campo = config.base === 'campo'
-  const fixable = !campo && config.variant !== 'C' && problems(resolveTheme({ ...config, variant: 'C' })) < problems(theme)
+  const fixable = config.variant !== 'C' && problems(resolveTheme({ ...config, variant: 'C' })) < problems(theme)
   // Sin modo oscuro en el tema, la vista previa solo puede ser clara.
   const mode = config.dark ? view : 'light'
   const modes = mode === 'both' ? ['light', 'dark'] : [mode]
@@ -615,7 +586,6 @@ export function Configurator() {
   const preview = [
     theme.palette.name,
     theme.variant.name,
-    theme.base.name,
     `esquinas ${RADIUS_NAMES[config.radius]}`,
     theme.font.name,
     theme.density.id !== 'default' && `densidad ${theme.density.name.toLowerCase()}`,
@@ -699,14 +669,10 @@ export function Configurator() {
             h(Segmented, {
               label: 'Variante',
               value: theme.variant.id,
-              options: VARIANTS.map((item) => [item.id, item.name, campo && item.id !== 'C']),
+              options: VARIANTS.map((item) => [item.id, item.name]),
               onChange: (variant) => update({ variant }),
             }),
-            h(
-              'p',
-              { className: 'field-note' },
-              campo ? 'Campo usa siempre «Alto contraste»: todo el texto a 7 : 1, también el acento.' : theme.variant.description,
-            ),
+            h('p', { className: 'field-note' }, theme.variant.description),
           ),
         ),
 
@@ -716,26 +682,6 @@ export function Configurator() {
           h(
             'div',
             { className: 'settings' },
-            h(
-              'div',
-              { className: 'style-field' },
-              h('span', { className: 'segmented-label', id: 'cfg-base' }, 'Base'),
-              h(
-                'div',
-                { className: 'style-tiles', role: 'group', 'aria-labelledby': 'cfg-base' },
-                BASES.map((base) =>
-                  h(BaseTile, {
-                    key: base.id,
-                    base,
-                    selected: config.base === base.id,
-                    primary: theme.tokens.light.primary,
-                    // Marca pide esquinas redondas; si se dejaron las de serie, se cambian con ella.
-                    onSelect: () =>
-                      update({ base: base.id, radius: base.id === 'marca' && config.radius === 'r8' ? 'r12' : config.radius }),
-                  }),
-                ),
-              ),
-            ),
             h(
               'div',
               { className: 'style-field' },
@@ -762,6 +708,7 @@ export function Configurator() {
                   h(RadiusTile, { key, label, px, selected: config.radius === key, onSelect: () => update({ radius: key }) }),
                 ),
               ),
+              h('p', { className: 'field-note' }, 'Campos, menús y avisos. Botones, pestañas y etiquetas siguen en píldora.'),
             ),
             h(
               'div',
@@ -819,7 +766,7 @@ export function Configurator() {
         ),
         h(
           'div',
-          { className: `canvas-stage${mode === 'dark' ? ' canvas-stage--dark' : ''}${mode === 'both' ? ' canvas-stage--both' : ''}` },
+          { className: `canvas-stage${mode === 'both' ? ' canvas-stage--both' : ''}`, style: stageVariables(mode) },
           modes.map((item) =>
             h(
               'div',

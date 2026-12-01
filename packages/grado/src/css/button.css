@@ -1,5 +1,5 @@
-/* Botón. Compacto: alto del control del tema, radio de 6 px y el texto de la interfaz
-   (13 px en Consola). El primario lleva un brillo interior de 1 px arriba. */
+/* Botón en píldora (0.10 «Calidez»): radio completo, peso 500 y un poco de aire entre letras.
+   Alturas 28 / 36 / 44 px. El secundario es blanco con sombra de anillo, sin borde gris. */
 .k5-btn {
   --_h: var(--k5-control-h);
   display: inline-flex;
@@ -7,14 +7,15 @@
   justify-content: center;
   gap: var(--k5-space-1-5);
   height: var(--_h);
-  padding: 0 var(--k5-space-2-5);
+  padding: 0 var(--k5-space-3-5);
   border: 1px solid transparent;
-  border-radius: calc(var(--k5-radius) - 2px);
+  border-radius: var(--k5-radius-control);
   background: transparent;
   color: var(--k5-foreground);
   font-family: inherit;
   font-size: var(--k5-text-ui);
   font-weight: var(--k5-weight-medium);
+  letter-spacing: 0.01em;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -44,32 +45,36 @@
 }
 .k5-btn--primary:disabled:not([aria-busy='true']),
 .k5-btn--destructive:disabled:not([aria-busy='true']) {
-  border-color: var(--k5-border);
   background: var(--k5-muted);
   color: var(--k5-muted-foreground);
   box-shadow: none;
   opacity: 1;
 }
 .k5-btn svg {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
   stroke-width: 1.75;
 }
 
 .k5-btn--sm {
   --_h: var(--k5-control-h-sm);
-  padding: 0 var(--k5-space-2);
-  font-size: var(--k5-text-caption);
+  gap: var(--k5-space-1);
+  padding: 0 var(--k5-space-3);
+  font-size: var(--k5-text-small);
+}
+.k5-btn--sm svg {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .k5-btn--lg {
   --_h: var(--k5-control-h-lg);
-  padding: 0 var(--k5-space-3-5);
-  font-size: var(--k5-text-body);
+  padding: 0 var(--k5-space-5);
+  font-size: var(--k5-text-lead);
 }
 .k5-btn--lg svg {
-  width: 1rem;
-  height: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 .k5-btn--icon {
   width: var(--_h);
@@ -82,28 +87,25 @@
 .k5-btn--primary {
   background: var(--k5-primary);
   color: var(--k5-primary-foreground);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 1px 2px rgb(0 0 0 / 0.14);
 }
 .k5-btn--primary:hover {
-  background: color-mix(in srgb, var(--k5-primary) 90%, var(--k5-primary-foreground));
+  background: color-mix(in srgb, var(--k5-primary) 86%, var(--k5-foreground));
 }
 
 .k5-btn--secondary {
-  border-color: var(--k5-input);
+  background: var(--k5-card);
   color: var(--k5-foreground);
+  box-shadow: var(--k5-shadow-raised);
 }
 .k5-btn--secondary:hover {
   background: var(--k5-muted);
 }
 
 .k5-btn--ghost {
-  color: var(--k5-muted-foreground);
+  color: var(--k5-foreground);
 }
 .k5-btn--ghost:hover {
   background: var(--k5-muted);
-  color: var(--k5-foreground);
 }
 
 /* danger: acción destructiva junto a otras (texto rojo, fondo solo al pasar).
@@ -118,18 +120,17 @@
 .k5-btn--destructive {
   background: var(--k5-destructive);
   color: var(--k5-destructive-foreground);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 1px 2px rgb(0 0 0 / 0.14);
 }
 .k5-btn--destructive:hover {
-  background: color-mix(in srgb, var(--k5-destructive) 90%, var(--k5-destructive-foreground));
+  background: color-mix(in srgb, var(--k5-destructive) 86%, var(--k5-foreground));
 }
 
 .k5-btn--link {
   height: auto;
   padding: 0;
+  border-radius: var(--k5-radius-xs);
   color: var(--k5-primary-text);
+  letter-spacing: 0;
   text-underline-offset: 4px;
 }
 .k5-btn--link:hover {

@@ -191,3 +191,27 @@ test('alemán o inglés sin sus textos: se avisa con la línea; con messages, no
     ],
   )
 })
+
+test('0.10: quita el import de themes/campo.css y avisa de data-k5-theme y brandHeader', () => {
+  const { text, changes, warnings } = migrateSource(
+    [
+      "import '@1k5-tech-es/grado/tokens.css'",
+      "import '@1k5-tech-es/grado/themes/campo.css'",
+      "@import '@1k5-tech-es/grado/themes/campo.css' layer(base);",
+      '<html data-k5-theme="marca">',
+      '<AppShell brandHeader product="Kompilot">',
+    ].join('\n'),
+    { path: 'src/main.tsx', from: '0.9' },
+  )
+  assert.equal(
+    text,
+    ["import '@1k5-tech-es/grado/tokens.css'", '<html data-k5-theme="marca">', '<AppShell brandHeader product="Kompilot">'].join('\n'),
+  )
+  assert.deepEqual(changes, { themes: 2 })
+  assert.deepEqual(warnings, [
+    { rule: 'theme', line: 2 },
+    { rule: 'brandHeader', line: 3 },
+  ])
+  // Desde 0.10 no hay nada que cambiar.
+  assert.deepEqual(migrateSource('<html data-k5-theme="marca">', { path: 'a.html', from: '0.10' }).warnings, [])
+})

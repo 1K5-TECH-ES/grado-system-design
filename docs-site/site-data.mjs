@@ -48,7 +48,7 @@ function coverage(adoption) {
       parity: mentions(sources.parity, names, [(n) => `\\bRF?\\.${n}\\b`, (n) => `\\[\\s*'${n}'`, (n) => `\\b(?:same|pair)\\(\\s*'${n}'`]),
       browser: mentions(sources.browser, names, [(n) => `\\b(?:C|D|direct)\\(\\s*'${n}'`, (n) => `\\b[GF]\\.${n}\\b`]),
       // Cada componente tiene su captura en test/visual/components.spec.mjs: cuenta si el archivo existe.
-      visual: existsSync(new URL(`test/visual/__screenshots__/componentes/${c.id}-consola-light-linux.png`, root)),
+      visual: existsSync(new URL(`test/visual/__screenshots__/componentes/${c.id}-light-linux.png`, root)),
       guide: Boolean(guidelines[c.id]),
       figma: adoption.figma?.[c.id] ?? '',
     }

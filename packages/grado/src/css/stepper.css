@@ -1,9 +1,9 @@
-/* Pasos con el lenguaje de Status: anillo vacío pendiente, medio lleno el actual y check lleno
-   en verde lo hecho, unidos por una línea de 1 px. El número queda oculto: el texto dice el paso. */
+/* Pasos (0.10 «Calidez»): una barra fina de 3 px sobre cada paso; llena en berenjena lo hecho,
+   a medias el actual y gris lo pendiente. El número queda oculto: el texto dice el paso. */
 .k5-stepper {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--k5-space-3);
+  gap: var(--k5-space-3) var(--k5-space-1-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -13,8 +13,7 @@
   min-width: 8rem;
 }
 .k5-stepper__control {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
   gap: var(--k5-space-2);
   width: 100%;
   padding: 0;
@@ -22,21 +21,19 @@
   background: transparent;
   color: var(--k5-muted-foreground);
   font-family: inherit;
-  font-size: var(--k5-text-ui);
-  line-height: var(--k5-leading-ui);
+  font-size: var(--k5-text-small);
+  line-height: var(--k5-leading-small);
   text-align: left;
 }
-.k5-stepper__item:not(:last-child) .k5-stepper__control::after {
+.k5-stepper__control::before {
   content: '';
-  flex: 1;
-  min-width: 1rem;
-  height: 1px;
-  margin-top: calc(var(--k5-leading-ui) / 2);
-  background: var(--k5-border);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--k5-input);
 }
 button.k5-stepper__control {
   cursor: pointer;
-  border-radius: calc(var(--k5-radius) - 2px);
+  border-radius: var(--k5-radius-xs);
 }
 button.k5-stepper__control:hover:not(:disabled) {
   color: var(--k5-foreground);
@@ -46,63 +43,43 @@ button.k5-stepper__control:hover:not(:disabled) {
   outline-offset: 2px;
 }
 .k5-stepper__control:disabled {
-  opacity: 0.5;
+  opacity: var(--k5-opacity-disabled);
   cursor: not-allowed;
 }
 .k5-stepper__number {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-top: calc((var(--k5-leading-ui) - 0.875rem) / 2);
-  border: 1.5px solid var(--k5-tertiary-foreground);
-  border-radius: 50%;
-  color: transparent;
-  font-size: 0;
-}
-.k5-stepper__number svg {
-  width: 0.5625rem;
-  height: 0.5625rem;
-  stroke-width: 3;
+  display: none;
 }
 .k5-stepper__text {
   display: grid;
   gap: var(--k5-space-0-5);
 }
 .k5-stepper__description {
-  color: var(--k5-muted-foreground);
+  color: var(--k5-tertiary-foreground);
   font-size: var(--k5-text-caption);
   font-weight: var(--k5-weight-regular);
+  line-height: var(--k5-leading-caption);
 }
-.k5-stepper__item[data-complete='true'] .k5-stepper__number {
-  border-color: var(--k5-success);
-  background: var(--k5-success);
-  color: var(--k5-success-foreground);
-}
-.k5-stepper__item[data-complete='true'] .k5-stepper__control {
-  color: var(--k5-foreground);
-}
-.k5-stepper__item[aria-current='step'] .k5-stepper__number {
-  border-color: var(--k5-primary);
-  background: conic-gradient(var(--k5-primary) 0 50%, transparent 0);
-  box-shadow: inset 0 0 0 1.5px var(--k5-card);
+.k5-stepper__item[data-complete='true'] .k5-stepper__control::before {
+  background: var(--k5-primary);
 }
 .k5-stepper__item[aria-current='step'] .k5-stepper__control {
   color: var(--k5-foreground);
   font-weight: var(--k5-weight-medium);
 }
+.k5-stepper__item[aria-current='step'] .k5-stepper__control::before {
+  background: linear-gradient(90deg, var(--k5-primary) 50%, var(--k5-input) 50%);
+}
 
-/* Móvil: un paso por fila. Envolver en dos filas dejaba una línea de unión apuntando al vacío. */
-@media (max-width: 600px) {
-  .k5-stepper {
-    flex-direction: column;
-    gap: var(--k5-space-2-5);
+/* Alto contraste: las barras perderían su fondo; pendiente en gris del sistema, hecho en resaltado. */
+@media (forced-colors: active) {
+  .k5-stepper__control::before {
+    forced-color-adjust: none;
+    background: graytext;
   }
-  .k5-stepper__item {
-    min-width: 0;
+  .k5-stepper__item[data-complete='true'] .k5-stepper__control::before {
+    background: highlight;
   }
-  .k5-stepper__item:not(:last-child) .k5-stepper__control::after {
-    display: none;
+  .k5-stepper__item[aria-current='step'] .k5-stepper__control::before {
+    background: linear-gradient(90deg, highlight 50%, graytext 50%);
   }
 }

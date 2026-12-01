@@ -1,4 +1,4 @@
-/* Labs: Amount, RelativeTime y ScrollArea. Fuera de la promesa de la 1.0.
+/* Labs (0.10 «Calidez»): Amount, RelativeTime y ScrollArea. Fuera de la promesa de la 1.0.
    Va aparte de grado.css (dist/labs.css): solo lo cargan las apps que usan labs. */
 
 /* Amount: cifras alineadas y sin partir la unidad. */
@@ -23,7 +23,7 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--k5-muted-foreground) 45%, transparent) transparent;
+  scrollbar-color: var(--k5-input) transparent;
 }
 .k5-scroll-area--horizontal {
   overflow: auto hidden;

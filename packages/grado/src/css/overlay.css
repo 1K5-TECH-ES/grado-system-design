@@ -1,6 +1,6 @@
-/* Diálogo, confirmación y panel lateral sobre <dialog> nativo. Desde 0.9: cabecera sin
-   línea debajo, título de 16 px, pie sin fondo y entrada corta (de 0,98 a 1). El panel
-   lateral flota a 8 px del borde. */
+/* Diálogo, confirmación y panel lateral sobre <dialog> nativo (0.10 «Calidez»): superficie
+   blanca con sombra de anillo en vez de borde, radio de 20 px, 24 px de aire, título en serif
+   y velo cálido y suave. El panel lateral flota a 8 px del borde. */
 @keyframes k5-fade-in {
   from {
     opacity: 0;
@@ -24,6 +24,7 @@
 }
 
 .k5-dialog {
+  --_pad: var(--k5-space-6);
   /* El centrado del <dialog> modal viene del margin: auto del navegador, y el preflight de
      Tailwind 4 pone margin: 0 a todo: sin esto los diálogos se pegan arriba a la izquierda. */
   margin: auto;
@@ -32,8 +33,9 @@
   max-height: min(85dvh, calc(100dvh - 2rem));
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--k5-border);
-  border-radius: var(--k5-radius-panel);
+  /* Borde transparente: no se ve, pero en colores forzados el sistema lo pinta. */
+  border: 1px solid transparent;
+  border-radius: var(--k5-radius-lg);
   background: var(--k5-card);
   color: var(--k5-card-foreground);
   box-shadow: var(--k5-shadow-overlay);
@@ -45,11 +47,12 @@
   animation: k5-dialog-in var(--k5-duration-slower) var(--k5-ease-out);
 }
 .k5-dialog::backdrop {
-  background: rgb(0 0 0 / 0.32);
+  background: color-mix(in srgb, var(--k5-graphite) 24%, transparent);
+  backdrop-filter: blur(2px);
   animation: k5-fade-in var(--k5-duration-slow) var(--k5-ease-out);
 }
 :where(.dark, [data-theme='dark']) .k5-dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: color-mix(in srgb, var(--k5-black) 60%, transparent);
 }
 
 .k5-dialog__header {
@@ -57,21 +60,22 @@
   flex-shrink: 0;
   align-items: flex-start;
   gap: var(--k5-space-4);
-  padding: var(--k5-space-5) var(--k5-space-5) var(--k5-space-1);
+  padding: var(--_pad) var(--_pad) 0;
 }
 .k5-dialog__heading {
   display: grid;
   flex: 1;
-  gap: var(--k5-space-1);
+  gap: var(--k5-space-2);
   min-width: 0;
 }
 .k5-dialog__title {
   margin: 0;
   color: var(--k5-foreground);
-  font-size: var(--k5-text-lead);
-  font-weight: var(--k5-weight-semibold);
-  letter-spacing: -0.011em;
-  line-height: var(--k5-leading-lead);
+  font-family: var(--k5-font-serif);
+  font-size: 1.5rem;
+  font-weight: var(--k5-weight-regular);
+  letter-spacing: var(--k5-tracking-title);
+  line-height: 1.25;
 }
 .k5-dialog__description {
   margin: 0;
@@ -80,14 +84,17 @@
   line-height: var(--k5-leading-ui);
 }
 .k5-dialog__header .k5-close {
-  margin: calc(var(--k5-space-1) * -1) calc(var(--k5-space-2) * -1) 0 0;
+  margin: calc(var(--k5-space-1-5) * -1) calc(var(--k5-space-2) * -1) 0 0;
 }
 .k5-dialog__body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--k5-space-3) var(--k5-space-5) var(--k5-space-5);
+  padding: var(--k5-space-4) var(--_pad) 0;
   font-size: var(--k5-text-body);
+}
+.k5-dialog__body:last-child {
+  padding-bottom: var(--_pad);
 }
 .k5-dialog__footer {
   display: flex;
@@ -96,25 +103,16 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--k5-space-2);
-  padding: var(--k5-space-3) var(--k5-space-4);
-  border-top: 1px solid var(--k5-border);
+  padding: var(--k5-space-6) var(--_pad) var(--_pad);
 }
 
-/* Confirmación: más estrecha y sin separador bajo el título, como AlertDialog. */
+/* Confirmación: más estrecha y con el cuerpo en gris, como AlertDialog. */
 .k5-dialog--alert {
   width: min(26rem, calc(100vw - 2rem));
 }
-.k5-dialog--alert .k5-dialog__header {
-  padding: var(--k5-space-5) var(--k5-space-5) 0;
-}
 .k5-dialog--alert .k5-dialog__body {
-  padding: var(--k5-space-2) var(--k5-space-5) 0;
+  padding-top: var(--k5-space-2);
   color: var(--k5-muted-foreground);
-}
-.k5-dialog--alert .k5-dialog__footer {
-  margin-top: var(--k5-space-5);
-  padding-top: 0;
-  border-top: 0;
 }
 
 /* Pantalla completa: la ventana menos 1 rem por cada lado (editores, visores de planos). */
@@ -139,7 +137,6 @@
   height: calc(100dvh - 1rem);
   max-height: calc(100dvh - 1rem);
   margin: 0;
-  border-radius: var(--k5-radius-panel);
 }
 .k5-drawer[open] {
   animation: k5-drawer-in var(--k5-duration-slower) var(--k5-ease-emphasized);
@@ -151,10 +148,10 @@
   animation-name: k5-drawer-in-left;
 }
 .k5-drawer .k5-dialog__title {
-  font-size: var(--k5-text-lead);
+  font-size: var(--k5-text-heading);
 }
 
-/* Botón de cierre con aspa: diálogos, avisos y archivos. */
+/* Botón de cierre con aspa, redondo: diálogos, avisos y archivos. */
 .k5-close {
   display: inline-grid;
   flex-shrink: 0;
@@ -163,7 +160,7 @@
   height: var(--k5-control-h);
   padding: 0;
   border: 0;
-  border-radius: calc(var(--k5-radius) - 2px);
+  border-radius: var(--k5-radius-control);
   background: transparent;
   color: var(--k5-muted-foreground);
   cursor: pointer;
@@ -184,28 +181,13 @@
   outline-offset: 2px;
 }
 .k5-close:disabled {
-  opacity: 0.5;
+  opacity: var(--k5-opacity-disabled);
   cursor: not-allowed;
 }
 
 @media (max-width: 600px) {
-  .k5-dialog__header {
-    padding: var(--k5-space-4) var(--k5-space-4) var(--k5-space-1);
-  }
-  .k5-dialog__body {
-    padding: var(--k5-space-3) var(--k5-space-4) var(--k5-space-4);
-  }
-  .k5-dialog__footer {
-    padding: var(--k5-space-3) var(--k5-space-4);
-  }
-  .k5-dialog--alert .k5-dialog__header {
-    padding: var(--k5-space-5) var(--k5-space-4) 0;
-  }
-  .k5-dialog--alert .k5-dialog__body {
-    padding: var(--k5-space-3) var(--k5-space-4) 0;
-  }
-  .k5-dialog--alert .k5-dialog__footer {
-    margin-top: var(--k5-space-5);
+  .k5-dialog {
+    --_pad: var(--k5-space-5);
   }
   .k5-drawer,
   .k5-drawer--left {

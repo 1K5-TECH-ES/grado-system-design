@@ -1,5 +1,5 @@
-/* Campo: etiqueta, control, ayuda y error. Control con el alto y el texto de la interfaz del
-   tema, radio de 6 px y un borde que se oscurece al pasar. */
+/* Campo (0.10 «Calidez»): etiqueta de 14 px, control blanco con anillo en vez de borde, radio de
+   12 px y foco con halo. El borde transparente solo se ve en alto contraste, donde no hay sombras. */
 /* align-content: start. Si la fila de una rejilla estira el campo (un Select junto a un
    Textarea), el espacio sobrante no se reparte entre la etiqueta y el control. */
 .k5-field {
@@ -10,7 +10,7 @@
 }
 .k5-field__label {
   color: var(--k5-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-ui);
   font-weight: var(--k5-weight-medium);
 }
 .k5-field__required {
@@ -20,7 +20,8 @@
 .k5-field__hint,
 .k5-field__error {
   margin: 0;
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
+  line-height: var(--k5-leading-small);
 }
 .k5-field__hint {
   color: var(--k5-muted-foreground);
@@ -29,65 +30,74 @@
   color: var(--k5-destructive-text);
 }
 
+/* --_ring: color del anillo; el foco le añade el halo y el error lo pasa a rojo. */
+.k5-input,
+.k5-select,
+.k5-textarea,
+.k5-input-wrap {
+  --_h: var(--k5-control-h);
+  --_ring: var(--k5-input);
+  min-width: 0;
+  height: var(--_h);
+  padding: 0 var(--k5-space-3-5);
+  border: 1px solid transparent;
+  border-radius: var(--k5-radius);
+  background: var(--k5-field);
+  box-shadow: 0 0 0 1px var(--_ring);
+  transition: box-shadow var(--k5-duration-fast);
+}
 .k5-input,
 .k5-select,
 .k5-textarea {
-  --_h: var(--k5-control-h);
   width: 100%;
-  min-width: 0;
-  height: var(--_h);
   margin: 0;
-  padding: 0 var(--k5-space-2-5);
-  border: 1px solid var(--k5-input);
-  border-radius: calc(var(--k5-radius) - 2px);
-  background: var(--k5-field);
   color: var(--k5-foreground);
   font-family: inherit;
   font-size: var(--k5-text-ui);
   line-height: 1.4;
   outline: none;
-  transition:
-    border-color var(--k5-duration-fast),
-    box-shadow var(--k5-duration-fast);
 }
-.k5-input:hover:not(:focus, :disabled, [aria-invalid='true']),
-.k5-select:hover:not(:focus, :disabled, [aria-invalid='true']),
-.k5-textarea:hover:not(:focus, :disabled, [aria-invalid='true']) {
-  border-color: color-mix(in srgb, var(--k5-input) 75%, var(--k5-foreground));
+:is(.k5-input, .k5-select, .k5-textarea):hover:not(:focus, :disabled, [aria-invalid='true'], .k5-select--property),
+.k5-input-wrap:hover:not(:focus-within, :has(.k5-input[aria-invalid='true'], .k5-input:disabled)) {
+  --_ring: color-mix(in srgb, var(--k5-input) 60%, var(--k5-foreground));
 }
-.k5-input--sm {
+.k5-input--sm,
+.k5-input-wrap--sm {
   --_h: var(--k5-control-h-sm);
-  padding: 0 var(--k5-space-2-5);
-  font-size: var(--k5-text-caption);
+  padding: 0 var(--k5-space-3);
+  border-radius: calc(var(--k5-radius) - 2px);
+  font-size: var(--k5-text-small);
 }
-.k5-input--lg {
+.k5-input--lg,
+.k5-input-wrap--lg {
   --_h: var(--k5-control-h-lg);
 }
 .k5-textarea {
   height: auto;
   min-height: 5rem;
-  padding: var(--k5-space-1-5) var(--k5-space-2-5);
+  padding: var(--k5-space-2) var(--k5-space-3-5);
   resize: vertical;
 }
 .k5-select {
   appearance: none;
   padding-right: var(--k5-space-8);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23828282' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-position: right 0.5rem center;
+  background-position: right var(--k5-space-3) center;
   background-repeat: no-repeat;
   background-size: 0.875rem;
   cursor: pointer;
 }
-/* variant property: chip de propiedad (estado, responsable, prioridad). Sin borde y a su ancho;
-   gris al pasar. El foco mantiene el anillo. */
+/* variant property: chip de propiedad (estado, responsable, prioridad). Píldora sin anillo y a su
+   ancho; arena al pasar. El foco mantiene el anillo. */
 .k5-select--property {
   --_h: var(--k5-control-h-sm);
   justify-self: start;
   width: auto;
-  padding: 0 var(--k5-space-6) 0 var(--k5-space-2);
-  border: 0;
+  padding: 0 var(--k5-space-6) 0 var(--k5-space-2-5);
+  border-radius: var(--k5-radius-control);
   background-color: transparent;
-  background-position: right 0.375rem center;
+  background-position: right var(--k5-space-2) center;
+  box-shadow: none;
   font-weight: var(--k5-weight-medium);
 }
 .k5-select--property:hover {
@@ -98,74 +108,34 @@
   color: var(--k5-muted-foreground);
   opacity: 1;
 }
-/* El anillo es la sombra. El contorno transparente reaparece en modo de alto contraste
-   y evita que un :focus-visible global de la aplicación dibuje un segundo anillo. */
-.k5-input:focus,
-.k5-select:focus,
-.k5-textarea:focus {
+/* El contorno transparente reaparece en alto contraste y evita que un :focus-visible global de
+   la aplicación dibuje un segundo anillo. */
+:is(.k5-input, .k5-select, .k5-textarea):focus,
+.k5-input-wrap:focus-within {
+  --_ring: var(--k5-ring);
   outline: 2px solid transparent;
-  border-color: var(--k5-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k5-ring) 30%, transparent);
+  box-shadow:
+    0 0 0 1px var(--_ring),
+    0 0 0 4px color-mix(in srgb, var(--_ring) 18%, transparent);
 }
-.k5-input[aria-invalid='true'],
-.k5-select[aria-invalid='true'],
-.k5-textarea[aria-invalid='true'] {
-  border-color: var(--k5-destructive);
+:is(.k5-input, .k5-select, .k5-textarea)[aria-invalid='true'],
+.k5-input-wrap:has(.k5-input[aria-invalid='true']) {
+  --_ring: var(--k5-destructive);
 }
-.k5-input[aria-invalid='true']:focus,
-.k5-select[aria-invalid='true']:focus,
-.k5-textarea[aria-invalid='true']:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k5-destructive) 20%, transparent);
-}
-.k5-input:disabled,
-.k5-select:disabled,
-.k5-textarea:disabled {
-  background: var(--k5-muted);
-  opacity: 0.6;
+:is(.k5-input, .k5-select, .k5-textarea):disabled,
+.k5-input-wrap:has(.k5-input:disabled) {
+  background-color: var(--k5-muted);
+  opacity: var(--k5-opacity-disabled);
   cursor: not-allowed;
 }
 
-/* Input con prefijo o sufijo: €, kWp, kWh… El contenedor dibuja el borde y el fondo hundido. */
+/* Input con prefijo o sufijo: €, kWp, kWh… El contenedor dibuja el anillo y el fondo. */
 .k5-input-wrap {
-  --_h: var(--k5-control-h);
   display: flex;
   align-items: center;
   gap: var(--k5-space-2);
-  min-width: 0;
-  height: var(--_h);
-  padding: 0 var(--k5-space-2-5);
-  border: 1px solid var(--k5-input);
-  border-radius: calc(var(--k5-radius) - 2px);
-  background: var(--k5-field);
-  transition:
-    border-color var(--k5-duration-fast),
-    box-shadow var(--k5-duration-fast);
 }
-.k5-input-wrap:hover:not(:focus-within, :has(.k5-input[aria-invalid='true'], .k5-input:disabled)) {
-  border-color: color-mix(in srgb, var(--k5-input) 75%, var(--k5-foreground));
-}
-.k5-input-wrap--sm {
-  --_h: var(--k5-control-h-sm);
-  padding: 0 var(--k5-space-2-5);
-}
-.k5-input-wrap--lg {
-  --_h: var(--k5-control-h-lg);
-}
-.k5-input-wrap:focus-within {
-  outline: 2px solid transparent;
-  border-color: var(--k5-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k5-ring) 30%, transparent);
-}
-.k5-input-wrap:has(.k5-input[aria-invalid='true']) {
-  border-color: var(--k5-destructive);
-}
-.k5-input-wrap:has(.k5-input:disabled) {
-  background: var(--k5-muted);
-  opacity: 0.6;
-}
-.k5-input-wrap .k5-input,
-.k5-input-wrap .k5-input:focus,
-.k5-input-wrap .k5-input:disabled {
+.k5-input-wrap .k5-input {
   flex: 1;
   height: 100%;
   padding: 0;
@@ -178,6 +148,6 @@
 .k5-input-wrap__affix {
   flex-shrink: 0;
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-ui);
   white-space: nowrap;
 }

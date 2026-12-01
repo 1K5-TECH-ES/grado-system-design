@@ -14,12 +14,17 @@ const HIGHLIGHT = /tone\s*[=:]\s*\{?\s*["'`]highlight["'`]/g
 const TEXT_2XS = /(?<![\w-])text-2xs(?![\w-])/g
 // GradoProvider o el plugin en alemán o inglés: desde 1.0 hay que pasar sus textos en messages.
 const LOCALE = /locale\s*[=:]\s*\{?\s*["'`]?\s*["'`](de|en)(?:-[A-Z]{2})?["'`]/g
+// 0.10: un único diseño. themes/campo.css ya no existe: la línea que lo importa sobra.
+const CAMPO_IMPORT = /^[ \t]*(?:@import\s+(?:url\()?|import\s+)["'`][^"'`\n]*grado\/(?:dist\/)?themes\/campo\.css["'`]\)?[^\n]*\n?/gm
+const THEME_ATTR = /data-k5-theme|dataset\.k5Theme/g
+const BRAND_HEADER = /(?<![\w-])brand-?header(?![\w-])/gi
 
 export const RULES = {
   scope: '@1k5/… → @1k5-tech-es/…',
   size: '--k5-text-badge|label|nav|section → caption, small, heading',
   unit: 'k5-unit retirado',
   dependencies: 'dependencias de Grado',
+  themes: 'import de themes/campo.css retirado',
 }
 
 export const WARNINGS = {
@@ -34,6 +39,8 @@ export const WARNINGS = {
   text2xs: 'text-2xs (Tailwind) se retira en 1.0: usa text-caption, que mide lo mismo. Si text-2xs es tuyo y no de Grado, ignora el aviso.',
   messagesDe:
     "Grado 1.0 solo traerá los textos en español. Importa los alemanes y pásalos: import de from '@1k5-tech-es/grado/messages/de' y messages={de} (Vue: messages: de).",
+  theme: 'Desde 0.10 Grado tiene un único diseño: data-k5-theme (consola, marca o campo) ya no hace nada. Quita el atributo.',
+  brandHeader: 'AppShell ya no tiene brandHeader (0.10): la cabecera berenjena se retiró. Quita la prop.',
   messagesEn:
     "Grado 1.0 solo traerá los textos en español. Importa los ingleses y pásalos: import en from '@1k5-tech-es/grado/messages/en' y messages={en} (Vue: messages: en).",
 }
@@ -92,6 +99,20 @@ export function migrateSource(text, { path = '', from = '0.1' } = {}) {
     for (const [rule, pattern] of [
       ['danger', DANGER],
       ['highlight', HIGHLIGHT],
+    ]) {
+      pattern.lastIndex = 0
+      for (const match of next.matchAll(pattern)) warnings.push({ rule, line: lineOf(next, match.index) })
+    }
+  }
+  if (olderThan(from, '0.10')) {
+    const campo = count(next, CAMPO_IMPORT)
+    if (campo) {
+      next = next.replace(CAMPO_IMPORT, '')
+      changes.themes = campo
+    }
+    for (const [rule, pattern] of [
+      ['theme', THEME_ATTR],
+      ['brandHeader', BRAND_HEADER],
     ]) {
       pattern.lastIndex = 0
       for (const match of next.matchAll(pattern)) warnings.push({ rule, line: lineOf(next, match.index) })

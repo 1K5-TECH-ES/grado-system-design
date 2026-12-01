@@ -1,4 +1,5 @@
-/* Separator: línea horizontal o vertical, con un texto opcional en el centro («o»). */
+/* Separator (0.10 «Calidez»): filete de 1 px en el color de borde cálido, horizontal o vertical,
+   con un texto opcional en el centro («o») en gris terciario. */
 .k5-separator {
   flex-shrink: 0;
   width: 100%;
@@ -17,7 +18,7 @@
   gap: var(--k5-space-3);
   height: auto;
   background: none;
-  color: var(--k5-muted-foreground);
+  color: var(--k5-tertiary-foreground);
   font-size: var(--k5-text-caption);
   line-height: var(--k5-leading-caption);
 }

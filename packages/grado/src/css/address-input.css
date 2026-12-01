@@ -1,4 +1,4 @@
-/* Dirección: Input con chincheta y sugerencias de dos líneas en la lista de Combobox. */
+/* Dirección: campo con anillo y chincheta, y sugerencias de dos líneas en la lista de Combobox. */
 .k5-address-input {
   position: relative;
   display: block;
@@ -22,7 +22,8 @@
 }
 .k5-address-input__description {
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
+  line-height: var(--k5-leading-small);
 }
 .k5-address-input__option[data-active='true'] .k5-address-input__description {
   color: inherit;

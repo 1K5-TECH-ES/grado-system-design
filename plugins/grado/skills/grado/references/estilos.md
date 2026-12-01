@@ -1,4 +1,4 @@
-# Estilos, temas y tokens
+# Estilos, modo oscuro y tokens
 
 ## 1. Conectar los estilos
 
@@ -76,38 +76,35 @@ Copia los CSS de `@1k5-tech-es/grado` y `dist/grado-elements.min.js` a una carpe
 - Si la app usa componentes de `labs`, importa también `@1k5-tech-es/grado/labs.css` después de `grado.css`.
 - Otras variantes: `grado.min.css` (sin bundler), `grado.layer.css` (todo dentro de `@layer components`) y `css/<componente>.css` (uno a uno; todos necesitan `tokens.css` y `css/base.css`).
 
-## 2. Temas y modo oscuro
+## 2. Un único diseño y modo oscuro
 
 ```html
-<html lang="es">                                      <!-- Consola, claro -->
-<html lang="es" data-k5-theme="marca" class="dark">  <!-- Marca, oscuro -->
+<html lang="es">              <!-- claro -->
+<html lang="es" class="dark"> <!-- oscuro -->
 ```
 
-- **Consola** es el tema por defecto, para herramientas internas. **Marca**, para lo que ve el cliente. **Campo**, para técnicos al sol.
+- Desde 0.10 («Calidez») Grado tiene **un único diseño**: Consola, Marca y Campo desaparecieron. Si la app pone `data-k5-theme`, quítalo (no hace nada) y quita el import de `themes/campo.css`, que ya no existe. `npx @1k5-tech-es/grado migrate` lo señala.
 - El modo oscuro va con la clase `dark` o con `data-theme="dark"`.
-- **Campo** necesita además importar `@1k5-tech-es/grado/themes/campo.css` (`themes/campo-hsl.css` con Tailwind 3) después de los tokens, y `data-k5-theme="campo"`.
-- El tema se puede poner en un contenedor, no solo en `<html>`.
-- `useTheme` y `ThemeToggle` (en `labs`) guardan la preferencia del usuario.
-
-Si no está claro qué tema le toca a la app, pregunta: es una decisión de producto.
+- `fonts.css` trae Inter (texto) y Newsreader (titulares en serif: `--k5-font-serif`). Sin `fonts.css`, la serif cae en Georgia.
+- `useTheme` y `ThemeToggle` (en `labs`) guardan la preferencia de modo del usuario.
 
 ## 3. Estilos propios
 
-Cuando algo no existe en Grado, constrúyelo con **tokens semánticos** para que responda al tema y al modo:
+Cuando algo no existe en Grado, constrúyelo con **tokens semánticos** para que responda al modo:
 
 ```css
 .mi-panel {
   background: var(--k5-card);
   color: var(--k5-card-foreground);
-  border: 1px solid var(--k5-border);
   border-radius: var(--k5-radius-panel);
+  box-shadow: var(--k5-shadow-card); /* anillo en vez de borde gris */
 }
 ```
 
-- Usa los semánticos (`--k5-primary`, `--k5-muted-foreground`…), que cambian con el tema. Los de marca (`--k5-mint`, `--k5-aubergine`…) son constantes: solo para ilustraciones o marca.
+- Usa los semánticos (`--k5-primary`, `--k5-muted-foreground`…), que cambian con el modo. Los de marca (`--k5-mint`, `--k5-aubergine`…) son constantes: solo para ilustraciones o marca.
 - Con Tailwind, el preset expone los mismos tokens como utilidades (`bg-primary`, `text-muted-foreground`…).
 - Para gráficos propios en JS, o en React Native: `import { themes } from '@1k5-tech-es/grado/tokens'`.
-- No escribas colores en hexadecimal: todos los pares de Grado pasan el contraste AA (4,5 : 1) en todos los temas, y un hexadecimal suelto no.
+- No escribas colores en hexadecimal: todos los pares de Grado pasan el contraste AA (4,5 : 1) en claro y en oscuro, y un hexadecimal suelto no.
 - Para dar a otro elemento el aspecto de un componente (un `<a>` o el `Link` del router con aspecto de botón), usa las funciones de clases: `buttonClass()`, `badgeClass()`… y `cx()` para unir clases.
 - La lista completa de tokens está en `node_modules/@1k5-tech-es/grado/src/tokens.json`.
 

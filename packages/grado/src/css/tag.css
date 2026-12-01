@@ -1,15 +1,17 @@
-/* Tag: etiqueta que se puede quitar (provincias, palabras clave). Pastilla con línea fina y sin
-   fondo: Badge informa con un tinte y FilterChip marca un filtro activo en gris. */
+/* Tag en píldora (0.10 «Calidez»): etiqueta que se puede quitar (provincias, palabras clave).
+   Blanca con sombra de anillo, sin borde gris: Badge informa sobre arena y FilterChip marca un
+   filtro activo. 26 px; 22 px en sm. */
 .k5-tag {
   display: inline-flex;
   align-items: center;
   gap: var(--k5-space-0-5);
   max-width: 100%;
-  min-height: 1.5rem;
-  padding: 0 var(--k5-space-2);
-  border: 1px solid var(--k5-border);
-  border-radius: 999px;
-  background: transparent;
+  min-height: 1.625rem;
+  padding: 0 var(--k5-space-2-5);
+  border: 0;
+  border-radius: var(--k5-radius-control);
+  background: var(--k5-card);
+  box-shadow: var(--k5-shadow-raised);
   color: var(--k5-foreground);
   font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-medium);
@@ -17,11 +19,11 @@
   vertical-align: middle;
 }
 .k5-tag:has(.k5-tag__remove) {
-  padding-right: var(--k5-space-0-5);
+  padding-right: var(--k5-space-1);
 }
 .k5-tag--sm {
-  min-height: 1.25rem;
-  padding: 0 var(--k5-space-1-5);
+  min-height: 1.375rem;
+  padding: 0 var(--k5-space-2);
   font-size: var(--k5-text-caption);
   line-height: var(--k5-leading-caption);
 }
@@ -43,6 +45,9 @@
   background: transparent;
   color: var(--k5-muted-foreground);
   cursor: pointer;
+  transition:
+    background-color var(--k5-duration-fast),
+    color var(--k5-duration-fast);
 }
 .k5-tag--sm .k5-tag__remove {
   width: 1rem;
@@ -53,7 +58,7 @@
   height: var(--k5-icon-sm);
 }
 .k5-tag__remove:hover {
-  background: color-mix(in srgb, var(--k5-foreground) 10%, transparent);
+  background: var(--k5-muted);
   color: var(--k5-foreground);
 }
 .k5-tag__remove:focus-visible {

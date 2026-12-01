@@ -92,7 +92,7 @@ export const entries = [
       ['role', 'status · alert · none', 'status; alert en danger'],
       ['AppShell banner', 'React: prop banner · Vue: slot #banner', '—'],
     ],
-    'Fondo tintado sin borde, como Alert. En AppShell queda bajo la cabecera y por encima de la barra lateral y del contenido; en Marca, junto a la barra lateral.',
+    'Fondo tintado sin borde, como Alert. En AppShell queda bajo la cabecera y por encima de la barra lateral y del contenido.',
   ),
   entry(
     'action-bar',
@@ -127,7 +127,7 @@ export const entries = [
       ['onClear / clearable', 'React: onClear · Vue: clearable y @clear. Botón «Quitar selección» y Escape', '—'],
       ['inline', 'En su sitio, sin flotar: documentación y ejemplos', 'false'],
     ],
-    'Superficie invertida: oscura en tema claro y clara en oscuro. Por debajo de 600 px ocupa el ancho con margen. Los botones fantasma, secundarios y danger toman el color de la barra.',
+    'Superficie invertida: oscura en modo claro y clara en oscuro. Por debajo de 600 px ocupa el ancho con margen. Los botones fantasma, secundarios y danger toman el color de la barra.',
   ),
   entry(
     'context-menu',

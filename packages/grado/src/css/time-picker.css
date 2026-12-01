@@ -1,4 +1,4 @@
-/* Hora: un Input con reloj delante y la lista de franjas de Combobox debajo.
+/* Hora: un campo con anillo y reloj delante, y la lista de franjas de Combobox debajo.
    El error de formato va bajo el campo, fuera de la caja que posiciona la lista. */
 .k5-time-picker {
   display: grid;

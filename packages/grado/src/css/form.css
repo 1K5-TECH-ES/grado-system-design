@@ -4,7 +4,7 @@
   gap: var(--k5-space-5);
 }
 
-/* Resumen de errores: tinte rojo sin borde. Cada error es un enlace que lleva al campo. */
+/* Resumen de errores: tinte rojo sin borde, radio de campo. Cada error es un enlace que lleva al campo. */
 .k5-error-summary {
   display: grid;
   gap: var(--k5-space-2);
@@ -12,17 +12,19 @@
   border-radius: var(--k5-radius);
   background: var(--k5-destructive-subtle);
   color: var(--k5-foreground);
-  font-size: var(--k5-text-body);
+  font-size: var(--k5-text-ui);
+  line-height: var(--k5-leading-ui);
   outline: none;
 }
 .k5-error-summary:focus-visible {
-  box-shadow: 0 0 0 2px var(--k5-ring);
+  outline: 2px solid var(--k5-ring);
+  outline-offset: 2px;
 }
 .k5-error-summary__title {
   margin: 0;
   color: var(--k5-destructive-text);
-  font-size: var(--k5-text-body);
-  font-weight: var(--k5-weight-semibold);
+  font-size: var(--k5-text-ui);
+  font-weight: var(--k5-weight-medium);
 }
 .k5-error-summary__list {
   display: grid;
@@ -34,7 +36,7 @@
 .k5-error-summary__link {
   color: var(--k5-foreground);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 .k5-error-summary__link:hover {
   color: var(--k5-destructive-text);
