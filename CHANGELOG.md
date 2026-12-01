@@ -58,6 +58,8 @@ Comparado pieza a pieza con capturas y estilos calculados de telli.com:
 - Menús, listas y `Popover`: radio de 16 px y fondo blanco roto (`--k5-popover` pasa a `#FCFAF5` en claro).
 - `PageHeader`: prop nueva `eyebrow`, el antetítulo en mayúsculas pequeñas sobre el título que telli pone en cada sección.
 - `Kpi`: prop nueva `unit`. La unidad va en sans pequeña y gris junto a la cifra en serif («412 kWh»).
+- `--k5-shadow-popover` añade el brillo interior blanco de 1 px de los menús de telli.
+- `EmptyState`: título en serif de 24 px a peso normal, como la página 404 de telli (en `compact`, sans).
 - El gris del texto inactivo de telli (60 %) no llega a AA: las pestañas y los pasos inactivos usan `--k5-muted-foreground`.
 
 ### Web y herramientas

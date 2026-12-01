@@ -1,5 +1,5 @@
-/* Estado vacío (0.10 «Calidez»): icono fino en un círculo arena, título a peso 500 con tracking
-   negativo, descripción y una acción opcional. Una frase que diga qué aparecerá aquí y cómo empezar. */
+/* Estado vacío (0.10 «Calidez»), como la página 404 de telli: icono fino en un círculo arena,
+   título en serif a peso normal, descripción en gris y una acción opcional. Una frase que diga qué aparecerá aquí y cómo empezar. */
 .k5-empty {
   display: flex;
   flex-direction: column;
@@ -27,16 +27,19 @@
 .k5-empty__title {
   margin: 0;
   color: var(--k5-foreground);
-  font-size: var(--k5-text-lead);
-  font-weight: var(--k5-weight-medium);
-  letter-spacing: var(--k5-tracking-title);
-  line-height: var(--k5-leading-lead);
+  font-family: var(--k5-font-serif);
+  font-size: 1.5rem;
+  font-weight: var(--k5-weight-regular);
+  letter-spacing: var(--k5-tracking-display);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 .k5-empty__description {
   max-width: 24rem;
   margin: 0;
   font-size: var(--k5-text-ui);
   line-height: var(--k5-leading-ui);
+  text-wrap: pretty;
 }
 .k5-empty__action {
   margin-top: var(--k5-space-2);
@@ -50,7 +53,10 @@
   height: 2.25rem;
 }
 .k5-empty--compact .k5-empty__title {
+  font-family: var(--k5-font-sans);
   font-size: var(--k5-text-ui);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: normal;
 }
 .k5-empty--compact .k5-empty__description {
   font-size: var(--k5-text-small);
