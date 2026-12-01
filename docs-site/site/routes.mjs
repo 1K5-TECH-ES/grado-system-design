@@ -53,7 +53,7 @@ export const installToc = [
   ['requisitos', 'Requisitos'],
   ['paquetes', 'Paquetes'],
   ['estilos', 'Estilos'],
-  ['temas', 'Temas'],
+  ['modo', 'Diseño y modo oscuro'],
   ['primer-componente', 'Primer componente'],
   ['idioma', 'Idioma'],
   ['migracion', 'Migración'],

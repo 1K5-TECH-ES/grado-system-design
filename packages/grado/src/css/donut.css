@@ -1,5 +1,5 @@
-/* Donut: anillo en SVG con un círculo por porción (pathLength = 100, así que el trazo se
-   mide en porcentaje). La cifra del centro y la leyenda son HTML. Colores chart-1 … chart-5. */
+/* Donut (0.10 «Calidez»): anillo en SVG sobre una pista arena, un círculo por porción
+   (pathLength = 100). La cifra del centro y la leyenda, con puntos, son HTML. Colores chart-1 … 5. */
 .k5-donut {
   --_size: 8rem;
   display: flex;
@@ -64,8 +64,9 @@
 .k5-donut__value {
   color: var(--k5-foreground);
   font-size: var(--k5-text-heading);
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
   font-variant-numeric: tabular-nums;
+  letter-spacing: var(--k5-tracking-title);
   line-height: var(--k5-leading-heading);
   white-space: nowrap;
 }
@@ -106,9 +107,9 @@
 }
 .k5-donut__swatch {
   flex: none;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: var(--k5-radius-xs);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
   background: currentColor;
 }
 .k5-donut__name {
@@ -119,5 +120,5 @@
   padding-left: var(--k5-space-3);
   color: var(--k5-foreground);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
 }

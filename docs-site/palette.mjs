@@ -1,5 +1,7 @@
 // Lógica del configurador de temas: del color principal a las paletas que combinan con él,
 // los tokens de Grado para cada una, el CSS del tema y el código para compartirlo.
+// Desde 0.10 «Calidez» Grado tiene un solo diseño: el tema cambia los colores de marca y la
+// fuente; los neutros cálidos, las sombras de anillo y las píldoras son siempre los de Grado.
 // Sin DOM: lo usan la web (React) y los tests.
 import { contrast, hslToRgb, mix, parseColor, rgbToHsl, tint, toHex, toHslTriplet } from '../packages/grado/scripts/lib/color.mjs'
 
@@ -18,7 +20,7 @@ export const PRESETS = [
 
 /** Cómo se aplica la paleta. La letra va en el código de tema. */
 export const VARIANTS = [
-  { id: 'F', name: 'Fiel', description: 'Los colores de la paleta tal cual. Grises con un toque del principal.' },
+  { id: 'F', name: 'Fiel', description: 'Los colores de la paleta tal cual, sobre los neutros cálidos de Grado.' },
   { id: 'S', name: 'Suave', description: 'Más luz y menos saturación. Pensada para lo que ve el cliente.' },
   { id: 'C', name: 'Alto contraste', description: 'Oscurece lo justo para llegar a AAA con el texto del botón.' },
 ]
@@ -91,27 +93,51 @@ export const DEFAULTS = {
   primary: BRAND.primary,
   accent: BRAND.accent,
   variant: 'F',
-  base: 'consola',
-  radius: 'r8',
+  radius: 'r12',
   font: 'inter',
   density: 'default',
   dark: true,
 }
 
-/** Las tres bases de Grado. «campo» pide 7 : 1 en todo el texto y va en su propio archivo. */
-export const BASES = [
-  { id: 'consola', name: 'Consola', description: 'Cabecera de color. Herramientas internas.', min: 4.5 },
-  { id: 'marca', name: 'Marca', description: 'Barra lateral de color. Lo que ve el cliente.', min: 4.5 },
-  { id: 'campo', name: 'Campo', description: 'Alto contraste y controles de 44 px. Técnicos al sol.', min: 7 },
-]
-export const baseById = (id) => BASES.find((base) => base.id === id) ?? BASES[0]
+/** Contraste mínimo del texto: AA, 4,5 : 1, en claro y en oscuro. */
+export const TEXT_MIN = 4.5
 
 /** Densidad de los controles: data-k5-density en <html>. «Normal» no escribe nada. */
 export const DENSITIES = [
-  { id: 'default', name: 'Normal', description: 'La altura de cada base. En pantallas táctiles, 44 px.' },
-  { id: 'compact', name: 'Compacta', description: 'Controles más bajos para tablas y paneles con muchos datos.' },
+  { id: 'default', name: 'Normal', description: 'Controles de 36 px; con pantalla táctil, 44 px.' },
+  { id: 'compact', name: 'Compacta', description: 'Controles de 28 px para tablas y paneles con muchos datos.' },
   { id: 'comfortable', name: 'Cómoda', description: '44 px siempre, también con ratón. Para tablet y manos con guantes.' },
 ]
+
+/**
+ * Neutros cálidos de Grado 0.10 en OKLCH [luz, croma, matiz]: blanco roto, arena y grafito
+ * cálido, con matiz 68–92 y croma por debajo de 0,015. No dependen del principal: con el de
+ * serie, el tema reproduce tokens.themes.grado (lo comprueba palette.test.mjs).
+ */
+const WARM = {
+  light: {
+    background: [0.985, 0.0069, 89],
+    muted: [0.952, 0.0083, 91],
+    'muted-foreground': [0.501, 0.012, 82],
+    'tertiary-foreground': [0.525, 0.0133, 85],
+    border: [0.921, 0.0109, 77],
+    input: [0.882, 0.0127, 75],
+  },
+  dark: {
+    background: [0.196, 0.0042, 85],
+    foreground: [0.958, 0.007, 89],
+    card: [0.231, 0.0041, 85],
+    popover: [0.248, 0.004, 85],
+    secondary: [0.281, 0.0056, 92],
+    muted: [0.264, 0.0057, 92],
+    'muted-foreground': [0.733, 0.014, 82],
+    'tertiary-foreground': [0.665, 0.013, 80],
+    border: [0.306, 0.0076, 85],
+    input: [0.361, 0.0094, 81],
+    sidebar: [0.178, 0.0026, 68],
+    'sidebar-border': [0.278, 0.0047, 68],
+  },
+}
 const DENSITY_FLAGS = { compact: 'COMPACT', comfortable: 'COMFORT' }
 
 /** "#5c068c", "5C068C" o " #5C068C " → "#5C068C"; cualquier otra cosa → null. */
@@ -269,7 +295,7 @@ export function withPrimary(config, primary) {
   return { ...config, primary, accent: (list.find((palette) => palette.id === current) ?? list[0]).accent }
 }
 
-function applyVariant(variant, { primary, accent, highlight }, { accentMin = 4.5 } = {}) {
+function applyVariant(variant, { primary, accent, highlight }) {
   const p = hsl(primary)
   if (variant === 'S') {
     // Más luz, pero sin entrar en la franja en la que ni el blanco ni el grafito llegan a 4,5 : 1.
@@ -283,74 +309,63 @@ function applyVariant(variant, { primary, accent, highlight }, { accentMin = 4.5
     }
   }
   if (variant === 'C')
-    return { primary: reach(primary, WHITE, 7), accent: reach(accent, WHITE, accentMin), highlight: reach(highlight, WHITE, 4.5) }
+    return { primary: reach(primary, WHITE, 7), accent: reach(accent, WHITE, 4.5), highlight: reach(highlight, WHITE, 4.5) }
   return { primary, accent, highlight }
 }
 
-/**
- * Las paletas del principal con sus colores finales, ya con la variante aplicada. Con la base
- * «campo» siempre es «Alto contraste», y el acento también llega a 7 : 1.
- */
-export function buildPalettes(primary, accent, variant = 'F', base = 'consola') {
-  const campo = base === 'campo'
+/** Las paletas del principal con sus colores finales, ya con la variante aplicada. */
+export function buildPalettes(primary, accent, variant = 'F') {
   return palettesFor(primary, accent).map((palette) => {
-    const colors = applyVariant(
-      campo ? 'C' : variant,
-      { primary, accent: palette.accent, highlight: palette.highlight },
-      { accentMin: campo ? 7 : 4.5 },
-    )
+    const colors = applyVariant(variant, { primary, accent: palette.accent, highlight: palette.highlight })
     return { ...palette, colors: { ...colors, soft: tinted(colors.primary, 0.1) } }
   })
 }
 
 /**
- * Tokens de Grado para una paleta. Siguen las mismas fórmulas que el tema Consola
- * (grises con el tono del principal) y, con base «marca», la barra lateral de color.
+ * Tokens de Grado para una paleta, con el único diseño de Grado: neutros cálidos (WARM),
+ * tarjetas y campos blancos y la barra lateral en arena con la sección activa en blanco.
+ * El principal y el acento salen de la paleta; en oscuro se aclaran lo justo para su texto.
  */
-export function themeTokens(palette, { base = 'consola', radius = 'r8', font = 'inter' } = {}) {
+export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
   const { primary, accent, highlight } = palette.colors
   const h = Math.round(hsl(primary).h),
     ps = hsl(primary).s,
     ah = hsl(accent)
-  const marca = base === 'marca'
-  // Campo: todo el texto a 7 : 1 y bordes que se ven al sol.
-  const campo = base === 'campo'
-  const min = baseById(base).min
-  // En campo, el texto sobre color es blanco o negro puro: el grafito no llega a 7 : 1 en oscuro.
-  const on = campo ? (bg) => (ratio(bg, WHITE) >= ratio(bg, '#000000') ? WHITE : '#000000') : onColor
-  // Grises con el tono del principal; si el principal es casi gris, grises neutros.
+  const min = TEXT_MIN
+  const warm = (mode, name) => fromOklch(...WARM[mode][name])
+  // Cabecera oscura con el tono del principal; si el principal es casi gris, gris.
   const k = clamp(ps / 40, 0, 1)
   const n = (sat, light) => fromHsl(h, sat * k, light)
-  // Consola (0.9): neutros en OKLCH con el matiz del principal, como el tema de serie.
-  const oh = oklch(primary).h
-  const o = (L, C) => fromOklch(L, C * k, oh)
-  const consola = !marca && !campo
 
-  const lightBg = marca ? n(33, 96.5) : WHITE
-  const lightSecondary = marca ? tinted(primary, 0.1) : consola ? o(0.955, 0.006) : n(20, 95)
-  const lightMuted = marca ? n(28, 94) : consola ? o(0.955, 0.006) : n(15, 96)
-  const lightFg = campo ? '#111111' : GRAPHITE
-  const onPrimary = on(primary)
-  const lightBorder = campo ? reach(n(10, 60), lightBg, 3.5) : marca ? n(22, 90) : o(0.925, 0.007)
+  const lightBg = warm('light', 'background')
+  const lightMuted = warm('light', 'muted')
+  const lightBorder = warm('light', 'border')
+  const lightFg = GRAPHITE
+  const onPrimary = onColor(primary)
   const light = {
     background: lightBg,
-    ...(campo ? { foreground: lightFg, 'card-foreground': lightFg, 'popover-foreground': lightFg } : {}),
+    foreground: lightFg,
+    card: WHITE,
+    'card-foreground': lightFg,
+    popover: WHITE,
+    'popover-foreground': lightFg,
     primary,
     'primary-foreground': onPrimary,
     'primary-text': textOnTint(primary, lightFg, [lightBg, WHITE], min),
     // Escala tonal del principal, como la calcula Grado: tinte al 10 % y borde al 30 % sobre la tarjeta.
     'primary-subtle': blend(WHITE, primary, 0.1),
     'primary-border': blend(WHITE, primary, 0.3),
-    secondary: lightSecondary,
-    'secondary-foreground': consola ? lightFg : reach(n(Math.min(92, ps), 20), lightSecondary, 7),
+    secondary: lightMuted,
+    'secondary-foreground': lightFg,
     muted: lightMuted,
-    'muted-foreground': reach(consola ? o(0.47, 0.016) : n(8, campo ? 30 : 40), lightMuted, min),
+    'muted-foreground': reach(warm('light', 'muted-foreground'), lightMuted, min),
     // Tercer nivel: parte más claro y oscurece lo justo para pasar sobre el gris.
-    'tertiary-foreground': reach(consola ? o(0.53, 0.014) : n(6, 60), lightMuted, min),
+    'tertiary-foreground': reach(warm('light', 'tertiary-foreground'), lightMuted, min),
     accent,
-    'accent-foreground': on(accent),
+    'accent-foreground': onColor(accent),
     border: lightBorder,
-    input: campo ? reach(n(10, 45), lightBg, 4.5) : consola ? o(0.885, 0.009) : lightBorder,
+    input: warm('light', 'input'),
+    field: WHITE,
     ring: primary,
     header: primary,
     'header-foreground': onPrimary,
@@ -358,114 +373,73 @@ export function themeTokens(palette, { base = 'consola', radius = 'r8', font = '
     'chart-1': primary,
     'chart-2': accent,
     'chart-3': highlight,
-    ...(marca
-      ? {
-          sidebar: primary,
-          'sidebar-foreground': blend(primary, WHITE, 0.82),
-          'sidebar-primary': accent,
-          'sidebar-primary-foreground': onColor(accent),
-          'sidebar-accent': blend(primary, WHITE, 0.12),
-          'sidebar-accent-foreground': onPrimary,
-          'sidebar-border': blend(primary, WHITE, 0.08),
-          'sidebar-ring': accent,
-        }
-      : consola
-        ? {
-            // 0.9: barra lateral sobre el fondo base y sección activa en gris (un solo acento por vista).
-            sidebar: o(0.972, 0.005),
-            'sidebar-primary': primary,
-            'sidebar-primary-foreground': onPrimary,
-            'sidebar-accent': o(0.935, 0.008),
-            'sidebar-accent-foreground': lightFg,
-            'sidebar-border': lightBorder,
-            'sidebar-ring': primary,
-          }
-        : {
-            'sidebar-primary': primary,
-            'sidebar-primary-foreground': onPrimary,
-            'sidebar-accent': tinted(primary, 0.1),
-            'sidebar-accent-foreground': textOnTint(primary, lightFg, [WHITE], min),
-            'sidebar-border': lightBorder,
-            'sidebar-ring': primary,
-          }),
+    // Barra lateral en arena y sección activa en píldora blanca: un solo acento por vista.
+    sidebar: lightMuted,
+    'sidebar-foreground': lightFg,
+    'sidebar-primary': primary,
+    'sidebar-primary-foreground': onPrimary,
+    'sidebar-accent': WHITE,
+    'sidebar-accent-foreground': lightFg,
+    'sidebar-border': lightBorder,
+    'sidebar-ring': primary,
   }
 
-  const darkBg = campo ? '#000000' : marca ? n(38, 5) : o(0.185, 0.01)
-  const darkCard = campo ? n(20, 5) : marca ? n(30, 10) : o(0.205, 0.011)
-  // Fuera de campo, el principal oscuro se aclara lo justo para que su texto llegue al mínimo
-  // (con el de serie sale #B86CE5 y texto grafito, como en Grado).
-  const darkTone = (light) => n(clamp(ps, 40, 70), light)
-  let darkLight = 60
-  while (!campo && darkLight < 85 && ratio(darkTone(darkLight), on(darkTone(darkLight))) < min) darkLight += 1
-  const darkPrimary = campo ? reach(darkTone(70), darkBg, 7) : darkTone(darkLight)
+  const darkBg = warm('dark', 'background')
+  const darkCard = warm('dark', 'card')
+  const darkFg = warm('dark', 'foreground')
+  const darkMuted = warm('dark', 'muted')
+  const darkPopover = warm('dark', 'popover')
+  // El principal oscuro es una versión clara y suave del de serie (con la berenjena, #C39BDB
+  // aprox.) y se aclara más si su texto no llega al mínimo.
+  const darkTone = (light) => fromHsl(h, Math.min(ps, 47), light)
+  let darkLight = 73
+  while (darkLight < 90 && ratio(darkTone(darkLight), onColor(darkTone(darkLight))) < min) darkLight += 1
+  const darkPrimary = darkTone(darkLight)
   // El acento oscuro, igual: se aclara hasta que su texto llega al mínimo.
   const accentTone = (light) => fromHsl(ah.h, Math.min(60, ah.s), light)
   let accentLight = 45
-  while (!campo && accentLight < 85 && ratio(accentTone(accentLight), on(accentTone(accentLight))) < min) accentLight += 1
-  const darkAccent = campo ? reach(accentTone(55), darkBg, 7) : accentTone(accentLight)
-  const darkFg = campo ? WHITE : consola ? o(0.965, 0.004) : '#FAFAFA'
-  const darkHeader = marca ? n(75, 15) : n(60, 18)
-  const darkMuted = consola ? o(0.245, 0.012) : n(15, campo ? 10 : 14)
-  const darkBorder = campo ? reach(n(10, 45), darkBg, 3.5) : consola ? o(0.28, 0.012) : n(15, 18)
+  while (accentLight < 85 && ratio(accentTone(accentLight), onColor(accentTone(accentLight))) < min) accentLight += 1
+  const darkAccent = accentTone(accentLight)
+  const darkBorder = warm('dark', 'border')
   const dark = {
     background: darkBg,
-    ...(campo ? { foreground: darkFg, 'card-foreground': darkFg, 'popover-foreground': darkFg } : {}),
-    ...(consola ? { foreground: darkFg, 'card-foreground': darkFg, 'popover-foreground': darkFg } : {}),
+    foreground: darkFg,
     card: darkCard,
-    popover: consola ? o(0.225, 0.011) : darkCard,
+    'card-foreground': darkFg,
+    popover: darkPopover,
+    'popover-foreground': darkFg,
     primary: darkPrimary,
-    'primary-foreground': on(darkPrimary),
+    'primary-foreground': onColor(darkPrimary),
     'primary-text': textOnTint(darkPrimary, darkFg, [darkBg, darkCard], min),
     'primary-subtle': blend(darkCard, darkPrimary, 0.1),
     'primary-border': blend(darkCard, darkPrimary, 0.3),
-    secondary: consola ? o(0.255, 0.012) : n(15, 16),
+    secondary: warm('dark', 'secondary'),
     'secondary-foreground': darkFg,
     muted: darkMuted,
-    'muted-foreground': reach(consola ? o(0.74, 0.012) : n(8, 65), darkMuted, min),
-    'tertiary-foreground': reach(consola ? o(0.63, 0.012) : n(6, 40), darkMuted, min),
+    'muted-foreground': reach(warm('dark', 'muted-foreground'), darkMuted, min),
+    'tertiary-foreground': reach(warm('dark', 'tertiary-foreground'), darkMuted, min),
     accent: darkAccent,
-    'accent-foreground': on(darkAccent),
+    'accent-foreground': onColor(darkAccent),
     border: darkBorder,
-    input: campo ? reach(n(10, 55), darkBg, 4.5) : consola ? o(0.32, 0.014) : darkBorder,
+    input: warm('dark', 'input'),
+    field: darkCard,
     ring: darkPrimary,
-    header: darkHeader,
+    header: n(60, 18),
     'header-foreground': WHITE,
     'brand-pink': highlight,
     'chart-1': darkPrimary,
     'chart-2': accent,
     'chart-3': highlight,
-    ...(marca
-      ? {
-          sidebar: darkHeader,
-          'sidebar-foreground': n(40, 89),
-          'sidebar-primary': accent,
-          'sidebar-primary-foreground': onColor(accent),
-          'sidebar-accent': n(43, 23),
-          'sidebar-accent-foreground': WHITE,
-          'sidebar-border': n(50, 21),
-          'sidebar-ring': accent,
-        }
-      : consola
-        ? {
-            sidebar: o(0.155, 0.009),
-            'sidebar-primary': darkPrimary,
-            'sidebar-primary-foreground': onColor(darkPrimary),
-            'sidebar-accent': darkMuted,
-            'sidebar-accent-foreground': darkFg,
-            'sidebar-border': darkBorder,
-            'sidebar-ring': darkPrimary,
-          }
-        : {
-            sidebar: darkBg,
-            'sidebar-primary': darkPrimary,
-            'sidebar-primary-foreground': onColor(darkPrimary),
-            'sidebar-accent': blend(darkBg, darkPrimary, 0.12),
-            'sidebar-accent-foreground': n(75, 82),
-            'sidebar-border': darkBorder,
-            'sidebar-ring': darkPrimary,
-          }),
+    sidebar: warm('dark', 'sidebar'),
+    'sidebar-foreground': darkFg,
+    'sidebar-primary': darkPrimary,
+    'sidebar-primary-foreground': onColor(darkPrimary),
+    'sidebar-accent': darkPopover,
+    'sidebar-accent-foreground': darkFg,
+    'sidebar-border': warm('dark', 'sidebar-border'),
+    'sidebar-ring': darkPrimary,
   }
-  return { light, dark, radius: RADII[radius] ?? RADII.r8, font: fontById(font).stack }
+  return { light, dark, radius: RADII[radius] ?? RADII.r12, font: fontById(font).stack }
 }
 
 /** Variables CSS listas para un atributo style: { '--k5-primary': '#…', … }. */
@@ -476,9 +450,10 @@ export function cssVariables(tokens, mode = 'light') {
 }
 
 /**
- * Código corto que guarda la configuración: GRADO-5C068C-2ED8C3-F-R8[-BARLOW][-M|-K][-COMPACT|-COMFORT][-D],
- * con el principal, el acento, la variante, la fuente, la base (M marca, K campo), la densidad y el oscuro. Con la fuente por defecto (Inter desde 0.6;
- * antes, Barlow) no se escribe.
+ * Código corto que guarda la configuración: GRADO-5C068C-2ED8C3-F-R12[-BARLOW][-COMPACT|-COMFORT][-D],
+ * con el principal, el acento, la variante, las esquinas, la fuente, la densidad y el oscuro. Con la
+ * fuente por defecto (Inter desde 0.6; antes, Barlow) no se escribe. Los códigos de antes de 0.10
+ * pueden llevar la base (M marca, K campo): se abren igual y la base se ignora, porque ya no hay temas.
  */
 export function encodeTheme(config) {
   const c = { ...DEFAULTS, ...config }
@@ -490,7 +465,6 @@ export function encodeTheme(config) {
     c.variant,
     c.radius.toUpperCase(),
     font === DEFAULTS.font ? null : font.toUpperCase(),
-    c.base === 'marca' ? 'M' : c.base === 'campo' ? 'K' : null,
     DENSITY_FLAGS[c.density] ?? null,
     c.dark ? 'D' : null,
   ]
@@ -507,9 +481,9 @@ export function decodeTheme(code) {
   const flags = m[5].split('-').filter(Boolean)
   const known = new Set(['M', 'K', 'D', ...Object.values(DENSITY_FLAGS)])
   const fonts = flags.filter((flag) => !known.has(flag))
-  // Una sola base y una sola densidad: «-M-K» o «-COMPACT-COMFORT» no son un tema.
+  // Una sola densidad: «-COMPACT-COMFORT» no es un tema.
   const densities = flags.filter((flag) => Object.values(DENSITY_FLAGS).includes(flag))
-  if (densities.length > 1 || (flags.includes('M') && flags.includes('K'))) return null
+  if (densities.length > 1) return null
   const font = fonts.length ? FONTS.find((item) => item.id.toUpperCase() === fonts[0]) : fontById(DEFAULTS.font)
   if (!font || fonts.length > 1) return null
   // La antigua propuesta «Equilibrada» (E) ya no existe: esos códigos se abren con «Fiel».
@@ -519,7 +493,6 @@ export function decodeTheme(code) {
     variant: m[3] === 'E' ? 'F' : m[3],
     radius: m[4].toLowerCase(),
     font: font.id,
-    base: flags.includes('M') ? 'marca' : flags.includes('K') ? 'campo' : 'consola',
     density: Object.keys(DENSITY_FLAGS).find((key) => flags.includes(DENSITY_FLAGS[key])) ?? 'default',
     dark: flags.includes('D'),
   }
@@ -528,16 +501,14 @@ export function decodeTheme(code) {
 /** Todo lo que necesita la web para una configuración. */
 export function resolveTheme(config) {
   const c = { ...DEFAULTS, ...config }
-  const palettes = buildPalettes(c.primary, c.accent, c.variant, c.base)
+  const palettes = buildPalettes(c.primary, c.accent, c.variant)
   const palette = palettes.find((p) => p.accent === c.accent)
-  // Campo usa siempre «Alto contraste»: es lo que pide trabajar al sol.
-  const variant = VARIANTS.find((v) => v.id === (c.base === 'campo' ? 'C' : c.variant)) ?? VARIANTS[0]
+  const variant = VARIANTS.find((v) => v.id === c.variant) ?? VARIANTS[0]
   return {
     config: c,
     palettes,
     palette,
     variant,
-    base: baseById(c.base),
     density: DENSITIES.find((item) => item.id === c.density) ?? DENSITIES[0],
     font: fontById(c.font),
     tokens: themeTokens(palette, c),
@@ -547,12 +518,10 @@ export function resolveTheme(config) {
 
 /**
  * Combinaciones que revisa el panel de contraste, en claro y, si el tema lo incluye, en oscuro.
- * Texto: 4,5 : 1, o 7 : 1 con la base «campo». Elementos gráficos (`ui`): 3 : 1, WCAG 1.4.11;
- * si no llegan, es un aviso.
+ * Texto: 4,5 : 1. Elementos gráficos (`ui`): 3 : 1, WCAG 1.4.11; si no llegan, es un aviso.
  */
 export function contrastChecks({ config, tokens }) {
-  const text = baseById(config.base).min
-  const campo = config.base === 'campo'
+  const text = TEXT_MIN
   const checks = []
   for (const mode of config.dark ? ['light', 'dark'] : ['light']) {
     const c = tokens[mode]
@@ -564,8 +533,6 @@ export function contrastChecks({ config, tokens }) {
     if (mode === 'light')
       checks.push({ mode, label: 'Acento sobre el fondo', background: c.background, foreground: c.accent, min: 3, ui: true })
     checks.push({ mode, label: 'Texto sobre el acento', background: c.accent, foreground: c['accent-foreground'], min: text })
-    // Al sol, el borde de un campo tiene que verse (WCAG 1.4.11).
-    if (campo) checks.push({ mode, label: 'Borde de los campos', background: c.background, foreground: c.input, min: 3, ui: true })
   }
   return checks.map((check) => {
     const value = ratio(check.background, check.foreground)
@@ -585,10 +552,8 @@ export function contrastChecks({ config, tokens }) {
   })
 }
 
-// Con data-k5-theme en el mismo <html> que .dark (Marca, Campo), tokens.css usa
-// .dark[data-k5-theme="marca"]: el tema necesita también esa forma para ganarle.
-const DARK_SELECTOR =
-  '.dark,\n[data-theme="dark"],\n.dark[data-k5-theme],\n[data-theme="dark"][data-k5-theme],\n.dark [data-k5-theme],\n[data-theme="dark"] [data-k5-theme]'
+// Los mismos selectores del oscuro que tokens.css: el tema se importa después y gana.
+const DARK_SELECTOR = '.dark,\n[data-theme="dark"]'
 
 /**
  * grado-tema.css: cada token como --k5-* (componentes de Grado) y con su alias sin
@@ -612,7 +577,7 @@ export function themeCss({ config, palette, variant, font, tokens, code }, { sty
   const head = `/* grado-tema.css · ${code}\n   Principal ${config.primary} · Paleta «${palette.name}», acento ${config.accent} · Variante «${variant.name}» · Fuente ${font.name}\n   Impórtalo después de los estilos de Grado. Generado en la web de Grado. */`
   const parts = [
     head,
-    block(':root,\n[data-k5-theme]', tokens.light, [
+    block(':root', tokens.light, [
       `  --k5-radius: ${tokens.radius};`,
       `  --radius: ${tokens.radius};`,
       `  --k5-font-sans: ${tokens.font};`,
@@ -630,20 +595,16 @@ export function themeCss({ config, palette, variant, font, tokens, code }, { sty
 /**
  * Pasos de instalación con el tema, según framework y estilos. Con bundler, Inter sale de
  * @1k5-tech-es/grado/fonts.css y las demás fuentes de Fontsource; en HTML, Inter se copia del
- * paquete y las demás se enlazan a Google Fonts. Campo añade su archivo (themes/campo.css) y,
- * en HTML, los Web Components de @1k5-tech-es/grado-elements traen lo interactivo.
+ * paquete y las demás se enlazan a Google Fonts. En HTML, los Web Components de
+ * @1k5-tech-es/grado-elements traen lo interactivo.
  */
 export function installSteps({ config, font }, { framework = 'react', styles = 'tailwind4' } = {}) {
-  const campo = config.base === 'campo'
   const fontPackage = font.package ? ` \\\n  ${font.package}` : ''
   const install =
     framework === 'html'
       ? 'npm install @1k5-tech-es/grado @1k5-tech-es/grado-elements'
       : `npm install @1k5-tech-es/grado @1k5-tech-es/grado-${framework}${fontPackage}`
-  const attrs = [
-    config.base !== 'consola' ? ` data-k5-theme="${config.base}"` : '',
-    config.density && config.density !== 'default' ? ` data-k5-density="${config.density}"` : '',
-  ].join('')
+  const attrs = config.density && config.density !== 'default' ? ` data-k5-density="${config.density}"` : ''
   const htmlTag = `<html lang="es"${attrs}>`
   const main = framework === 'vue' ? 'main.ts' : 'main.tsx'
   const fontImports = font.bundled
@@ -660,7 +621,7 @@ export function installSteps({ config, font }, { framework = 'react', styles = '
         : ''
     entry = {
       label: 'index.html · copia dist/ y assets/fonts/ de @1k5-tech-es/grado a /grado, y tu tema a /grado/grado-tema.css',
-      code: `${htmlTag}\n<head>\n${fontLinks}  <link rel="stylesheet" href="/grado/dist/tokens.css">\n${campo ? '  <link rel="stylesheet" href="/grado/dist/themes/campo.css">\n' : ''}  <link rel="stylesheet" href="/grado/dist/grado.min.css">\n  <link rel="stylesheet" href="/grado/grado-tema.css">\n</head>`,
+      code: `${htmlTag}\n<head>\n${fontLinks}  <link rel="stylesheet" href="/grado/dist/tokens.css">\n  <link rel="stylesheet" href="/grado/dist/grado.min.css">\n  <link rel="stylesheet" href="/grado/grado-tema.css">\n</head>`,
     }
     elements = {
       label: 'Componentes interactivos · copia dist/grado-elements.min.js de @1k5-tech-es/grado-elements',
@@ -669,18 +630,18 @@ export function installSteps({ config, font }, { framework = 'react', styles = '
   } else if (styles === 'css') {
     entry = {
       label: `Entrada de tu aplicación · ${main}`,
-      code: `${fontImports}import '@1k5-tech-es/grado/tokens.css';\n${campo ? "import '@1k5-tech-es/grado/themes/campo.css';\n" : ''}import '@1k5-tech-es/grado/grado.css';\nimport './grado-tema.css';`,
+      code: `${fontImports}import '@1k5-tech-es/grado/tokens.css';\nimport '@1k5-tech-es/grado/grado.css';\nimport './grado-tema.css';`,
     }
   } else {
     entry =
       styles === 'tailwind3'
         ? {
             label: 'CSS global · con el preset de Grado en tailwind.config.js',
-            code: `@import '@1k5-tech-es/grado/tokens-hsl.css';\n${campo ? "@import '@1k5-tech-es/grado/themes/campo-hsl.css';\n" : ''}@import '@1k5-tech-es/grado/grado.css';\n@import './grado-tema.css';\n\n@tailwind base;\n@tailwind components;\n@tailwind utilities;`,
+            code: `@import '@1k5-tech-es/grado/tokens-hsl.css';\n@import '@1k5-tech-es/grado/grado.css';\n@import './grado-tema.css';\n\n@tailwind base;\n@tailwind components;\n@tailwind utilities;`,
           }
         : {
             label: 'CSS global',
-            code: `@import 'tailwindcss';\n@import '@1k5-tech-es/grado/tailwind.css';\n${campo ? "@import '@1k5-tech-es/grado/themes/campo.css';\n" : ''}@import '@1k5-tech-es/grado/grado.css' layer(components);\n@import './grado-tema.css';`,
+            code: `@import 'tailwindcss';\n@import '@1k5-tech-es/grado/tailwind.css';\n@import '@1k5-tech-es/grado/grado.css' layer(components);\n@import './grado-tema.css';`,
           }
     // La fuente va en la entrada de JavaScript: así el bundler resuelve las rutas de sus archivos.
     if (fontImports) fontEntry = { label: `Entrada de tu aplicación · ${main} · fuente ${font.name}`, code: fontImports.trimEnd() }

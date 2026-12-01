@@ -4,7 +4,7 @@
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 export function renderPreview({ css, data, contrast, logoWhite, version, tintNote }) {
-  const colorNames = Object.keys(data.themes.consola.light.color)
+  const colorNames = Object.keys(data.themes.grado.light.color)
   const brandRows = Object.keys(data.brand)
     .map((name) => {
       const steps = Object.keys(data.palette).filter((k) => k === name || k.startsWith(`${name}-`))
@@ -130,10 +130,6 @@ td.num { font-family: var(--k5-font-mono); font-variant-numeric: tabular-nums; }
   ${logoWhite}
   <span class="bar-title">Grado<span>tokens ${esc(version)}</span></span>
   <div class="bar-controls">
-    <div class="seg" role="group" aria-label="Tema">
-      <button type="button" data-theme-btn="consola" aria-pressed="true">Consola</button>
-      <button type="button" data-theme-btn="marca" aria-pressed="false">Marca</button>
-    </div>
     <div class="seg" role="group" aria-label="Modo">
       <button type="button" data-mode-btn="light" aria-pressed="true">Claro</button>
       <button type="button" data-mode-btn="dark" aria-pressed="false">Oscuro</button>
@@ -142,7 +138,7 @@ td.num { font-family: var(--k5-font-mono); font-variant-numeric: tabular-nums; }
 </header>
 <main>
   <section>
-    <div class="sec-head"><h2>Así se ve</h2><p>Piezas hechas solo con las variables de tokens.css. Cambia tema y modo arriba.</p></div>
+    <div class="sec-head"><h2>Así se ve</h2><p>Piezas hechas solo con las variables de tokens.css. Cambia el modo arriba.</p></div>
     <div class="demo">
       <nav class="side" aria-label="Ejemplo de navegación">
         <span class="nav">Chat</span>
@@ -182,7 +178,7 @@ td.num { font-family: var(--k5-font-mono); font-variant-numeric: tabular-nums; }
   </section>
 
   <section>
-    <div class="sec-head"><h2>Marca</h2><p>Colores de la guía de 1KOMMA5° y sus tonos. Iguales en todos los temas.</p></div>
+    <div class="sec-head"><h2>Marca</h2><p>Colores de la guía de 1KOMMA5° y sus tonos. Iguales en claro y en oscuro.</p></div>
     <div class="pal">${brandRows}${neutralRow}</div>
     <p class="note">${esc(tintNote)}</p>
   </section>
@@ -190,12 +186,11 @@ td.num { font-family: var(--k5-font-mono); font-variant-numeric: tabular-nums; }
 <script>
 const DATA = ${JSON.stringify({ themes: data.themes, contrast })};
 const root = document.documentElement;
-let theme = 'consola', mode = 'light';
-try { theme = localStorage.getItem('grado-theme') || theme; mode = localStorage.getItem('grado-mode') || mode; } catch (e) {}
+const theme = 'grado';
+let mode = 'light';
+try { mode = localStorage.getItem('grado-mode') || mode; } catch (e) {}
 function render() {
   root.classList.toggle('dark', mode === 'dark');
-  if (theme === 'consola') root.removeAttribute('data-k5-theme'); else root.setAttribute('data-k5-theme', theme);
-  document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeBtn === theme)));
   document.querySelectorAll('[data-mode-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modeBtn === mode)));
   const values = DATA.themes[theme][mode].color;
   document.querySelectorAll('[data-color]').forEach(el => { el.textContent = values[el.dataset.color]; });
@@ -203,10 +198,9 @@ function render() {
     '<tr><td>' + r.label + '</td><td><span class="sample" style="color:var(--k5-' + r.fg + ');background:var(--k5-' + r.bg + ')">Aa</span></td>' +
     '<td><code>' + r.fg + ' / ' + r.bg + '</code></td><td class="num">' + r.ratio.toFixed(2).replace('.', ',') + ' : 1</td>' +
     '<td><span class="pill ' + (r.ratio >= 4.5 ? 'ok">AA' : 'no">Bajo AA') + '</span></td></tr>').join('');
-  try { localStorage.setItem('grado-theme', theme); localStorage.setItem('grado-mode', mode); } catch (e) {}
+  try { localStorage.setItem('grado-mode', mode); } catch (e) {}
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-theme-btn]'); if (t) { theme = t.dataset.themeBtn; render(); }
   const m = e.target.closest('[data-mode-btn]'); if (m) { mode = m.dataset.modeBtn; render(); }
 });
 render();

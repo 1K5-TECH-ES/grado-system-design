@@ -140,7 +140,7 @@ La sintaxis completa y los eventos están en `node_modules/@1k5-tech-es/grado-el
 - **Formularios:** `DatePicker natural` («mañana», «viernes», «en 2 semanas», «20/11»; el valor sigue siendo ISO), `Combobox onCreate` (Vue: `creatable` y `@create`) y `RadioGroup variant="card"` para tarifas o planes.
 - **Texto:** `Text tone="tertiary"` para fechas, contadores y pistas (`--k5-tertiary-foreground`).
 
-Al actualizar desde 0.7 o 0.8: `AppShell` en Consola ya no tiene cabecera berenjena (`brandHeader` la recupera hasta 0.10), los controles miden 4 px menos y el texto de la interfaz baja a 13 px, `Avatar` mide 24 y 20 px, y los menús resaltan en gris. El detalle está en el CHANGELOG.
+Al actualizar desde 0.9: un único diseño («Calidez»), sin temas; `AppShell` ya no tiene `brandHeader`; `Tabs` sale en píldora por defecto (`variant="line"` para el subrayado); controles de 28 · 36 · 44 px y texto de la interfaz a 14 px. El detalle está en el CHANGELOG.
 
 ## 10. Trampas conocidas (0.9.0)
 

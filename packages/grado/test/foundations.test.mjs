@@ -35,8 +35,10 @@ test('tokens.css declara la escala tipográfica, iconos, contenedores, bordes, o
   for (const name of Object.keys(tokens.density))
     assert.match(tokensCss, new RegExp(`\\[data-k5-density='${name}'\\] \\{\\s*--k5-control-h-sm`))
   assert.match(tokensCss, /@media \(pointer: coarse\) \{\s*:root:not\(\[data-k5-density\]\) \{\s*--k5-control-h-sm: 2\.25rem;/)
-  // La densidad va después de los temas: si no, el tema la pisaría.
-  assert.ok(tokensCss.indexOf("[data-k5-density='compact']") > tokensCss.lastIndexOf('[data-k5-theme="marca"]'))
+  // La densidad va después del tema: si no, el tema la pisaría.
+  assert.ok(tokensCss.indexOf("[data-k5-density='compact']") > tokensCss.lastIndexOf('[data-theme="dark"]'))
+  // Un único diseño desde 0.10: sin selectores de tema.
+  assert.doesNotMatch(tokensCss, /data-k5-theme/)
 })
 
 test('cada color de estado tiene su escala tonal: subtle, border y text', () => {
@@ -106,42 +108,37 @@ test('grado.min.css, grado.layer.css y css/*.css contienen lo mismo que grado.cs
   for (const selector of ['.k5-btn--primary', '.k5-segmented__option', '.k5-number__step']) assert.ok(joined.includes(selector), selector)
 })
 
-test('tokens-studio.json trae un tema de Figma por tema y modo, sobre el conjunto global', () => {
+test('tokens-studio.json trae un tema de Figma por modo, sobre el conjunto global', () => {
   const data = JSON.parse(read('tokens-studio.json'))
-  assert.deepEqual(data.$metadata.tokenSetOrder, [
-    'global',
-    'consola/light',
-    'consola/dark',
-    'marca/light',
-    'marca/dark',
-    'campo/light',
-    'campo/dark',
-  ])
+  assert.deepEqual(data.$metadata.tokenSetOrder, ['global', 'grado/light', 'grado/dark'])
   assert.deepEqual(
     data.$themes.map((t) => t.name),
-    ['Consola · claro', 'Consola · oscuro', 'Marca · claro', 'Marca · oscuro', 'Campo · claro', 'Campo · oscuro'],
+    ['Grado · claro', 'Grado · oscuro'],
   )
   for (const theme of data.$themes) assert.equal(theme.selectedTokenSets.global, 'source')
-  assert.equal(data['marca/light'].color.sidebar.$value, '#5C068C')
+  assert.equal(data['grado/light'].color.background.$value, '#FCFAF5')
 })
 
 test('fonts.css apunta a archivos que existen en el paquete', () => {
   const fonts = read('fonts.css')
   const urls = [...fonts.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1])
-  assert.equal(urls.length, 2, 'Inter variable en latin y latin-ext')
-  assert.match(fonts, /font-weight: 100 900;/)
-  // Con la fuente variable, medio y semibold a 510 y 590; html:root gana a :root de tokens.css.
-  assert.match(fonts, /html:root \{\s*--k5-weight-medium: 510;\s*--k5-weight-semibold: 590;\s*\}/)
+  assert.equal(urls.length, 4, 'Inter y Newsreader variables en latin y latin-ext')
+  assert.match(fonts, /font-family: 'Inter';\s*font-style: normal;\s*font-weight: 100 900;/)
+  assert.match(fonts, /font-family: 'Newsreader';/)
+  // Pesos normales: 0.10 deja atrás los 510 y 590 de 0.9.
+  assert.doesNotMatch(fonts, /--k5-weight-medium/)
   for (const url of urls) assert.ok(existsSync(new URL(url, dist)), url)
   assert.ok(existsSync(new URL('../assets/fonts/OFL.txt', dist)), 'la licencia OFL viaja con las fuentes')
+  assert.ok(existsSync(new URL('../assets/fonts/OFL-Newsreader.txt', dist)), 'y la de Newsreader')
   assert.match(tokens.typography['font-sans'], /^Inter, /)
+  assert.match(tokens.typography['font-serif'], /^Newsreader, /)
 })
 
 test('tokens.dtcg.json sigue el formato W3C: cada token tiene $type y $value', () => {
   const data = JSON.parse(read('tokens.dtcg.json'))
   assert.deepEqual(
     Object.keys(data).filter((k) => !k.startsWith('$')),
-    ['global', 'consola/light', 'consola/dark', 'marca/light', 'marca/dark', 'campo/light', 'campo/dark'],
+    ['global', 'grado/light', 'grado/dark'],
   )
   let count = 0
   const walk = (node, path) => {
@@ -154,11 +151,11 @@ test('tokens.dtcg.json sigue el formato W3C: cada token tiene $type y $value', (
   }
   walk(data, '')
   assert.ok(count > 200, `solo ${count} tokens`)
-  assert.equal(data['consola/light'].color.primary.$value, '#5C068C')
+  assert.equal(data['grado/light'].color.primary.$value, '#5C068C')
   assert.deepEqual(data.global.ease.emphasized.$value, [0.32, 0.72, 0, 1])
   assert.equal(data.global.z.dropdown.$value, 60)
-  assert.equal(data.global.text.display.$value, '2.5rem')
+  assert.equal(data.global.text.display.$value, '3rem')
   assert.equal(data.global.leading.body.$value, '1.25rem')
   assert.equal(data.global.density.comfortable['control-h'].$value, '2.75rem')
-  assert.ok(data['marca/dark'].color['primary-subtle'].$value)
+  assert.ok(data['grado/dark'].color['primary-subtle'].$value)
 })

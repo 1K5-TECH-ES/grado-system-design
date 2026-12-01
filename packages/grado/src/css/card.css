@@ -1,25 +1,24 @@
-/* Tarjeta: una sola superficie con borde de 1 px (nivel 0 de elevación). La variante alert
-   marca el problema con el borde, no con el fondo. */
+/* Tarjeta: superficie blanca sobre el blanco roto de la página, con sombra de anillo en vez de
+   borde y radio de 16 px. La variante alert marca el problema con el anillo, no con el fondo. */
 .k5-card {
   overflow: hidden;
-  border: var(--k5-border-width) solid var(--k5-border);
   border-radius: var(--k5-radius-panel);
   background: var(--k5-card);
   color: var(--k5-card-foreground);
+  box-shadow: var(--k5-shadow-card);
 }
 .k5-card--alert {
-  border-color: var(--k5-destructive-border);
+  box-shadow: 0 0 0 1px var(--k5-destructive-border);
 }
 .k5-card--plain {
-  border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
 .k5-card__header {
   display: flex;
   flex-direction: column;
-  gap: var(--k5-space-1-5);
-  padding: var(--k5-space-4);
+  gap: var(--k5-space-1);
+  padding: var(--k5-space-5);
 }
 .k5-card__title {
   display: flex;
@@ -27,10 +26,10 @@
   gap: var(--k5-space-2);
   margin: 0;
   color: var(--k5-foreground);
-  font-size: var(--k5-text-ui);
-  font-weight: var(--k5-weight-semibold);
-  letter-spacing: -0.006em;
-  line-height: var(--k5-leading-ui);
+  font-size: var(--k5-text-lead);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: -0.01em;
+  line-height: var(--k5-leading-lead);
 }
 .k5-card__title svg {
   width: 1rem;
@@ -41,10 +40,11 @@
 .k5-card__description {
   margin: 0;
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-ui);
+  line-height: var(--k5-leading-ui);
 }
 .k5-card__content {
-  padding: var(--k5-space-4);
+  padding: var(--k5-space-5);
 }
 .k5-card__header + .k5-card__content {
   padding-top: 0;
@@ -54,5 +54,5 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--k5-space-2);
-  padding: 0 var(--k5-space-4) var(--k5-space-4);
+  padding: 0 var(--k5-space-5) var(--k5-space-5);
 }

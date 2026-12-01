@@ -1,4 +1,4 @@
-/* Avatar: iniciales en negrita sobre menta, como el menú de usuario de 1komma5es_help.
+/* Avatar (0.10 «Calidez»): círculo con iniciales en peso medium sobre un menta suave.
    20 · 24 · 40 px: los dos pequeños para filas y asignaciones; el grande para la cabecera de una ficha. */
 .k5-avatar {
   --_s: 1.5rem;
@@ -10,10 +10,10 @@
   width: var(--_s);
   height: var(--_s);
   border-radius: 50%;
-  background: var(--k5-mint);
+  background: var(--k5-mint-25);
   color: var(--k5-graphite);
   font-size: 0.6875rem;
-  font-weight: var(--k5-weight-bold);
+  font-weight: var(--k5-weight-medium);
   line-height: 1;
   user-select: none;
 }

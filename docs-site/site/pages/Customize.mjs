@@ -4,7 +4,10 @@ import { Configurator } from '../../configurator.mjs'
 import { footer, NoteCard, Section } from '../ui.mjs'
 
 const notes = [
-  ['Derivación consistente', 'Los grises reciben un matiz del color principal y los tonos se calculan con las mismas fórmulas que Grado.'],
+  [
+    'Un solo diseño',
+    'Tu tema cambia el principal, el acento y la fuente. Los neutros cálidos, las sombras de anillo y los controles en píldora son siempre los de Grado.',
+  ],
   [
     'Integración reversible',
     '`grado-tema.css` redefine las variables semánticas. Se importa después de Grado y puede retirarse sin modificar la librería.',
@@ -15,11 +18,11 @@ const notes = [
   ],
   [
     'Contraste comprobado',
-    'El panel revisa las combinaciones que más se ven, en claro y en oscuro: 4,5 : 1 en Consola y Marca, 7 : 1 en Campo. Revisa también estados y gráficos dentro de tu producto.',
+    'El panel revisa las combinaciones que más se ven, en claro y en oscuro: todo el texto a 4,5 : 1. «Alto contraste» lleva el botón principal a 7 : 1. Revisa también estados y gráficos dentro de tu producto.',
   ],
   [
-    'Base y densidad',
-    'La base fija la disposición (Consola, Marca o Campo) y la densidad, la altura de los controles. Las dos van como atributos en `<html>`, y la instalación te dice cuáles.',
+    'Densidad',
+    'La altura de los controles: 28, 36 o 44 px por defecto, más bajos en «Compacta» y 44 px siempre en «Cómoda». Va como atributo `data-k5-density` en `<html>`, y la instalación te dice cuál.',
   ],
 ]
 

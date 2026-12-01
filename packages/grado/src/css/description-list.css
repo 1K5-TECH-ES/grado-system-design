@@ -1,5 +1,5 @@
-/* DescriptionList: pares dato–valor de una ficha, como un panel de propiedades: el dato en gris
-   terciario a la izquierda, el valor a la derecha y sin líneas entre filas. */
+/* DescriptionList (0.10 «Calidez»): pares dato–valor de una ficha, como un panel de propiedades:
+   el dato en gris terciario a la izquierda, el valor a la derecha y sin líneas entre filas. */
 .k5-dl {
   display: grid;
   margin: 0;

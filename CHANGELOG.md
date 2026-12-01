@@ -2,6 +2,55 @@
 
 Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-tech-es/grado-vue` y, desde 0.6.0, `@1k5-tech-es/grado-elements`. Los paquetes comparten número de versión.
 
+## 0.10.0 · sin publicar
+
+0.10, «Calidez». Grado pasa a tener **un único diseño**: el lenguaje visual de telli.com con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Blanco roto cálido, superficies blancas con sombra de anillo en lugar de bordes grises, controles en píldora y titulares grandes en serif. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.
+
+### Al actualizar desde 0.9
+
+- **Un único diseño.** `data-k5-theme` ya no hace nada: quítalo de `<html>` y de cualquier contenedor. `themes/campo.css` (y `campo-hsl.css`) ya no existen: quita su import. `npx @1k5-tech-es/grado migrate` quita el import y avisa del atributo con su línea.
+- **`themes` en `@1k5-tech-es/grado/tokens`**: solo trae `themes.grado` (antes `consola`, `marca` y `campo`). Cambia `themes.consola` por `themes.grado`.
+- **`AppShell`: se retira `brandHeader`** (React y Vue), como se anunció en 0.9. La clase `k5-app--brand-header` ya no existe. `migrate` avisa de la prop.
+- **`Tabs` sale en píldora por defecto.** El subrayado pasa a `variant="line"` (clase `k5-tabs--line`); `variant="pill"` sigue valiendo y ya no añade clase. Si una pantalla con muchas pestañas usaba el subrayado, pon `variant="line"`.
+- **Tamaños:** texto de la interfaz a 14 px (antes 13) y controles a 28 · 36 · 44 px (antes 24 · 28 · 32). Densidad `compact` 24 · 28 · 32 px y `comfortable` 36 · 44 · 48 px. Las filas de tabla miden 48 px. Revisa las pantallas muy densas: para tablas, `data-k5-density="compact"`.
+- **Pesos:** `--k5-weight-medium` y `--k5-weight-semibold` vuelven a 500 y 600 (en 0.9, `fonts.css` los ponía a 510 y 590).
+- Las capturas de pantalla de las apps van a cambiar en casi todo: el fondo de página ya no es blanco.
+
+### Fundamentos
+
+- Neutros cálidos, sacados de telli: página `#FCFAF5`, arena `#F1EFE9` para lo hundido, filete `#E9E4DD`, línea de campo `#DDD7CF`; texto secundario `#67635C` y terciario `#6E6A62`, los dos con 4,5 : 1 sobre el fondo y sobre arena (el gris de telli no llega a AA). Tarjetas, menús y campos en blanco. En oscuro, grafito cálido (`#161513`) y berenjena clara `#C39BDB`.
+- Sombras de anillo en lugar de bordes: `--k5-shadow-raised` (controles blancos), `--k5-shadow-card` (tarjetas y paneles, nuevo), `--k5-shadow-popover`, `--k5-shadow-overlay` y `--k5-shadow-float` (nuevo, lo que flota destacado).
+- Radios: `--k5-radius-control` (nuevo, píldora) para botones, pestañas, chips y segmentados; 12 px en campos y menús, 16 px en tarjetas y paneles, 20 px en diálogos.
+- Tipografía: `--k5-font-serif` (nuevo) con **Newsreader** variable, incluida en `fonts.css` (licencia OFL, `assets/fonts/OFL-Newsreader.txt`), para el título de página, el de los diálogos, las cifras de KPI y las citas. Titulares a peso 400 y 500, nunca en negrita; la jerarquía la dan el tamaño y el tracking. `title` sube a 32 px y `display` a 48 px. Antetítulos y cabeceras de tabla en mayúsculas de 12 px con `--k5-tracking-caps` a 0,1em.
+- Tailwind: `font-serif` en el preset y en `tailwind.css`.
+- Controles con contraste de 3 : 1 en su contorno (casilla, opción e interruptor apagado), como pide WCAG 1.4.11.
+- En alto contraste (`forced-colors`), las superficies que ahora llevan anillo tienen contorno o borde transparente para que el sistema las dibuje.
+- El presupuesto de `grado.min.css` se queda en 19,5 KB; ocupa 18 KB con gzip al quitar Marca, Campo y la cabecera de 0.8.
+
+### Componentes
+
+- `Button`: píldora en todos los tamaños, peso 500 y tracking +0,01em. Secundario blanco con anillo, sin borde gris; fantasma en el color del texto. Primario y destructivo sin brillo interior.
+- `Card`: blanca con `--k5-shadow-card` y radio de 16 px; título de 16 px en peso medio. `alert` marca el problema con el anillo.
+- `Input`, `Select`, `Textarea`, `NumberInput`, `MultiSelect` y los campos especiales: blancos con anillo, radio de 12 px, halo berenjena al enfocar y anillo rojo con error. Fin del campo hundido de 0.9. Etiqueta de 14 px.
+- `Checkbox` y `RadioGroup`: 18 px con anillo; `RadioGroup card` en tarjeta blanca con anillo principal al elegir. `Switch`: 36 × 20 px con pulgar de 16 px.
+- `Tabs`, `SegmentedControl` y `ToggleGroup`: carril arena en píldora y opción elegida en blanco con anillo. `Tabs view`: pastillas sueltas.
+- `Dialog`, `AlertDialog` y `Drawer`: radio de 20 px, 24 px de relleno, título en serif y velo cálido con un desenfoque leve.
+- `DropdownMenu`, `ContextMenu`, `Combobox`, `Popover` y `CommandPalette`: radio de 12 px, sombra de popover sin borde, filas de 34 px con radio de 8 px; grupos de `CommandPalette` en mayúsculas. `Tooltip` oscuro.
+- `Alert`: bloque arena sin borde, con el icono del tono en un círculo blanco. `Toast`: píldora oscura (bloque de radio 14 px cuando lleva descripción). `ActionBar`: píldora flotante oscura.
+- `AppShell` y `Nav`: barra lateral arena sin bordes, secciones en píldora y la activa en blanco con anillo; el contenido va en un panel blanco de radio 16 px separado 8 px del borde. Títulos de grupo en mayúsculas.
+- `PageHeader`: título en serif de 32 px (en `bar`, sans). `Kpi`: cifra en serif de 42 px. `Text`/`Heading` `title` y `display` en serif.
+- `Badge`: píldora de 22 px en arena con punto de color; la de marca en berenjena suave sin punto; `highlight`, punto menta. `Tag`: píldora blanca con anillo. `Avatar`: iniciales en peso medio sobre menta suave.
+- `Table` y `DataTable`: contenedor blanco con anillo, cabecera en mayúsculas, filas de 48 px con filete y fila al pasar en arena.
+- `Accordion`: filas de 56 px con filete, pregunta de 16 px y el chevrón a la derecha. `Stepper`: barras de 3 px, la del paso actual a medias. `Pagination`: botones redondos y la página actual en blanco con anillo. `Calendar`: días redondos, el elegido en berenjena y hoy con anillo berenjena.
+- `Progress`, `Meter`, gráficos, `EnergyFlow`, `BatteryLevel`, `Timeline`, `FileUpload`, `EmptyState`, `Breadcrumbs`, `FilterBar`, `Kbd`, `Skeleton` y los componentes de `labs`: mismos ajustes de peso, radio y superficies.
+
+### Web y herramientas
+
+- La web abre con el único diseño: sin selector de tema, solo claro y oscuro. La portada presenta «Calidez»; Fundamentos enseña neutros, sombras de anillo, radios y la serif; Instalación explica un diseño y dos modos.
+- Personalizar genera los tokens con los neutros cálidos (con los colores de marca reproduce el diseño de serie) y ya no ofrece bases.
+- Capturas visuales: una por componente en claro y en oscuro (antes, tres temas × dos modos). axe en claro y en oscuro.
+- `migrate`: regla nueva que quita el import de `themes/campo.css` y avisos para `data-k5-theme` y `brandHeader`.
+
 ## 0.9.0 · 19 de noviembre de 2026
 
 Incluye también los cambios de 0.8.0, que no llegó a publicarse: si vienes de 0.7.0, lee las dos secciones.

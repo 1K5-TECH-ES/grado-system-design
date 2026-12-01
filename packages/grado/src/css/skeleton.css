@@ -1,4 +1,5 @@
-/* Esqueleto de carga: forma del contenido con un brillo que la recorre cada 1,6 s. */
+/* Esqueleto de carga (0.10 «Calidez»): forma del contenido en arena con un brillo suave que la
+   recorre cada 1,6 s. */
 @keyframes k5-shimmer {
   from {
     background-position: 100% 0;
@@ -10,11 +11,11 @@
 .k5-skeleton {
   display: block;
   min-height: 0.5rem;
-  border-radius: var(--k5-radius-xs);
+  border-radius: var(--k5-radius-sm);
   background: linear-gradient(
       90deg,
       var(--k5-muted) 0%,
-      color-mix(in srgb, var(--k5-foreground) 12%, var(--k5-muted)) 50%,
+      color-mix(in srgb, var(--k5-foreground) 6%, var(--k5-muted)) 50%,
       var(--k5-muted) 100%
     )
     0 0 / 200% 100%;

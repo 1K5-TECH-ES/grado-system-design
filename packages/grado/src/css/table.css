@@ -1,16 +1,16 @@
-/* Tabla: filas del alto de fila del tema (36 px en Consola) separadas por una línea tenue,
-   cabecera en texto pequeño gris y fondo al pasar. k5-table-wrap--plain quita la caja
-   cuando la tabla ya está en un panel. */
+/* Tabla (0.10 «Calidez»): caja blanca con sombra de anillo y radio de panel, cabecera en
+   mayúsculas pequeñas, filas de 48 px separadas por un filete y fondo arena al pasar.
+   k5-table-wrap--plain quita la caja cuando la tabla ya está en un panel. */
 .k5-table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--k5-border);
   border-radius: var(--k5-radius-panel);
   background: var(--k5-card);
+  box-shadow: var(--k5-shadow-card);
 }
 .k5-table-wrap--plain {
-  border: 0;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
 }
 .k5-table {
   width: 100%;
@@ -19,36 +19,43 @@
   font-size: var(--k5-text-ui);
 }
 .k5-table caption {
-  padding: var(--k5-space-3-5) var(--k5-space-4) var(--k5-space-2);
+  padding: var(--k5-space-4) var(--k5-space-4) var(--k5-space-2);
   color: var(--k5-foreground);
-  font-weight: var(--k5-weight-semibold);
+  font-size: var(--k5-text-lead);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: -0.01em;
   text-align: left;
 }
 .k5-table th {
   height: var(--k5-control-h-lg);
   padding: var(--k5-space-1) var(--k5-space-3);
-  border-bottom: var(--k5-border-width) solid var(--k5-border);
-  color: var(--k5-muted-foreground);
+  border-bottom: 1px solid var(--k5-border);
+  color: var(--k5-tertiary-foreground);
   font-size: var(--k5-text-caption);
   font-weight: var(--k5-weight-medium);
+  letter-spacing: var(--k5-tracking-caps);
   text-align: left;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .k5-table td {
   height: var(--k5-row-h);
   padding: var(--k5-space-1-5) var(--k5-space-3);
-  border-top: 1px solid color-mix(in srgb, var(--k5-border) 65%, transparent);
+  border-top: 1px solid var(--k5-border);
   vertical-align: middle;
+  transition: background-color var(--k5-duration-fast);
 }
-/* La cabecera de fila (<th scope="row">) es una celda más, con el nombre en negrita. */
+/* La cabecera de fila (<th scope="row">) es una celda más, con el nombre en peso medium. */
 .k5-table tbody th,
 .k5-table tfoot th {
   height: var(--k5-row-h);
-  border-top: 1px solid color-mix(in srgb, var(--k5-border) 65%, transparent);
+  border-top: 1px solid var(--k5-border);
   border-bottom: 0;
   color: inherit;
   font-size: inherit;
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: normal;
+  text-transform: none;
   vertical-align: middle;
   white-space: normal;
 }
@@ -58,9 +65,10 @@
 }
 .k5-table tbody tr:hover td,
 .k5-table tbody tr:hover th {
-  background: color-mix(in srgb, var(--k5-muted) 70%, transparent);
+  background: var(--k5-muted);
 }
 .k5-table .k5-num {
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .k5-table--compact th,

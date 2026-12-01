@@ -1,6 +1,6 @@
-/* Menú desplegable, lista del combobox y tooltip: superficie popover. Desde 0.9 el elemento
-   resaltado es un gris sobre el popover (un solo acento por vista: la menta queda para datos
-   y selección) y las filas miden el alto del control. */
+/* Menú desplegable, lista del combobox y tooltip (0.10 «Calidez»): superficie blanca con sombra
+   de popover en vez de borde, radio de 12 px y filas de 34 px con radio de 8 px; la fila
+   resaltada va en arena. El tooltip es una etiqueta oscura y pequeña. */
 @keyframes k5-pop-in {
   from {
     opacity: 0;
@@ -30,9 +30,9 @@
   max-width: calc(100vw - 2rem);
   max-height: 18rem;
   margin: var(--k5-space-1-5) 0 0;
-  padding: var(--k5-space-1);
+  padding: var(--k5-space-1-5);
   overflow: auto;
-  border: 1px solid var(--k5-border);
+  border: 1px solid transparent;
   border-radius: var(--k5-radius);
   background: var(--k5-popover);
   color: var(--k5-popover-foreground);
@@ -52,12 +52,12 @@
 .k5-combobox__option {
   display: flex;
   align-items: center;
-  gap: var(--k5-space-2);
+  gap: var(--k5-space-2-5);
   width: 100%;
-  min-height: var(--k5-control-h);
-  padding: var(--k5-space-1) var(--k5-space-2);
+  min-height: calc(var(--k5-control-h) - 2px);
+  padding: var(--k5-space-1) var(--k5-space-2-5);
   border: 0;
-  border-radius: calc(var(--k5-radius) - 3px);
+  border-radius: var(--k5-radius-sm);
   background: transparent;
   color: inherit;
   font-family: inherit;
@@ -72,7 +72,7 @@
 }
 .k5-menu__item:focus,
 .k5-combobox__option[data-active='true'] {
-  background: color-mix(in srgb, var(--k5-popover-foreground) 8%, var(--k5-popover));
+  background: var(--k5-muted);
   color: var(--k5-popover-foreground);
 }
 .k5-menu__item svg,
@@ -80,7 +80,7 @@
   width: var(--k5-icon-md);
   height: var(--k5-icon-md);
   flex-shrink: 0;
-  opacity: 0.7;
+  opacity: var(--k5-opacity-muted);
   stroke-width: 1.5;
 }
 .k5-menu__item:focus svg,
@@ -91,17 +91,17 @@
   color: var(--k5-destructive-text);
 }
 .k5-menu__item--danger:focus {
-  background: color-mix(in srgb, var(--k5-destructive) 10%, transparent);
+  background: var(--k5-destructive-subtle);
   color: var(--k5-destructive-text);
 }
 .k5-menu__item:disabled,
 .k5-combobox__option[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: var(--k5-opacity-disabled);
   cursor: not-allowed;
 }
 .k5-menu__separator {
   height: 1px;
-  margin: var(--k5-space-1) calc(var(--k5-space-1) * -1);
+  margin: var(--k5-space-1-5) var(--k5-space-1);
   background: var(--k5-border);
 }
 
@@ -151,7 +151,7 @@
   text-align: center;
 }
 
-/* Tooltip: texto breve sobre el botón de ayuda. */
+/* Tooltip: texto breve sobre el botón de ayuda, en una etiqueta oscura (clara en modo oscuro). */
 .k5-tooltip__content {
   position: absolute;
   z-index: var(--k5-z-tooltip);
@@ -160,11 +160,10 @@
   width: max-content;
   max-width: min(16rem, calc(100vw - 2rem));
   padding: var(--k5-space-1) var(--k5-space-2);
-  border: 1px solid var(--k5-border);
-  border-radius: calc(var(--k5-radius) - 2px);
-  background: var(--k5-popover);
-  color: var(--k5-popover-foreground);
-  box-shadow: var(--k5-shadow-popover);
+  border-radius: var(--k5-radius-sm);
+  background: var(--k5-foreground);
+  color: var(--k5-background);
+  box-shadow: var(--k5-shadow-float);
   font-size: var(--k5-text-caption);
   font-weight: var(--k5-weight-medium);
   line-height: 1.45;
@@ -187,7 +186,7 @@
   display: inline-flex;
   gap: 0.125rem;
   margin-left: var(--k5-space-2);
-  color: var(--k5-muted-foreground);
+  opacity: var(--k5-opacity-muted);
   vertical-align: 1px;
 }
 

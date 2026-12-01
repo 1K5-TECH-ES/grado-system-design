@@ -1,6 +1,6 @@
 ---
 name: grado
-description: Usar Grado, el sistema de diseño de 1KOMMA5° España (paquetes npm @1k5-tech-es/grado, grado-react, grado-vue y grado-elements), en una app. Cubre instalarlo desde GitHub Packages con el token, conectar los estilos con Tailwind 3, Tailwind 4 o sin Tailwind, elegir y usar componentes, temas (Consola, Marca, Campo), modo oscuro, idioma, CI y Docker, actualizar de versión y migrar una app que usa shadcn, Radix, reka-ui u otra UI propia. Úsala siempre que el trabajo toque la interfaz de una app de 1KOMMA5°, que el package.json tenga dependencias @1k5-tech-es, que aparezcan clases k5- o variables --k5-, o que se hable de Grado, del sistema de diseño de la empresa, de pasar una app a Grado o de errores E401, E403 o E404 al instalar @1k5-tech-es, aunque no se nombre la skill.
+description: Usar Grado, el sistema de diseño de 1KOMMA5° España (paquetes npm @1k5-tech-es/grado, grado-react, grado-vue y grado-elements), en una app. Cubre instalarlo desde GitHub Packages con el token, conectar los estilos con Tailwind 3, Tailwind 4 o sin Tailwind, elegir y usar componentes, modo oscuro, idioma, CI y Docker, actualizar de versión y migrar una app que usa shadcn, Radix, reka-ui u otra UI propia. Úsala siempre que el trabajo toque la interfaz de una app de 1KOMMA5°, que el package.json tenga dependencias @1k5-tech-es, que aparezcan clases k5- o variables --k5-, o que se hable de Grado, del sistema de diseño de la empresa, de pasar una app a Grado o de errores E401, E403 o E404 al instalar @1k5-tech-es, aunque no se nombre la skill.
 ---
 
 # Grado en una app
@@ -16,7 +16,7 @@ Esta skill describe **Grado 0.9.0**. Hasta la 1.0, una versión menor (0.8 → 0
 | `@1k5-tech-es/grado-vue` | Los mismos componentes en Vue 3.5+, con las mismas props y el mismo HTML |
 | `@1k5-tech-es/grado-elements` | Web Components (`k5-combobox`, `k5-dialog`, `k5-tabs`, `k5-menu`, `k5-toaster`) para HTML sin framework: PHP, Twig, páginas estáticas |
 
-Tres temas sobre los mismos tokens, cada uno con modo claro y oscuro: **Consola** (por defecto, herramientas internas), **Marca** (lo que ve el cliente) y **Campo** (alto contraste 7 : 1 y controles de 44 px, para técnicos al sol). Requisitos: Node.js 22 o superior. Tailwind es opcional (3 o 4).
+Un único diseño desde 0.10 («Calidez»), con modo claro y oscuro: blanco roto cálido, superficies blancas con sombra de anillo, controles en píldora de 28 · 36 · 44 px y titulares grandes en serif (Newsreader), con los colores de 1KOMMA5°. Ya no hay temas: `data-k5-theme` no hace nada. Requisitos: Node.js 22 o superior. Tailwind es opcional (3 o 4).
 
 ## 1. Sitúate antes de cambiar nada
 
@@ -33,7 +33,7 @@ Lee, sin tocar nada:
 | Tarea | Referencia |
 |---|---|
 | Instalar, token, `.npmrc`, errores de npm, plan B sin token, CI, Docker, Vercel | [references/instalacion.md](references/instalacion.md) |
-| Importar los estilos, Tailwind 3 o 4, temas, modo oscuro, estilos propios con tokens | [references/estilos.md](references/estilos.md) |
+| Importar los estilos, Tailwind 3 o 4, modo oscuro, estilos propios con tokens | [references/estilos.md](references/estilos.md) |
 | Qué componentes hay, React frente a Vue, `toast`, iconos, idioma, Next.js, Web Components y trampas conocidas | [references/componentes.md](references/componentes.md) |
 | Cuándo usar un componente y no otro, qué evitar con él y qué cuidar de accesibilidad | [references/guias/indice.md](references/guias/indice.md), y después solo el archivo de su familia |
 | Pasar una app con otra UI a Grado, actualizar de versión, qué hacer si falta algo | [references/migracion.md](references/migracion.md) |
@@ -57,7 +57,7 @@ No adivines props ni eventos: los nombres se parecen a los de shadcn o Radix, pe
 - **Lo que solo puede hacer una persona**, como crear el token o guardar secretos en el CI o en Vercel, explícalo con los pasos y espera. No intentes hacerlo tú.
 - **El paquete base y el del framework, en la misma versión.** Comparten número de versión y se prueban juntos.
 - **Los estilos, una sola vez, en el CSS global.** `tokens.css` o `tokens-hsl.css`, nunca los dos: definen las mismas variables en formatos distintos y el segundo rompe al primero.
-- **Tokens semánticos, no hexadecimales.** `--k5-primary`, `--k5-muted-foreground` o `bg-primary` cambian con el tema y el modo, y todos sus pares pasan el contraste AA. Un color fijo no hace ninguna de las dos cosas.
+- **Tokens semánticos, no hexadecimales.** `--k5-primary`, `--k5-muted-foreground` o `bg-primary` cambian con el modo, y todos sus pares pasan el contraste AA. Un color fijo no hace ninguna de las dos cosas.
 - **Nada de parches en `node_modules` ni de copiar un componente de Grado para modificarlo.** Se pierden al actualizar y separan la app del sistema. Si falta algo, haz una pieza propia sobre las clases `k5-…` y los tokens, en su propio archivo, y anota el hueco (ver [references/migracion.md](references/migracion.md)).
 - **No traigas otra librería de UI** para algo que Grado ya cubre.
 - **No edites el repositorio de Grado desde la tarea de otra app.** Úsalo como referencia; la app instala Grado desde npm.
@@ -69,7 +69,7 @@ No adivines props ni eventos: los nombres se parecen a los de shadcn o Radix, pe
 - [ ] Estilos importados una sola vez, con la variante de su Tailwind; no conviven `tokens.css` y `tokens-hsl.css`
 - [ ] Variables antiguas equivalentes borradas (`--primary`, `--background`… de shadcn u otras)
 - [ ] `<Toaster />` en la raíz si se usa `toast()`
-- [ ] Tema (`data-k5-theme`) y modo oscuro decididos
+- [ ] Modo oscuro decidido (sin `data-k5-theme`: desde 0.10 hay un único diseño)
 - [ ] Ningún color hexadecimal nuevo: tokens semánticos
 - [ ] CI y Docker con el token como secreto, nunca en el código ni en un `ARG`
 - [ ] La app compila y se ha revisado en móvil, con teclado (Tab, Escape, flechas) y en modo oscuro

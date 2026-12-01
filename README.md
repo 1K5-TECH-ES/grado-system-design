@@ -21,17 +21,18 @@ Sistema de diseño de 1KOMMA5° España. Parte de 1komma5es_help, lo ajusta a la
 | 9. Estabilidad (0.5.0) | Fase 1: inventario de uso `npx @1k5-tech-es/grado usage`, React 18, Vue 3.5.0 y Node 24 probados en el CI, Node 22 como mínimo. Fase 2: una captura por componente, tamaño por import, impresión y alto contraste, apps de prueba con Vite, Next y Nuxt. Fase 3: textos en alemán e inglés aparte, alias de tamaño obsoletos, política de versiones y filas virtuales en `DataTable` | Hecha |
 | 10. Ampliación (0.6.0) | Núcleo común para React y Vue, Web Components (`grado-elements`) para HTML sin framework, tema de alto contraste para el trabajo de campo y componentes en `labs`: comparador de tarifas, firma de la oferta, previsión de producción solar y piezas de utilidad | Hecha |
 | 11. Memorias (0.7.0) | Lo que pidió pasar Memorias a Grado: diálogos centrados con Tailwind 4, `Dialog` a pantalla completa y sin cabecera, `Tooltip` sobre cualquier control, cabeceras de fila en `Table` y modo por defecto en `useTheme` | Hecha |
+| 13. Calidez (0.10.0) | Un único diseño: el lenguaje visual de telli con los colores de 1KOMMA5°. Fuera Consola, Marca y Campo; blanco roto cálido, sombras de anillo, controles en píldora, Newsreader para titulares y todos los componentes adaptados | En curso |
 | 12. Revisión y Precisión (0.9.0, con 0.8.0) | Skill `grado` para las apps y revisión de componentes (0.8); rediseño inspirado en Linear: Consola a 13 px y controles de 28 px, neutros en OKLCH, Inter variable, campos hundidos y controles propios, atajos de teclado, `DataTable` agrupada, filtros en partes, `DatePicker` con texto, `Drawer` sin velo y la web abriendo en Consola | Hecha |
 
 ## Decisiones tomadas
 
-- **Dirección visual:** la propuesta A («Consola») es el tema por defecto. La B («Marca») es un segundo tema para lo que ve el cliente. Desde 0.6, «Campo» (alto contraste, 7 : 1 y controles de 44 px) es el tercero, para técnicos al sol, en su propio archivo (`themes/campo.css`). Los tres comparten tokens y componentes.
+- **Dirección visual:** desde 0.10 («Calidez») hay un único diseño, inspirado en telli.com: blanco roto cálido, superficies blancas con sombra de anillo, controles en píldora y titulares en serif. Hasta 0.9 había tres temas (Consola, Marca y Campo).
 - **Colores:** los de la guía de marca (Aubergine `#5C068C`, Mint `#2ED8C3`, Fuchsia `#FA65EC`, Graphite `#222222`). Para Graphite 75 y 25 se usa el HEX del PDF, que es el que cuadra con su CMYK; el RGB que aparece en la guía no coincide.
-- **Grises de interfaz:** con un ligero tinte berenjena, como 1komma5es_help.
+- **Grises de interfaz:** cálidos desde 0.10 (blanco roto `#FCFAF5`, arena `#F1EFE9`); hasta 0.9 llevaban un ligero tinte berenjena.
 - **Tonos al 10, 25, 50 y 75 %:** calculados como mezcla con blanco. Se sustituyen si marca facilita los valores oficiales.
-- **Tipografía:** Inter, incluida en el paquete (`@1k5-tech-es/grado/fonts.css`, licencia OFL), desde 0.6; variable desde 0.9, con el peso medio en 510 y el semibold en 590. Hasta 0.5 era Barlow, la de la guía de marca; se cambió por decisión de producto. La fuente del sistema queda de respaldo.
-- **Contraste:** todas las combinaciones de color llegan a 4,5 : 1 en los dos temas y los dos modos (desde 0.2.0).
-- **Minimalismo (desde 0.3.0):** un solo acento por vista; borde o fondo, nunca los dos; jerarquía por tamaño y peso; estado con punto y texto. Consola se separa así del aspecto de 1komma5es_help en badges, tablas, tarjetas y KPI; los colores siguen siendo los mismos.
+- **Tipografía:** Inter, incluida en el paquete (`@1k5-tech-es/grado/fonts.css`, licencia OFL), desde 0.6; variable desde 0.9; desde 0.10 con Newsreader para los titulares grandes y los pesos normales (500 y 600). Hasta 0.5 era Barlow, la de la guía de marca; se cambió por decisión de producto. La fuente del sistema queda de respaldo.
+- **Contraste:** todas las combinaciones de color llegan a 4,5 : 1 en claro y en oscuro.
+- **Minimalismo (desde 0.3.0):** un solo acento por vista; borde o fondo, nunca los dos; jerarquía por tamaño y peso; estado con punto y texto. Desde 0.10, el borde se sustituye por una sombra de anillo.
 
 ## Comandos
 
@@ -40,13 +41,13 @@ npm install           # dependencias de desarrollo
 npm run build         # genera dist/ de los tres paquetes
 npm test              # build + tests unitarios y de paridad React/Vue
 npm run test:browser  # teclado, foco y axe-core en Chrome, con React y con Vue
-npm run test:visual:docker  # una captura por componente en 2 temas × 2 modos, en la imagen de Playwright del CI
+npm run test:visual:docker  # una captura por componente en claro y en oscuro, en la imagen de Playwright del CI
                             # (-- --update-snapshots para regenerarlas; npm run test:visual, sin Docker, falla por el suavizado de las letras)
 npm run test:smoke    # apps de prueba con Vite, Next y Nuxt: instalan los .tgz y compilan (necesita red)
 npm run lint          # ESLint, Stylelint y Prettier
 npm run format        # formatea y corrige lo que se pueda
 npm run test:all      # todo lo anterior más la web, como haría el CI
-npm run contrast      # informe de contraste de todos los temas
+npm run contrast      # informe de contraste en claro y en oscuro
 npm run api           # regenera api/*.api.md, el informe de la API pública (npm run api:check lo compara)
 npm run size          # tamaño con gzip de CSS, tokens y paquetes, con su límite
 npm run figma:check   # compara design/figma-tokens.json (export de Tokens Studio) con los tokens del repositorio
@@ -84,13 +85,13 @@ Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 Después del build:
 
 - **Tokens:** abre `packages/grado/dist/preview.html` en el navegador.
-- **Componentes:** abre `catalog/index.html`. Admite `?tema=marca&modo=dark`.
+- **Componentes:** abre `catalog/index.html`. Admite `?modo=dark`.
 - **Armazón:** abre `catalog/app.html`. Admite además `&plegado=si` y `&menu=abierto` (en móvil).
 - **Documentación web:** genera con `npm run docs:build` y sirve `docs-site/dist/` con fallback a `index.html`. React Router expone `/personalizar`, `/instalacion` y `/componentes`. Consulta [cómo publicar la web](docs-site/README.md).
 
 ### Tokens en Figma
 
-Diseño trabaja con el plugin Tokens Studio. Para llevar los tokens a Figma, importa `packages/grado/dist/tokens-studio.json` (un conjunto por tema y modo). Para comprobar que Figma no se ha separado del repositorio, exporta desde Tokens Studio a un solo archivo, guárdalo en `design/figma-tokens.json` y súbelo en un pull request: `npm run figma:check` (también en el CI) lista lo que falta, lo que sobra y lo que cambia de valor. La fuente sigue siendo `packages/grado/src/tokens.json`.
+Diseño trabaja con el plugin Tokens Studio. Para llevar los tokens a Figma, importa `packages/grado/dist/tokens-studio.json` (un conjunto por modo). Para comprobar que Figma no se ha separado del repositorio, exporta desde Tokens Studio a un solo archivo, guárdalo en `design/figma-tokens.json` y súbelo en un pull request: `npm run figma:check` (también en el CI) lista lo que falta, lo que sobra y lo que cambia de valor. La fuente sigue siendo `packages/grado/src/tokens.json`.
 
 ### Actualizar una app
 
@@ -107,8 +108,7 @@ Diseño trabaja con el plugin Tokens Studio. Para llevar los tokens a Figma, imp
 
 Los tests comprueban:
 
-- que el tema `consola` sigue siendo idéntico a 1komma5es_help, salvo las cuatro correcciones de marca;
-- que todos los temas tienen los mismos tokens;
+- que claro y oscuro tienen los mismos tokens;
 - que cada color se convierte a HSL sin perder precisión;
 - que ninguna combinación de color baja de 4,5 : 1 de contraste, sin excepciones, tampoco el texto de la escala tonal sobre su fondo suave;
 - que `grado.css` usa los tokens de movimiento y capas, y los puntos de corte de `tokens.json`;
@@ -119,24 +119,7 @@ Los tests comprueban:
 
 ## Qué cambia en 1komma5es_help al adoptarlo
 
-Solo estos colores; el resto queda idéntico (lo verifica `test/help-parity.test.mjs` contra una copia de su `index.css`). Primero, los colores oficiales de marca:
-
-| Token | Ahora | Con Grado |
-|---|---|---|
-| `primary`, `ring`, `header` | `#5C068E` (HSL redondeado) | `#5C068C` |
-| `accent` | `#2CD8C4` (HSL redondeado) | `#2ED8C3` |
-| `brand-pink` (claro y oscuro) | `#FF47E0` / `#F764DE` | `#FA65EC` |
-| `foreground`, `card-foreground`, `popover-foreground`, `accent-foreground` | `#121212` | `#222222` |
-
-Y, desde 0.2.0, las correcciones de contraste:
-
-| Token | Ahora | Con Grado |
-|---|---|---|
-| `destructive` (claro) | `#EF4444` | `#DD1313` |
-| `success` (claro) | `#299965` | `#227F53` |
-| `info` (claro) | `#196BF0` | `#0F65F0` |
-| `primary`, `ring` (oscuro) | `#AC52E0` | `#B86CE5` |
-| `primary-foreground`, `accent-foreground`, `success-foreground`, `info-foreground` (oscuro) | blanco | `#222222` |
+Hasta 0.9, Consola era 1komma5es_help con los colores oficiales de marca. Desde 0.10 hay un único diseño propio («Calidez»): al adoptarlo cambian fondos, bordes, radios y alturas, no solo los colores. Los nombres de los tokens de shadcn siguen siendo los mismos.
 
 ## Estructura
 

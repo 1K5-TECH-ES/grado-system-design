@@ -37,7 +37,7 @@ Cuatro paquetes npm públicos, en GitHub Packages, con el ámbito `@1k5-tech-es`
 
 Grado aporta presentación y componentes. El router, los datos, el estado y la lógica siguen siendo de la app.
 
-Tres temas sobre los mismos tokens: **Consola** (por defecto, herramientas internas), **Marca** (lo que ve el cliente) y **Campo** (alto contraste 7 : 1 y controles de 44 px, para técnicos al sol). Cada uno con modo claro y oscuro.
+Un único diseño desde 0.10 («Calidez»), con modo claro y oscuro: blanco roto cálido, superficies blancas con sombra de anillo, controles en píldora y titulares grandes en serif, con los colores de 1KOMMA5°. Ya no hay temas (Consola, Marca y Campo desaparecieron).
 
 Requisitos: Node.js 22 o superior. Tailwind es opcional (3 o 4).
 
@@ -138,7 +138,7 @@ Para que Claude Code pueda leerlo desde la sesión de tu app, añádelo como dir
 | Cómo está hecho un componente | `packages/grado-react/src/<Componente>.tsx`, `packages/grado-vue/src/<Componente>.ts` |
 | Clases CSS `k5-…` de cada componente | `packages/grado/src/css/<componente>.css` y `packages/grado/src/classes.js` |
 | Tokens (colores, espaciado, radios…) | `packages/grado/src/tokens.json` (fuente única) |
-| Verlos todos funcionando | `catalog/index.html` en el navegador (`?tema=marca&modo=dark`); armazón en `catalog/app.html` |
+| Verlos todos funcionando | `catalog/index.html` en el navegador (`?modo=dark`); armazón en `catalog/app.html` |
 | Qué cambió entre versiones | `CHANGELOG.md`, sección «Al actualizar» de cada versión |
 | Documentación completa con ejemplos | `npm run docs:build && npm run docs:serve` |
 
@@ -295,16 +295,15 @@ await toast.promise(guardar(), { loading: 'Guardando…', success: 'Guardado', e
 
 Los componentes que aceptan `icon` reciben un componente (`icon={Save}`), no un elemento. Grado usa la línea de **Lucide** (`lucide-react` / `lucide-vue-next`), que instala la app.
 
-### 5.6 Temas y modo oscuro
+### 5.6 Modo oscuro
 
 ```html
-<html lang="es">                                      <!-- Consola, claro -->
-<html lang="es" data-k5-theme="marca" class="dark">  <!-- Marca, oscuro -->
+<html lang="es">              <!-- claro -->
+<html lang="es" class="dark"> <!-- oscuro -->
 ```
 
 - El modo oscuro va con la clase `dark` o con `data-theme="dark"`.
-- **Campo** necesita además importar `@1k5-tech-es/grado/themes/campo.css` (`themes/campo-hsl.css` con Tailwind 3) después de los tokens, y `data-k5-theme="campo"`.
-- El tema se puede poner en un contenedor, no solo en `<html>`.
+- Desde 0.10 no hay temas: si la app pone `data-k5-theme` o importa `themes/campo.css`, quítalo (`npx @1k5-tech-es/grado migrate` lo señala).
 - `useTheme` + `ThemeToggle` (en `labs`) guardan la preferencia del usuario.
 
 ### 5.7 Idioma
@@ -327,7 +326,7 @@ createApp(App).use(Grado, { locale: 'de-DE', messages: de }).mount('#app');
 
 ### 5.8 Estilos propios
 
-Cuando algo no existe en Grado, construye con **tokens semánticos** para que responda al tema y al modo:
+Cuando algo no existe en Grado, construye con **tokens semánticos** para que responda al modo:
 
 ```css
 .mi-panel {
@@ -338,10 +337,10 @@ Cuando algo no existe en Grado, construye con **tokens semánticos** para que re
 }
 ```
 
-- Usa los semánticos (`--k5-primary`, `--k5-muted-foreground`…), que cambian con el tema. Los de marca (`--k5-mint`, `--k5-aubergine`…) son constantes: solo para ilustraciones o marca.
+- Usa los semánticos (`--k5-primary`, `--k5-muted-foreground`…), que cambian con el modo. Los de marca (`--k5-mint`, `--k5-aubergine`…) son constantes: solo para ilustraciones o marca.
 - Con Tailwind, el preset expone los mismos tokens como utilidades (`bg-primary`, `text-muted-foreground`…).
 - Para gráficos propios en JS: `import { themes } from '@1k5-tech-es/grado/tokens'`.
-- No escribas colores en hexadecimal: todos los pares de Grado pasan el contraste AA (4,5 : 1) en todos los temas, y un hexadecimal suelto no.
+- No escribas colores en hexadecimal: todos los pares de Grado pasan el contraste AA (4,5 : 1) en claro y en oscuro, y un hexadecimal suelto no.
 
 ### 5.9 Next.js
 
@@ -453,7 +452,7 @@ No hagas un parche dentro de `node_modules` ni copies el componente de Grado a l
 - [ ] `@1k5-tech-es/grado` y `@1k5-tech-es/grado-react`/`-vue` instalados en la misma versión
 - [ ] Estilos importados una sola vez, con la variante correcta para su Tailwind; no conviven `tokens.css` y `tokens-hsl.css`
 - [ ] `<Toaster />` en la raíz si se usa `toast()`
-- [ ] Tema (`data-k5-theme`) y modo oscuro decididos
+- [ ] Modo oscuro decidido (sin `data-k5-theme`: desde 0.10 hay un único diseño)
 - [ ] Sin colores hexadecimales nuevos: tokens semánticos
 - [ ] CI y Docker con el token como secreto, nunca en el código
 - [ ] La app compila y se ha revisado en móvil, teclado y modo oscuro

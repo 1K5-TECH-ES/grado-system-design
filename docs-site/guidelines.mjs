@@ -238,6 +238,7 @@ export const guidelines = {
     use: [
       'Úsalo para vistas de un mismo objeto, como Resumen y Documentos de una instalación.',
       'Usa etiquetas cortas, de una o dos palabras.',
+      'La píldora es la de serie; con más de cuatro o cinco pestañas, usa variant="line".',
     ],
     avoid: [
       'Para los pasos de un proceso usa Stepper.',

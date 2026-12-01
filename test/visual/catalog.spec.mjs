@@ -14,18 +14,18 @@ async function open(page, url) {
   expect(await page.evaluate(() => document.fonts.check('600 14px Inter'))).toBe(true)
 }
 
-test('armazón · consola · escritorio', async ({ page }) => {
-  await open(page, catalog('app.html', 'tema=consola&modo=light'))
-  await expect(page).toHaveScreenshot('armazon-consola-escritorio.png')
+test('armazón · escritorio', async ({ page }) => {
+  await open(page, catalog('app.html', 'modo=light'))
+  await expect(page).toHaveScreenshot('armazon-escritorio.png')
 })
 
-test('armazón · marca · oscuro · plegado', async ({ page }) => {
-  await open(page, catalog('app.html', 'tema=marca&modo=dark&plegado=si'))
-  await expect(page).toHaveScreenshot('armazon-marca-oscuro-plegado.png')
+test('armazón · oscuro · plegado', async ({ page }) => {
+  await open(page, catalog('app.html', 'modo=dark&plegado=si'))
+  await expect(page).toHaveScreenshot('armazon-oscuro-plegado.png')
 })
 
 test('armazón · móvil con el menú abierto', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await open(page, catalog('app.html', 'tema=marca&modo=light&menu=abierto'))
+  await open(page, catalog('app.html', 'modo=light&menu=abierto'))
   await expect(page).toHaveScreenshot('armazon-movil-menu.png')
 })

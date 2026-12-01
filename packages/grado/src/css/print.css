@@ -52,6 +52,12 @@
   .k5-table thead {
     display: table-header-group;
   }
+  /* En papel, las sombras de anillo pasan a un filete. */
+  .k5-card:not(.k5-card--plain),
+  .k5-table-wrap:not(.k5-table-wrap--plain) {
+    border: 1px solid var(--k5-border);
+    box-shadow: none;
+  }
   .k5-table tr,
   .k5-card,
   .k5-kpi,

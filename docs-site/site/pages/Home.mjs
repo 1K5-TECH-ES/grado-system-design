@@ -2,7 +2,6 @@ import { createElement as h } from 'react'
 import * as G from '@1k5-tech-es/grado-react'
 import tokens from '@1k5-tech-es/grado/tokens.json' with { type: 'json' }
 import { icons } from '../icons.mjs'
-import { useAppearance } from '../Layout.mjs'
 import { LinkButton, Page, Section, TextLink, useSite, version } from '../ui.mjs'
 import { Showcase } from '../Showcase.mjs'
 
@@ -68,30 +67,63 @@ function PathCard({ to, icon: Icon, title, text, sample, cta }) {
   )
 }
 
-function ThemeCard({ theme, title, text }) {
-  const appearance = useAppearance()
-  const active = appearance.theme === theme
-  return h(
-    G.Card,
-    { className: 'docs-theme' },
-    h('span', { className: `docs-theme__mini docs-theme__mini--${theme}`, 'aria-hidden': 'true' }, h('i'), h('b'), h('em')),
-    h(
-      G.CardContent,
-      { className: 'docs-theme__body' },
-      h('div', null, h(G.Heading, { level: 3, size: 'lead' }, title), h(G.Text, { tone: 'muted', size: 'small' }, text)),
-      h(
-        G.Button,
-        { variant: active ? 'secondary' : 'primary', size: 'sm', 'aria-pressed': active, onClick: () => appearance.setTheme(theme) },
-        active ? 'En uso' : 'Aplicar',
+/** Los rasgos del diseño de Grado desde 0.10 «Calidez», cada uno con una muestra real. */
+const traits = [
+  {
+    title: 'Blanco roto cálido',
+    text: 'Página en blanco roto, tarjetas y campos en blanco y una capa arena para lo hundido. Neutros cálidos, nunca lila.',
+    sample: h(
+      'ul',
+      { className: 'docs-neutrals' },
+      [
+        ['background', 'Fondo'],
+        ['card', 'Superficie'],
+        ['muted', 'Hundido'],
+      ].map(([name, label]) =>
+        h('li', { key: name }, h('i', { style: { background: `var(--k5-${name})` }, 'aria-hidden': 'true' }), label),
       ),
     ),
-  )
-}
+  },
+  {
+    title: 'Serif para los titulares',
+    text: 'Newsreader en títulos de página, cifras de KPI y citas, siempre a peso 400. Inter para todo lo demás.',
+    sample: h('p', { className: 'docs-serif-sample' }, 'Tu casa produce más de lo que gasta.'),
+  },
+  {
+    title: 'Controles en píldora',
+    text: 'Botones, pestañas, chips y etiquetas con radio completo, en tres alturas: 28, 36 y 44 px.',
+    sample: h(
+      G.Stack,
+      { direction: 'row', gap: '2', wrap: true, align: 'center' },
+      // Muestras, no controles: la clase de Button sobre un <span>.
+      ['sm', 'md', 'lg'].map((size) =>
+        h(
+          'span',
+          { key: size, className: G.buttonClass({ size, variant: size === 'lg' ? 'primary' : 'secondary' }), 'aria-hidden': 'true' },
+          {
+            sm: '28 px',
+            md: '36 px',
+            lg: '44 px',
+          }[size],
+        ),
+      ),
+    ),
+  },
+  {
+    title: 'Anillo en vez de borde',
+    text: 'Lo que está suelto se separa con una sombra de anillo de 1 px. Los filetes quedan para dentro: filas, cabeceras.',
+    sample: h(
+      'div',
+      { className: 'docs-rings', 'aria-hidden': 'true' },
+      ['card', 'popover', 'float'].map((name) => h('span', { key: name, style: { boxShadow: `var(--k5-shadow-${name})` } }, name)),
+    ),
+  },
+]
 
 const card = (title, description, content) =>
   h(
     G.Card,
-    null,
+    { key: title },
     h(G.CardHeader, null, h(G.CardTitle, null, title), h(G.CardDescription, null, description)),
     h(G.CardContent, null, content),
   )
@@ -118,7 +150,7 @@ export default function Home() {
       { label: 'Grado en cifras' },
       h(G.Kpi, { label: 'Componentes', value: String(total), hint: `En ${families.length} familias` }),
       h(G.Kpi, { label: 'Frameworks', value: '3', hint: 'React · Vue · HTML' }),
-      h(G.Kpi, { label: 'Temas', value: '2', hint: 'Consola y Marca' }),
+      h(G.Kpi, { label: 'Diseño', value: '1', hint: '«Calidez», en claro y oscuro' }),
       h(G.Kpi, { label: 'Versión', value: version, hint: 'En GitHub Packages' }),
     ),
     h(
@@ -161,7 +193,7 @@ export default function Home() {
         ),
         card(
           'Tipografía',
-          'Inter, incluida en el paquete.',
+          'Inter para la interfaz y Newsreader para los titulares, las dos en el paquete.',
           h(
             'ul',
             { className: 'docs-scale-list' },
@@ -169,7 +201,17 @@ export default function Home() {
               h(
                 'li',
                 { key: step },
-                h('span', { style: { fontSize: `var(--k5-text-${step})`, lineHeight: `var(--k5-leading-${step})` } }, typeLabel[step]),
+                h(
+                  'span',
+                  {
+                    style: {
+                      fontSize: `var(--k5-text-${step})`,
+                      lineHeight: `var(--k5-leading-${step})`,
+                      ...(step === 'title' ? { fontFamily: 'var(--k5-font-serif)', letterSpacing: 'var(--k5-tracking-title)' } : {}),
+                    },
+                  },
+                  typeLabel[step],
+                ),
                 h('code', null, px(tokens.typography.scale[step].size)),
               ),
             ),
@@ -196,17 +238,16 @@ export default function Home() {
     ),
     h(
       Section,
-      { id: 'temas', title: 'Temas', description: 'Los tres comparten tokens y componentes. Aplica uno para ver toda la web con él.' },
+      {
+        id: 'calidez',
+        title: 'Un solo diseño: «Calidez»',
+        description:
+          'Desde 0.10, todas las aplicaciones comparten la misma piel: el lenguaje visual de telli con los colores de 1KOMMA5°. Solo se elige el modo, claro u oscuro, arriba a la derecha.',
+      },
       h(
         G.Grid,
-        { columns: 3 },
-        h(ThemeCard, { theme: 'consola', title: 'Consola', text: 'Cabecera berenjena y barra lateral clara. Para herramientas internas.' }),
-        h(ThemeCard, { theme: 'marca', title: 'Marca', text: 'Barra lateral berenjena y fondo lila. Para lo que ve el cliente.' }),
-        h(ThemeCard, {
-          theme: 'campo',
-          title: 'Campo',
-          text: 'Alto contraste (7 : 1) y controles de 44 px. Para técnicos con la tablet al sol.',
-        }),
+        { columns: 'auto', minItemWidth: 'sm' },
+        traits.map(({ title, text, sample }) => card(title, text, sample)),
       ),
     ),
     h(

@@ -1,38 +1,41 @@
 /* Número con botones de menos y más, prefijo y unidad: [−] 8,4 kWp [+].
-   El contenedor dibuja el borde, como .k5-input-wrap. */
+   El contenedor es un campo como .k5-input-wrap: blanco, con anillo y halo al enfocar. */
 .k5-number {
   --_h: var(--k5-control-h);
+  --_ring: var(--k5-input);
   display: flex;
   align-items: stretch;
   min-width: 0;
   height: var(--_h);
-  border: 1px solid var(--k5-input);
+  border: 1px solid transparent;
   border-radius: var(--k5-radius);
-  background: var(--k5-background);
+  background: var(--k5-field);
+  box-shadow: 0 0 0 1px var(--_ring);
   overflow: hidden;
-  transition:
-    border-color var(--k5-duration-base),
-    box-shadow var(--k5-duration-base);
+  transition: box-shadow var(--k5-duration-fast);
 }
 .k5-number--sm {
   --_h: var(--k5-control-h-sm);
+  border-radius: calc(var(--k5-radius) - 2px);
 }
 .k5-number--lg {
   --_h: var(--k5-control-h-lg);
 }
+.k5-number:hover:not(:focus-within, :has(.k5-number__input[aria-invalid='true'], .k5-number__input:disabled)) {
+  --_ring: color-mix(in srgb, var(--k5-input) 60%, var(--k5-foreground));
+}
 .k5-number:focus-within {
-  border-color: var(--k5-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k5-primary) 20%, transparent);
+  --_ring: var(--k5-ring);
+  box-shadow:
+    0 0 0 1px var(--_ring),
+    0 0 0 4px color-mix(in srgb, var(--_ring) 18%, transparent);
 }
 .k5-number:has(.k5-number__input[aria-invalid='true']) {
-  border-color: var(--k5-destructive);
-}
-.k5-number:has(.k5-number__input[aria-invalid='true']):focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k5-destructive) 20%, transparent);
+  --_ring: var(--k5-destructive);
 }
 .k5-number:has(.k5-number__input:disabled) {
   background: var(--k5-muted);
-  opacity: 0.6;
+  opacity: var(--k5-opacity-disabled);
 }
 .k5-number__input {
   flex: 1;
@@ -45,12 +48,12 @@
   background: transparent;
   color: var(--k5-foreground);
   font-family: inherit;
-  font-size: var(--k5-text-body);
+  font-size: var(--k5-text-ui);
   font-variant-numeric: tabular-nums;
 }
 .k5-number--sm .k5-number__input {
   padding: 0 var(--k5-space-2);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
 }
 .k5-number__input::placeholder {
   color: var(--k5-muted-foreground);
@@ -63,9 +66,9 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  padding: 0 var(--k5-space-2-5);
+  padding: 0 var(--k5-space-3);
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-ui);
   white-space: nowrap;
 }
 .k5-number__affix--prefix {
@@ -85,21 +88,25 @@
   color: var(--k5-muted-foreground);
   cursor: pointer;
   transition:
-    background-color var(--k5-duration-base),
-    color var(--k5-duration-base);
+    background-color var(--k5-duration-fast),
+    color var(--k5-duration-fast);
 }
 .k5-number__step:first-child {
-  border-right: 1px solid var(--k5-input);
+  border-right: 1px solid var(--k5-border);
 }
 .k5-number__step:last-child {
-  border-left: 1px solid var(--k5-input);
+  border-left: 1px solid var(--k5-border);
 }
 .k5-number__step:hover:not(:disabled) {
   background: var(--k5-muted);
   color: var(--k5-foreground);
 }
+.k5-number__step:focus-visible {
+  outline: 2px solid var(--k5-ring);
+  outline-offset: -2px;
+}
 .k5-number__step:disabled {
-  opacity: 0.4;
+  opacity: var(--k5-opacity-disabled);
   cursor: not-allowed;
 }
 .k5-number__step svg {

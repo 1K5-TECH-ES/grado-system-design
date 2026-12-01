@@ -36,10 +36,6 @@
     outline: 1px solid canvastext;
     outline-offset: -2px;
   }
-  .k5-stepper__item[aria-current='step'] .k5-stepper__number {
-    forced-color-adjust: none;
-    background: highlight;
-  }
   .k5-kpi[aria-pressed='true'] {
     outline: 2px solid highlight;
   }
@@ -64,6 +60,8 @@
 
   /* Marcas de datos: sin color de fondo serían invisibles. Conservan el suyo. */
   .k5-status__dot,
+  .k5-badge::before,
+  .k5-battery__state::before,
   .k5-chart__bar,
   .k5-chart__swatch,
   .k5-heatmap__cell,
@@ -82,11 +80,20 @@
 
   /* Lo que flota se separaba con sombra: ahora con borde. */
   .k5-dialog,
+  .k5-drawer,
   .k5-popover__content,
   .k5-tooltip__content,
   .k5-toast,
   .k5-menu,
   .k5-combobox__list {
     border: 1px solid canvastext;
+  }
+  /* Superficies con sombra de anillo en vez de borde (0.10): una línea que no mueve el contenido. */
+  .k5-card:not(.k5-card--plain),
+  .k5-table-wrap:not(.k5-table-wrap--plain),
+  .k5-action-bar,
+  .k5-tag {
+    outline: 1px solid canvastext;
+    outline-offset: -1px;
   }
 }

@@ -17,10 +17,9 @@ const banner = (what) =>
 // ---------- Selectores de tema ----------
 
 function selectors(theme, mode) {
+  // Un único diseño desde 0.10: claro en :root y oscuro con .dark o data-theme="dark", sin atributo de tema.
+  if (theme === BASE_THEME) return mode === 'light' ? [':root'] : ['.dark', '[data-theme="dark"]']
   const attr = `[data-k5-theme="${theme}"]`
-  if (theme === BASE_THEME) {
-    return mode === 'light' ? [':root', attr] : ['.dark', '[data-theme="dark"]', `.dark ${attr}`, `[data-theme="dark"] ${attr}`]
-  }
   return mode === 'light' ? [attr] : [`.dark${attr}`, `.dark ${attr}`, `[data-theme="dark"]${attr}`, `[data-theme="dark"] ${attr}`]
 }
 
@@ -32,7 +31,7 @@ function globalBlock() {
     const note = entry.kind === 'tint' ? ' /* calculado */' : ''
     lines.push(`  --k5-${name}: ${toHex(entry.color)};${note}`)
   }
-  lines.push('', '  /* Tipografía: Inter (fonts.css) con la fuente del sistema de respaldo */')
+  lines.push('', '  /* Tipografía: Inter para el texto y Newsreader para titulares (fonts.css), con respaldo del sistema */')
   // Los alias de 0.3 (text-badge…) se retiran en 1.0: el comentario dice cuál usar.
   const aliases = tokens.raw.typography.aliases ?? {}
   for (const [name, value] of Object.entries(tokens.typography))
@@ -130,6 +129,7 @@ function tailwind4Css() {
   lines.push(
     '',
     '  --font-sans: var(--k5-font-sans);',
+    '  --font-serif: var(--k5-font-serif);',
     '  --font-mono: var(--k5-font-mono);',
     '  /* text-2xs: obsoleto, se retira en 1.0. Usa text-caption. */',
     '  --text-2xs: var(--k5-text-badge);',
@@ -215,7 +215,11 @@ function tailwind3Preset() {
           xs: 'var(--k5-radius-xs)',
         },
         boxShadow: { raised: 'var(--shadow-raised)', overlay: 'var(--shadow-overlay)', popover: 'var(--shadow-popover)' },
-        fontFamily: { sans: stack(tokens.typography['font-sans']), mono: stack(tokens.typography['font-mono']) },
+        fontFamily: {
+          sans: stack(tokens.typography['font-sans']),
+          serif: stack(tokens.typography['font-serif']),
+          mono: stack(tokens.typography['font-mono']),
+        },
         fontSize: {
           // Obsoleto, se retira en 1.0: usa text-caption.
           '2xs': [tokens.typography['text-badge'], { lineHeight: '1rem' }],
@@ -502,22 +506,25 @@ const FONT_RANGES = {
   'latin-ext':
     'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
 }
-// Inter variable (0.9): un archivo por alfabeto con todos los pesos. Quien carga este archivo tiene la
-// fuente variable, así que aquí los pesos medio y semibold pasan a 510 y 590, como en la propuesta
-// «Precisión». html:root gana a :root de tokens.css aunque se importe antes. Una app con su propia Inter
-// (estática) no carga fonts.css y se queda en 500 y 600: con una fuente estática, 510 saltaría a 600.
+// Inter variable para el texto y Newsreader variable para los titulares en serif (0.10 «Calidez»).
+// Un archivo por fuente y alfabeto con todos los pesos. Pesos normales: medio 500 y semibold 600.
+const FONTS = [
+  ['Inter', 'inter', '100 900'],
+  ['Newsreader', 'newsreader', '200 800'],
+]
 const faces = []
-for (const [subset, range] of Object.entries(FONT_RANGES)) {
-  const file = `inter-${subset}-wght-normal.woff2`
-  readFileSync(`${root}assets/fonts/${file}`) // falla aquí si falta el archivo
-  faces.push(
-    `@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 100 900;\n  font-display: swap;\n  src: url('../assets/fonts/${file}') format('woff2');\n  unicode-range: ${range};\n}`,
-  )
+for (const [family, slug, weights] of FONTS) {
+  for (const [subset, range] of Object.entries(FONT_RANGES)) {
+    const file = `${slug}-${subset}-wght-normal.woff2`
+    readFileSync(`${root}assets/fonts/${file}`) // falla aquí si falta el archivo
+    faces.push(
+      `@font-face {\n  font-family: '${family}';\n  font-style: normal;\n  font-weight: ${weights};\n  font-display: swap;\n  src: url('../assets/fonts/${file}') format('woff2');\n  unicode-range: ${range};\n}`,
+    )
+  }
 }
-faces.push(`html:root {\n  --k5-weight-medium: 510;\n  --k5-weight-semibold: 590;\n}`)
 write(
   'fonts.css',
-  `${banner('fonts.css · Inter variable (pesos 100–900; medio 510 y semibold 590). Licencia SIL OFL 1.1: assets/fonts/OFL.txt')}\n${faces.join('\n\n')}\n`,
+  `${banner('fonts.css · Inter y Newsreader variables. Licencia SIL OFL 1.1: assets/fonts/OFL.txt y OFL-Newsreader.txt')}\n${faces.join('\n\n')}\n`,
 )
 
 // ---------- Formato W3C (DTCG), para Tokens Studio y Figma ----------
@@ -530,6 +537,7 @@ function dtcg() {
     palette: set(data.palette, color),
     font: {
       sans: { $type: 'fontFamily', $value: stack(tokens.typography['font-sans']) },
+      serif: { $type: 'fontFamily', $value: stack(tokens.typography['font-serif']) },
       mono: { $type: 'fontFamily', $value: stack(tokens.typography['font-mono']) },
     },
     text: set(

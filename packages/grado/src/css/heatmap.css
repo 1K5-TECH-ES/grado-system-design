@@ -1,5 +1,5 @@
-/* Heatmap: un valor por celda (consumo por hora y día) en la intensidad de un color del
-   gráfico. Ejes en HTML; para lectores de pantalla, los datos van en una tabla oculta. */
+/* Heatmap (0.10 «Calidez»): un valor por celda (consumo por hora y día) en la intensidad de un
+   color del gráfico sobre arena. Ejes en HTML, pequeños y en gris; datos en una tabla oculta. */
 .k5-heatmap {
   --_tone: var(--k5-chart-1);
   --_row: 1.25rem;
@@ -21,11 +21,11 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--k5-space-1-5) var(--k5-space-2);
   min-width: 0;
-  border-radius: var(--k5-radius-xs);
-  outline: none;
+  border-radius: var(--k5-radius-sm);
 }
 .k5-heatmap__body[tabindex]:focus-visible {
-  box-shadow: 0 0 0 2px var(--k5-ring);
+  outline: 2px solid var(--k5-ring);
+  outline-offset: 2px;
 }
 .k5-heatmap__rows {
   display: grid;
@@ -47,7 +47,7 @@
 .k5-heatmap__cell {
   --_level: 0;
   min-width: 0;
-  border-radius: 2px;
+  border-radius: 3px;
   background: color-mix(in oklab, var(--_tone) calc(var(--_level) * 100%), var(--k5-muted));
 }
 .k5-heatmap__cell--empty {

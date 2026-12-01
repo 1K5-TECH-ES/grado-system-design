@@ -1,5 +1,5 @@
 // Armazón de la web: el AppShell de Grado, como el de cualquier aplicación. La búsqueda es
-// CommandPalette, el tema y el modo son SegmentedControl y la navegación usa NavLink.
+// CommandPalette, el modo claro u oscuro es un SegmentedControl y la navegación usa NavLink.
 import { createElement as h, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import * as G from '@1k5-tech-es/grado-react'
@@ -10,46 +10,30 @@ import { storage, useSite } from './ui.mjs'
 
 const root = () => (typeof document === 'undefined' ? null : document.documentElement)
 
-/** Tema y modo de toda la web. theme.js los aplica antes de pintar; aquí se cambian. */
+/**
+ * Modo claro u oscuro de toda la web: Grado tiene un solo diseño desde 0.10. theme.js lo aplica
+ * antes de pintar; aquí se cambia.
+ */
 export function useAppearance() {
-  const [theme, setThemeState] = useState(() => root()?.dataset.k5Theme ?? 'consola')
   const [mode, setModeState] = useState(() => (root()?.classList.contains('dark') ? 'dark' : 'light'))
-  // Otro control (las tarjetas de tema de Inicio) también puede cambiarlos.
+  // Los dos controles (cabecera y pie de la barra lateral) se enteran del cambio del otro.
   useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setThemeState(root().dataset.k5Theme)
-      setModeState(root().classList.contains('dark') ? 'dark' : 'light')
-    })
-    observer.observe(root(), { attributes: true, attributeFilter: ['class', 'data-k5-theme'] })
+    const observer = new MutationObserver(() => setModeState(root().classList.contains('dark') ? 'dark' : 'light'))
+    observer.observe(root(), { attributes: true, attributeFilter: ['class'] })
     return () => observer.disconnect()
   }, [])
-  const setTheme = (value) => {
-    root().dataset.k5Theme = value
-    storage.save('grado-docs-tema-0.9', value)
-  }
   const setMode = (value) => {
     root().classList.toggle('dark', value === 'dark')
     storage.save('grado-docs-mode', value)
   }
-  return { theme, mode, setTheme, setMode }
+  return { mode, setMode }
 }
 
 function AppearanceSwitches() {
-  const { theme, mode, setTheme, setMode } = useAppearance()
+  const { mode, setMode } = useAppearance()
   return h(
     'div',
     { className: 'docs-switches' },
-    h(G.SegmentedControl, {
-      label: 'Tema',
-      size: 'sm',
-      value: theme,
-      onValueChange: setTheme,
-      options: [
-        { value: 'consola', label: 'Consola' },
-        { value: 'marca', label: 'Marca' },
-        { value: 'campo', label: 'Campo' },
-      ],
-    }),
     h(G.SegmentedControl, {
       label: 'Modo de color',
       size: 'sm',

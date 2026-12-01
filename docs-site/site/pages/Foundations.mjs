@@ -1,5 +1,5 @@
 // Las escalas de tokens.json, con los valores reales. Los colores y sombras se pintan con
-// variables: cambian con el tema y el modo de la cabecera.
+// variables: cambian con el modo de la cabecera. Desde 0.10 hay un solo diseño (tokens.themes.grado).
 import { createElement as h } from 'react'
 import * as G from '@1k5-tech-es/grado-react'
 import tokens from '@1k5-tech-es/grado/tokens.json' with { type: 'json' }
@@ -20,8 +20,8 @@ const typeUse = {
   body: 'Texto de interfaz',
   lead: 'Subtítulos, texto destacado',
   heading: 'Títulos de sección',
-  title: 'Título de página, cifras de KPI',
-  display: 'Cifras protagonistas, portadas',
+  title: 'Título de página, cifras de KPI (serif)',
+  display: 'Cifras protagonistas, portadas (serif)',
 }
 const typeSample = {
   caption: 'Actualizado hace 4 min',
@@ -32,6 +32,44 @@ const typeSample = {
   title: 'Instalaciones',
   display: '1.042 kWp',
 }
+const families = [
+  [
+    '--k5-font-sans',
+    'Inter',
+    'Toda la interfaz: texto, controles, tablas, títulos de sección.',
+    'Batería de 10 kWh con gestión Heartbeat',
+    {},
+  ],
+  [
+    '--k5-font-serif',
+    'Newsreader',
+    'Solo títulos de página, título de diálogo, cifras grandes de KPI y citas. Siempre a peso 400.',
+    'Tu casa produce más de lo que gasta.',
+    { fontFamily: 'var(--k5-font-serif)', fontSize: 'var(--k5-text-heading)', letterSpacing: 'var(--k5-tracking-title)' },
+  ],
+  [
+    '--k5-tracking-caps',
+    'Antetítulo',
+    'Cabeceras de grupo, encabezados de tabla y antetítulos: 12 px, peso medium, mayúsculas y 0,1em.',
+    'Casos de uso',
+    {
+      fontSize: 'var(--k5-text-caption)',
+      fontWeight: 'var(--k5-weight-medium)',
+      letterSpacing: 'var(--k5-tracking-caps)',
+      textTransform: 'uppercase',
+      color: 'var(--k5-muted-foreground)',
+    },
+  ],
+]
+const neutrals = [
+  ['background', 'Fondo', 'Blanco roto cálido de la página'],
+  ['card', 'Superficie', 'Tarjetas, paneles, menús'],
+  ['field', 'Campo', 'Fondo de los campos de formulario'],
+  ['muted', 'Hundido', 'Capa arena: barra lateral, carriles, hover'],
+  ['border', 'Filete', 'Separadores interiores: filas, cabeceras'],
+  ['input', 'Anillo de campo', 'Anillo de 1 px de los campos'],
+  ['muted-foreground', 'Texto 2', 'Texto secundario, 4,5 : 1 sobre el hundido'],
+]
 const tones = [
   ['primary', 'Marca'],
   ['success', 'Éxito'],
@@ -40,26 +78,28 @@ const tones = [
   ['info', 'Información'],
 ]
 const elevation = [
-  ['0', 'Borde', 'Tarjetas, tablas, campos', { border: '1px solid var(--k5-border)' }],
-  ['1', '--k5-shadow-raised', 'Cabecera fija, elemento arrastrado', { boxShadow: 'var(--k5-shadow-raised)' }],
-  ['2', '--k5-shadow-popover', 'Menús, Popover, Combobox', { boxShadow: 'var(--k5-shadow-popover)' }],
-  ['3', '--k5-shadow-overlay', 'Diálogos, Toast, ActionBar', { boxShadow: 'var(--k5-shadow-overlay)' }],
+  ['card', 'Tarjetas, paneles, tablas sueltas'],
+  ['raised', 'Controles blancos: botón secundario, pestaña activa, chip'],
+  ['popover', 'Menús, Popover, Combobox, listas desplegables'],
+  ['overlay', 'Diálogos y Drawer'],
+  ['float', 'Lo que flota destacado: Toast, píldora flotante'],
 ]
 const radii = [
-  ['xs', 'Casillas, Kbd'],
-  ['sm', 'Elementos pequeños'],
-  ['md', 'Controles (igual que --radius)'],
-  ['lg', 'Tarjetas pequeñas, Popover'],
-  ['panel', 'Tarjetas y tablas'],
-  ['full', 'Avatar, Tag, interruptor'],
+  ['xs', 'Kbd y piezas mínimas'],
+  ['sm', 'Filas dentro de un menú o una lista'],
+  ['md', 'Campos y menús (igual que --radius)'],
+  ['panel', 'Tarjetas, paneles y menús grandes'],
+  ['lg', 'Diálogos, Drawer y medios'],
+  ['control', 'Botones, pestañas, chips, badges, paginación'],
+  ['full', 'Avatar, interruptor, punto de estado'],
 ]
-const consolaSize = tokens.themes.consola.light.size
-const marcaSize = { ...consolaSize, ...tokens.themes.marca.light.size }
-const sizeOf = (theme, key) => (['9999px', '999px'].includes(theme[`radius-${key}`]) ? 'píldora' : px(theme[`radius-${key}`]))
+const size = tokens.themes.grado.light.size
+const sizeOf = (key) => (['9999px', '999px'].includes(size[`radius-${key}`]) ? 'píldora' : px(size[`radius-${key}`]))
+const heights = (values) => ['control-h-sm', 'control-h', 'control-h-lg'].map((key) => parseFloat(values[key]) * 16).join(' / ')
 const densityRows = [
-  ['compact', 'Compacta', 'Tablas densas y paneles de datos'],
-  [null, 'Normal (sin atributo o «default»)', 'La del tema: Consola 32 px, Marca 38 px'],
-  ['comfortable', 'Cómoda', 'Pantallas táctiles: se aplica sola con pointer: coarse'],
+  ['compact', 'Compacta', `${heights(tokens.density.values.compact)} px · tablas densas y paneles de datos`],
+  [null, 'Normal (sin atributo o «default»)', `${heights(size)} px · pequeño, normal y grande`],
+  ['comfortable', 'Cómoda', `${heights(tokens.density.values.comfortable)} px · pantallas táctiles: se aplica sola con pointer: coarse`],
 ]
 const otherScales = [
   ...Object.entries(tokens.icon.values).map(([k, v]) => [
@@ -86,7 +126,7 @@ const otherScales = [
 const versions = [
   [
     'Versión semántica',
-    'Los tres paquetes comparten número. Hasta la 1.0, una versión menor (0.4, 0.5…) puede cambiar el aspecto o una API; cada cambio así aparece en «Al actualizar» del registro de cambios. Desde la 1.0, solo una versión mayor puede romper algo.',
+    'Los cuatro paquetes comparten número. Hasta la 1.0, una versión menor (0.4, 0.5…) puede cambiar el aspecto o una API; cada cambio así aparece en «Al actualizar» del registro de cambios. Desde la 1.0, solo una versión mayor puede romper algo.',
   ],
   [
     'Qué rompe',
@@ -145,8 +185,25 @@ export default function Foundations() {
         id: 'tipografia',
         title: 'Tipografía',
         description:
-          'Inter en siete pasos, cada uno con su interlineado: `--k5-text-*` y `--k5-leading-*`. En Tailwind, `text-caption` … `text-display`. Los nombres antiguos (`text-badge`, `text-label`, `text-nav`, `text-section`) siguen funcionando como alias.',
+          'Dos familias: Inter para la interfaz y Newsreader (`--k5-font-serif`) para los titulares grandes; las dos vienen en `fonts.css`. Siete pasos, cada uno con su interlineado: `--k5-text-*` y `--k5-leading-*`. En Tailwind, `text-caption` … `text-display`. Los titulares van a peso 400 o 500: la jerarquía la dan el tamaño y el tracking negativo. Los nombres antiguos (`text-badge`, `text-label`, `text-nav`, `text-section`) siguen funcionando como alias.',
       },
+      h(
+        G.Card,
+        { className: 'docs-rows' },
+        families.map(([token, name, use, sample, style]) =>
+          h(
+            'div',
+            { key: token, className: 'docs-row' },
+            h(
+              'div',
+              { className: 'docs-row__meta' },
+              h('code', null, token),
+              h(G.Text, { as: 'span', size: 'small', tone: 'muted' }, `${name} · ${use}`),
+            ),
+            h('p', { className: 'docs-type-sample', style }, sample),
+          ),
+        ),
+      ),
       h(
         G.Card,
         { className: 'docs-rows' },
@@ -167,7 +224,9 @@ export default function Foundations() {
                 style: {
                   fontSize: `var(--k5-text-${step})`,
                   lineHeight: `var(--k5-leading-${step})`,
-                  ...(['title', 'display'].includes(step) ? { fontWeight: 600, letterSpacing: `var(--k5-tracking-${step})` } : {}),
+                  ...(['title', 'display'].includes(step)
+                    ? { fontFamily: 'var(--k5-font-serif)', fontWeight: 400, letterSpacing: `var(--k5-tracking-${step})` }
+                    : {}),
                 },
               },
               typeSample[step],
@@ -182,8 +241,35 @@ export default function Foundations() {
         id: 'color',
         title: 'Escala tonal',
         description:
-          'Cada color de estado tiene cuatro pasos: fondo suave, borde, sólido y texto. Se calculan en el build para cada tema y modo, y el texto llega siempre a 4,5 : 1 sobre su fondo suave. Cambia el tema arriba para verlos.',
+          'Neutros cálidos: blanco roto, blanco y arena, sin matiz lila. Cada color de estado tiene cuatro pasos: fondo suave, borde, sólido y texto. Se calculan en el build para el modo claro y el oscuro, y el texto llega siempre a 4,5 : 1 sobre su fondo suave. Cambia el modo arriba para verlos.',
       },
+      h(
+        G.Table,
+        { caption: 'Neutros' },
+        head('Token', 'Nombre', 'Uso'),
+        h(
+          'tbody',
+          null,
+          neutrals.map(([name, label, use]) =>
+            h(
+              'tr',
+              { key: name },
+              h(
+                'td',
+                null,
+                h(
+                  G.Stack,
+                  { direction: 'row', gap: '2' },
+                  h('span', { className: 'docs-swatch', style: { background: `var(--k5-${name})` } }),
+                  h('code', null, `--k5-${name}`),
+                ),
+              ),
+              h('td', null, label),
+              h('td', null, use),
+            ),
+          ),
+        ),
+      ),
       h(
         G.Table,
         { caption: 'Escala tonal de los colores de estado' },
@@ -228,17 +314,18 @@ export default function Foundations() {
       {
         id: 'elevacion',
         title: 'Elevación',
-        description: 'Cuatro niveles. Lo que está en la página no flota: las tarjetas se separan con borde, no con sombra.',
+        description:
+          'Sombras de anillo en vez de bordes grises: un filete de 1 px al 6–10 % y, cuanto más alto está algo, más sombra difusa. Lo suelto (tarjetas, menús, diálogos) lleva anillo; los filetes interiores, como las filas de una tabla o la cabecera de un panel, siguen siendo `1px solid var(--k5-border)`.',
       },
       h(
         G.Grid,
         { columns: 'auto', minItemWidth: 'sm' },
-        elevation.map(([level, token, use, style]) =>
+        elevation.map(([name, use]) =>
           h(
             'div',
-            { key: level, className: 'docs-elevation', style },
-            h(G.Heading, { level: 3, size: 'title' }, level),
-            h('code', null, token),
+            { key: name, className: 'docs-elevation', style: { boxShadow: `var(--k5-shadow-${name})` } },
+            h(G.Heading, { level: 3, size: 'heading' }, name),
+            h('code', null, `--k5-shadow-${name}`),
             h(G.Text, { as: 'span', size: 'small', tone: 'muted' }, use),
           ),
         ),
@@ -250,12 +337,12 @@ export default function Foundations() {
         id: 'radios',
         title: 'Radios',
         description:
-          'Una escala con nombre; cada tema decide cuánto vale cada paso. `--k5-radius-*` y, en Tailwind, `rounded-xs`, `rounded-panel`…',
+          'Una escala con nombre: `--k5-radius-*` y, en Tailwind, `rounded-xs`, `rounded-panel`… Los controles van en píldora (`--k5-radius-control`); campos y menús, a 12 px.',
       },
       h(
         G.Table,
-        { caption: 'Radios por tema' },
-        head('Token', 'Uso', 'Consola', 'Marca'),
+        { caption: 'Radios' },
+        head('Token', 'Uso', 'Valor'),
         h(
           'tbody',
           null,
@@ -274,8 +361,7 @@ export default function Foundations() {
                 ),
               ),
               h('td', null, use),
-              h('td', null, sizeOf(consolaSize, key)),
-              h('td', null, sizeOf(marcaSize, key)),
+              h('td', null, sizeOf(key)),
             ),
           ),
         ),
@@ -310,7 +396,7 @@ export default function Foundations() {
         id: 'densidad',
         title: 'Densidad',
         description:
-          'La altura de los controles cambia con `data-k5-density` en cualquier contenedor. Sin atributo manda el tema, salvo con puntero táctil, que usa la cómoda; `data-k5-density="default"` fija la del tema también ahí.',
+          'Tres alturas de control: `--k5-control-h-sm`, `--k5-control-h` y `--k5-control-h-lg`. Cambian con `data-k5-density` en cualquier contenedor. Sin atributo se usa la normal, salvo con puntero táctil, que usa la cómoda; `data-k5-density="default"` fija la normal también ahí.',
       },
       h(
         G.Card,
@@ -341,7 +427,7 @@ export default function Foundations() {
       {
         id: 'otras-escalas',
         title: 'Iconos, contenedores, bordes y opacidad',
-        description: 'Escalas pequeñas, iguales en todos los temas.',
+        description: 'Escalas pequeñas, iguales en claro y en oscuro.',
       },
       h(
         G.Table,

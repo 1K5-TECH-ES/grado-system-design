@@ -40,16 +40,6 @@ test('todos los temas y modos tienen el mismo juego de tokens', () => {
   }
 })
 
-test('un tema derivado en oscuro sobrescribe todo lo que cambia en claro', () => {
-  const { light, dark } = tokens.themes.marca
-  for (const kind of ['color', 'shadow']) {
-    for (const key of Object.keys(light.block[kind])) {
-      assert.ok(key in dark.block[kind], `marca.dark debe declarar ${kind}.${key}; si no, se colaría el valor claro`)
-    }
-  }
-  assert.equal(tokens.themes.marca.dark.full.size.radius, tokens.themes.marca.light.full.size.radius)
-})
-
 test('las referencias a colores que no existen fallan con un mensaje claro', () => {
   assert.throws(() => parseColor('rojo'), /Color no válido/)
 })
@@ -70,7 +60,8 @@ test('el CSS en HEX usa colores completos y el HSL usa tripletes', () => {
 test('los tokens para JavaScript se pueden importar en ESM y CommonJS', async () => {
   const esm = await import(new URL('tokens.js', dist))
   const cjs = createRequire(import.meta.url)('../dist/tokens.cjs')
-  assert.equal(esm.themes.consola.light.color.primary, '#5C068C')
-  assert.equal(cjs.themes.marca.light.color.sidebar, '#5C068C')
+  assert.equal(esm.themes.grado.light.color.primary, '#5C068C')
+  assert.equal(cjs.themes.grado.light.color.background, '#FCFAF5')
+  assert.deepEqual(Object.keys(esm.themes), ['grado'], 'un único diseño')
   assert.equal(esm.default.palette['aubergine-10'], '#EFE6F4')
 })

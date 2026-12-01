@@ -201,4 +201,4 @@ Un aviso para toda la aplicación, de borde a borde, bajo la cabecera.
 - El botón de cerrar se llama «Cerrar aviso»; cámbialo con dismissLabel.
 - El color nunca va solo: icono y título dicen el tipo de aviso.
 
-**Nota:** Fondo tintado sin borde, como Alert. En AppShell queda bajo la cabecera y por encima de la barra lateral y del contenido; en Marca, junto a la barra lateral.
+**Nota:** Fondo tintado sin borde, como Alert. En AppShell queda bajo la cabecera y por encima de la barra lateral y del contenido.

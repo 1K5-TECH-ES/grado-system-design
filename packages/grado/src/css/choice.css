@@ -1,60 +1,57 @@
-/* Casilla y opción propias de 14 px: fondo hundido con línea y, marcadas, el color principal con
-   la marca dibujada en primary-foreground (contraste en los tres temas y los dos modos). Siguen
-   siendo el input nativo: teclado, formulario y lectores de pantalla no cambian.
+/* Casilla de 18 px (radio 5 px) y opción redonda: blancas con anillo, como los campos; marcadas,
+   el color principal con la marca en primary-foreground. Siguen siendo el input nativo: teclado,
+   formulario y lectores de pantalla no cambian (en alto contraste vuelven a ser las del sistema).
    margin-top: centra el control con la primera línea del texto de la interfaz. */
 .k5-checkbox,
 .k5-radio {
-  --_box: 0.875rem;
+  --_box: 1.125rem;
+  --_ring: color-mix(in srgb, var(--k5-foreground) 40%, var(--k5-input)); /* 3 : 1 con el blanco */
   display: inline-grid;
   flex-shrink: 0;
   place-content: center;
   width: var(--_box);
   height: var(--_box);
   margin: calc((var(--k5-leading-ui) - var(--_box)) / 2) 0 0;
-  border: 1px solid color-mix(in srgb, var(--k5-foreground) 18%, var(--k5-input));
-  border-radius: var(--k5-radius-xs);
+  border: 0;
+  border-radius: calc(var(--k5-radius-xs) - 1px);
   background: var(--k5-field);
+  box-shadow: 0 0 0 1px var(--_ring);
   cursor: pointer;
   appearance: none;
   transition:
     background-color var(--k5-duration-fast),
-    border-color var(--k5-duration-fast);
+    box-shadow var(--k5-duration-fast);
 }
 .k5-radio {
   border-radius: 50%;
 }
-/* Marca, con más aire, a 16 px; Campo, para dedos con guantes, a 20 px. */
-:where([data-k5-theme='marca']) :is(.k5-checkbox, .k5-radio) {
-  --_box: 1rem;
-}
-:where([data-k5-theme='campo']) :is(.k5-checkbox, .k5-radio) {
-  --_box: 1.25rem;
-}
 .k5-checkbox:hover:not(:disabled, :checked, :indeterminate),
 .k5-radio:hover:not(:disabled, :checked) {
-  border-color: color-mix(in srgb, var(--k5-input) 60%, var(--k5-foreground));
+  --_ring: color-mix(in srgb, var(--k5-foreground) 55%, var(--k5-input));
 }
 .k5-checkbox:checked,
 .k5-checkbox:indeterminate,
 .k5-radio:checked {
-  border-color: var(--k5-primary);
+  --_ring: var(--k5-primary);
   background: var(--k5-primary);
 }
 /* La marca: un check que se dibuja al marcar, un guion en indeterminado y un punto de 6 px en la opción. */
 .k5-checkbox::before,
 .k5-radio::before {
   content: '';
-  width: 0.5625rem;
-  height: 0.5625rem;
+  width: 0.6875rem;
+  height: 0.6875rem;
   background: var(--k5-primary-foreground);
   clip-path: polygon(14% 44%, 0 62%, 40% 100%, 100% 18%, 84% 2%, 38% 66%);
   transform: scale(0);
   transition: transform var(--k5-duration-base) var(--k5-ease-out);
 }
-.k5-checkbox:checked::before {
+.k5-checkbox:checked::before,
+.k5-radio:checked::before {
   transform: scale(1);
 }
 .k5-checkbox:indeterminate::before {
+  width: 0.625rem;
   height: 0.125rem;
   border-radius: 1px;
   clip-path: none;
@@ -65,9 +62,6 @@
   height: 0.375rem;
   border-radius: 50%;
   clip-path: none;
-}
-.k5-radio:checked::before {
-  transform: scale(1);
 }
 .k5-checkbox:focus-visible,
 .k5-radio:focus-visible {
@@ -84,7 +78,7 @@
 .k5-radio-option {
   display: inline-flex;
   align-items: flex-start;
-  gap: var(--k5-space-2);
+  gap: var(--k5-space-2-5);
   color: var(--k5-foreground);
   font-size: var(--k5-text-ui);
   line-height: var(--k5-leading-ui);
@@ -95,7 +89,7 @@
   color: var(--k5-muted-foreground);
   cursor: not-allowed;
 }
-/* Misma tipografía que Switch: etiqueta media y descripción atenuada. */
+/* Misma tipografía que Switch: etiqueta media y descripción atenuada de 13 px. */
 .k5-choice__text {
   display: grid;
   gap: var(--k5-space-0-5);
@@ -106,9 +100,9 @@
 }
 .k5-choice__description {
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-regular);
-  line-height: 1.4;
+  line-height: var(--k5-leading-small);
 }
 
 .k5-radio-group {
@@ -122,7 +116,7 @@
   margin-bottom: var(--k5-space-2-5);
   padding: 0;
   color: var(--k5-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-ui);
   font-weight: var(--k5-weight-medium);
 }
 .k5-radio-group__options {
@@ -135,7 +129,8 @@
   gap: var(--k5-space-3) var(--k5-space-6);
 }
 
-/* variant card: cada opción es una tarjeta con borde; la elegida, con el borde en el color principal. */
+/* variant card: cada opción es una tarjeta blanca con anillo; la elegida, con el anillo de 2 px
+   en el color principal. */
 .k5-radio-group--card .k5-radio-group__options {
   display: grid;
   gap: var(--k5-space-2);
@@ -145,15 +140,16 @@
 }
 .k5-radio-group--card .k5-radio-option {
   display: flex;
-  padding: var(--k5-space-3);
-  border: 1px solid var(--k5-border);
+  padding: var(--k5-space-3-5);
+  border: 1px solid transparent;
   border-radius: var(--k5-radius);
-  transition: border-color var(--k5-duration-fast);
+  background: var(--k5-card);
+  box-shadow: var(--k5-shadow-card);
+  transition: box-shadow var(--k5-duration-fast);
 }
-.k5-radio-group--card .k5-radio-option:hover:not(:has(:disabled)) {
-  border-color: var(--k5-input);
+.k5-radio-group--card .k5-radio-option:hover:not(:has(:disabled, :checked)) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--k5-input) 60%, var(--k5-foreground));
 }
 .k5-radio-group--card .k5-radio-option:has(:checked) {
-  border-color: var(--k5-primary);
-  box-shadow: inset 0 0 0 1px var(--k5-primary);
+  box-shadow: 0 0 0 2px var(--k5-primary);
 }

@@ -1,5 +1,5 @@
-/* Aviso de toda la aplicación: de borde a borde, bajo la cabecera de AppShell.
-   Fondo tintado del tono, sin borde de color; icono y título en el texto del tono. */
+/* Aviso de toda la aplicación (0.10 «Calidez»): de borde a borde, bajo la cabecera de AppShell.
+   Fondo tintado del tono y sin borde; icono y título (peso medio) en el texto del tono. */
 .k5-banner {
   --_bg: var(--k5-info-subtle);
   --_text: var(--k5-info-text);
@@ -47,7 +47,7 @@
 .k5-banner__title {
   margin-right: var(--k5-space-1-5);
   color: var(--_text);
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
 }
 .k5-banner__action {
   display: flex;

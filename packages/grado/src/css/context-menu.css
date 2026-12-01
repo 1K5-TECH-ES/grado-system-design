@@ -1,8 +1,8 @@
-/* Menú contextual: la zona que lo abre y el menú en la posición del puntero.
-   El menú usa la misma superficie y elementos que DropdownMenu (k5-menu__content). */
+/* Menú contextual: la zona que lo abre y el menú en la posición del puntero. El menú usa la
+   superficie y las filas de DropdownMenu (k5-menu__content): blanco, sombra de popover, 12 px. */
 .k5-context-menu {
   display: block;
-  border-radius: var(--k5-radius-md);
+  border-radius: var(--k5-radius);
 }
 .k5-context-menu:focus-visible {
   outline: 2px solid var(--k5-ring);

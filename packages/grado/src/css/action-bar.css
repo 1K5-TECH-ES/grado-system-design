@@ -1,5 +1,5 @@
-/* Barra de acciones en lote: flota abajo y en el centro mientras hay filas elegidas.
-   Superficie invertida (oscura en tema claro, clara en oscuro) para separarse del contenido. */
+/* Barra de acciones en lote (0.10 «Calidez»): píldora flotante abajo y en el centro mientras hay
+   filas elegidas. Invertida (oscura en claro, clara en oscuro) y con sombra flotante. */
 @keyframes k5-action-bar-in {
   from {
     opacity: 0;
@@ -19,10 +19,10 @@
   max-width: calc(100vw - 2rem);
   min-height: var(--k5-control-h-lg);
   padding: var(--k5-space-1-5) var(--k5-space-1-5) var(--k5-space-1-5) var(--k5-space-4);
-  border-radius: var(--k5-radius-lg);
+  border-radius: var(--k5-radius-control);
   background: var(--k5-foreground);
   color: var(--k5-background);
-  box-shadow: var(--k5-shadow-overlay);
+  box-shadow: var(--k5-shadow-float);
   font-size: var(--k5-text-body);
   translate: -50% 0;
   animation: k5-action-bar-in var(--k5-duration-slow) var(--k5-ease-out);
@@ -39,7 +39,7 @@
 .k5-action-bar__count {
   flex-shrink: 0;
   margin-right: var(--k5-space-2);
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
   white-space: nowrap;
 }
 .k5-action-bar__actions {
@@ -55,19 +55,20 @@
   margin-left: var(--k5-space-1);
 }
 
-/* Botones dentro de la barra: siguen su color, como en la cabecera de AppShell. */
+/* Botones dentro de la barra: siguen su color; el secundario es un tinte del texto, sin anillo. */
 .k5-action-bar .k5-btn--ghost,
 .k5-action-bar .k5-btn--secondary,
 .k5-action-bar .k5-btn--danger {
   color: inherit;
 }
 .k5-action-bar .k5-btn--secondary {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  box-shadow: none;
 }
 .k5-action-bar .k5-btn--ghost:hover,
 .k5-action-bar .k5-btn--secondary:hover,
 .k5-action-bar .k5-btn--danger:hover {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  background: color-mix(in srgb, currentColor 22%, transparent);
   color: inherit;
 }
 .k5-action-bar .k5-btn:focus-visible {
@@ -87,6 +88,7 @@
   .k5-action-bar {
     flex-wrap: wrap;
     padding-left: var(--k5-space-3);
+    border-radius: var(--k5-radius-lg);
   }
   .k5-action-bar__clear {
     order: 1;

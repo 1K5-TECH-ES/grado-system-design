@@ -1,4 +1,5 @@
-/* Tipografía: Text (párrafo o texto en línea) y Heading (título). Jerarquía por tamaño y peso; el color, solo para estado. */
+/* Tipografía (0.10 «Calidez»): Text (párrafo o texto en línea) y Heading (título). Jerarquía por
+   tamaño y tracking, nunca por negrita; title y display en serif a peso 400. El color, solo para estado. */
 
 /* Text hereda el color del contexto; tone lo cambia. */
 .k5-text {
@@ -60,10 +61,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Heading: semibold y líneas equilibradas. title y display se aprietan un poco. */
+/* Heading: peso 500 con tracking negativo y líneas equilibradas; title y display, en serif 400. */
 .k5-heading {
   margin: 0;
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: var(--k5-tracking-title);
   text-wrap: balance;
 }
 .k5-heading--lead {
@@ -75,11 +77,15 @@
   line-height: var(--k5-leading-heading);
 }
 .k5-heading--title {
+  font-family: var(--k5-font-serif);
+  font-weight: var(--k5-weight-regular);
   font-size: var(--k5-text-title);
   letter-spacing: var(--k5-tracking-title);
   line-height: var(--k5-leading-title);
 }
 .k5-heading--display {
+  font-family: var(--k5-font-serif);
+  font-weight: var(--k5-weight-regular);
   font-size: var(--k5-text-display);
   letter-spacing: var(--k5-tracking-display);
   line-height: var(--k5-leading-display);

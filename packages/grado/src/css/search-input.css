@@ -1,5 +1,5 @@
 /* Búsqueda: lupa (o spinner) delante y botón de borrar detrás, dentro de .k5-input-wrap.
-   .k5-input-action es el botón de icono dentro de un campo: borrar, mostrar la contraseña. */
+   .k5-input-action es el botón de icono redondo dentro de un campo: borrar, mostrar la contraseña. */
 .k5-search-input {
   display: block;
   min-width: 0;
@@ -20,16 +20,16 @@
   place-items: center;
   width: calc(var(--_h) - var(--k5-space-2));
   height: calc(var(--_h) - var(--k5-space-2));
-  margin-right: calc(var(--k5-space-2) * -1);
+  margin-right: calc(var(--k5-space-2-5) * -1);
   padding: 0;
   border: 0;
-  border-radius: var(--k5-radius-sm);
+  border-radius: var(--k5-radius-full);
   background: transparent;
   color: var(--k5-muted-foreground);
   cursor: pointer;
   transition:
-    background-color var(--k5-duration-base),
-    color var(--k5-duration-base);
+    background-color var(--k5-duration-fast),
+    color var(--k5-duration-fast);
 }
 .k5-input-action:hover:not(:disabled) {
   background: var(--k5-muted);
@@ -37,7 +37,7 @@
 }
 .k5-input-action:focus-visible {
   outline: 2px solid var(--k5-ring);
-  outline-offset: 0;
+  outline-offset: -2px;
 }
 .k5-input-action:disabled {
   cursor: not-allowed;

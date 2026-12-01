@@ -8,7 +8,7 @@ const studio = JSON.parse(readFileSync(new URL('../packages/grado/dist/tokens-st
 
 test('el export de Tokens Studio del repositorio coincide consigo mismo', () => {
   const sets = flattenTokens(studio)
-  assert.ok(Object.keys(sets).length >= 5)
+  assert.ok(Object.keys(sets).length >= 3)
   assert.ok(Object.values(sets).every((tokens) => Object.keys(tokens).length > 0))
   assert.deepEqual(compareTokens(sets, flattenTokens(structuredClone(studio))), [])
 })

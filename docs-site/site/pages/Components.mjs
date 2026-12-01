@@ -148,7 +148,7 @@ function ComponentSection({ c, theme }) {
   )
 }
 
-/** Vistas previas con el tema creado en Personalizar («Mi tema») o con el de la web. */
+/** Vistas previas con el tema creado en Personalizar («Mi tema») o con los colores de Grado. */
 function usePreviewTheme() {
   const { search } = useLocation()
   const { mode } = useAppearance()
@@ -164,7 +164,7 @@ function usePreviewTheme() {
     setAsked(value === 'custom')
     setCustom(value === 'custom')
   }
-  const props = saved ? { style: saved.vars, 'data-k5-theme': saved.base } : {}
+  const props = saved ? { style: saved.vars } : {}
   return { value: saved ? 'custom' : 'site', choose, missing: asked && custom && !saved, code: saved?.code ?? '', props }
 }
 
@@ -185,7 +185,7 @@ export default function Components() {
           value: preview.value,
           onValueChange: preview.choose,
           options: [
-            { value: 'site', label: 'Tema de la web' },
+            { value: 'site', label: 'Grado' },
             { value: 'custom', label: preview.code ? `Mi tema · ${preview.code}` : 'Mi tema' },
           ],
         }),

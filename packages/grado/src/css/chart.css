@@ -1,6 +1,6 @@
-/* Gráfico de barras en HTML: los textos se leen igual de nítidos a cualquier ancho y los
-   colores salen de chart-1 … chart-5, así que siguen el tema y el modo oscuro.
-   Para lectores de pantalla, los datos van en una tabla oculta. */
+/* Gráfico de barras en HTML (0.10 «Calidez»): ejes y rejilla callados con el filete, etiquetas
+   pequeñas en gris y barras con las esquinas de arriba redondeadas. Los colores salen de
+   chart-1 … chart-5. Para lectores de pantalla, los datos van en una tabla oculta. */
 .k5-chart {
   --_plot: 15rem;
   display: grid;
@@ -14,7 +14,7 @@
 }
 .k5-chart__title {
   font-size: var(--k5-text-ui);
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
 }
 .k5-chart__description {
   color: var(--k5-muted-foreground);
@@ -35,7 +35,7 @@
 .k5-chart__tick {
   position: absolute;
   right: 0;
-  color: var(--k5-tertiary-foreground);
+  color: var(--k5-muted-foreground);
   font-size: var(--k5-text-caption);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -52,7 +52,7 @@
   left: 0;
   right: 0;
   height: 0;
-  border-top: 1px solid color-mix(in srgb, var(--k5-border) 60%, transparent);
+  border-top: 1px solid var(--k5-border);
 }
 .k5-chart__groups {
   position: absolute;
@@ -81,7 +81,7 @@
 .k5-chart__bar {
   flex: 1;
   min-width: 0;
-  border-radius: 2px 2px 0 0;
+  border-radius: 4px 4px 0 0;
   transition: opacity var(--k5-duration-base);
 }
 .k5-chart__bars--stacked .k5-chart__bar {
@@ -90,7 +90,7 @@
   border-radius: 0;
 }
 .k5-chart__bars--stacked .k5-chart__bar:last-child {
-  border-radius: 2px 2px 0 0;
+  border-radius: 4px 4px 0 0;
 }
 .k5-chart__bar--1 {
   background: var(--k5-chart-1);
@@ -122,7 +122,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--k5-tertiary-foreground);
+  color: var(--k5-muted-foreground);
   font-size: var(--k5-text-caption);
   text-align: center;
   text-overflow: ellipsis;
@@ -144,17 +144,10 @@
   gap: var(--k5-space-1-5);
 }
 .k5-chart__swatch {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 2px;
-}
-.k5-chart__swatch.k5-chart__bar--1,
-.k5-chart__swatch.k5-chart__bar--2,
-.k5-chart__swatch.k5-chart__bar--3,
-.k5-chart__swatch.k5-chart__bar--4,
-.k5-chart__swatch.k5-chart__bar--5 {
   flex: none;
-  border-radius: 2px;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
 }
 
 /* LineChart y AreaChart: mismos ejes, rejilla, leyenda y tabla que las barras. Las líneas
@@ -171,7 +164,7 @@
   transition: background-color var(--k5-duration-base);
 }
 .k5-chart__column:hover {
-  background: color-mix(in srgb, var(--k5-muted) 70%, transparent);
+  background: var(--k5-muted);
 }
 .k5-chart__svg {
   position: absolute;
@@ -228,11 +221,11 @@
 
 /* Interactivo (0.4): el cuerpo recibe el foco, el dato activo se resalta y una tarjeta da sus valores. */
 .k5-chart__body[tabindex] {
-  border-radius: var(--k5-radius-xs);
-  outline: none;
+  border-radius: var(--k5-radius-sm);
 }
 .k5-chart__body[tabindex]:focus-visible {
-  box-shadow: 0 0 0 2px var(--k5-ring);
+  outline: 2px solid var(--k5-ring);
+  outline-offset: 2px;
 }
 .k5-chart__plot--active .k5-chart__bar {
   opacity: 0.55;
@@ -242,7 +235,7 @@
 }
 .k5-chart__group[data-active],
 .k5-chart__column[data-active] {
-  background: color-mix(in srgb, var(--k5-muted) 70%, transparent);
+  background: var(--k5-muted);
 }
 .k5-chart__crosshair {
   position: absolute;
@@ -279,7 +272,7 @@
   transform: translateX(calc(-100% - var(--k5-space-3)));
 }
 .k5-chart__tooltip-title {
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
 }
 .k5-chart__tooltip-row {
   display: flex;

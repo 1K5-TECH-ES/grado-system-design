@@ -172,7 +172,11 @@ export const newComponents = [
     [
       ['items', 'value, label, content, disabled', 'Obligatorio'],
       ['value / modelValue', 'React: onValueChange · Vue: v-model', 'Primera habilitada'],
-      ['variant', 'line · pill · view (pastillas con borde para cambiar de vista una lista)', 'line'],
+      [
+        'variant',
+        'pill (píldora sobre carril arena, desde 0.10) · line (subrayado, para fichas con muchas pestañas) · view (pastillas con borde para cambiar de vista una lista)',
+        'pill',
+      ],
     ],
     'Vue admite slots con el nombre de cada value para contenido complejo. Flechas izquierda/derecha, Home y End cambian la pestaña; las desactivadas se omiten.',
   ),

@@ -1,5 +1,6 @@
-/* BatteryLevel: carga de la batería de casa. Verde, ámbar por debajo del 25 % y rojo por
-   debajo del 10 %. El estado (cargando, descargando, en reposo) va con punto y texto. */
+/* BatteryLevel (0.10 «Calidez»): carga de la batería de casa, cifra a peso medium y relleno
+   redondeado: verde, ámbar por debajo del 25 % y rojo por debajo del 10 %. El estado (cargando,
+   descargando, en reposo) va con un punto de 6 px y texto. */
 .k5-battery {
   --_tone: var(--k5-success);
   display: grid;
@@ -25,7 +26,8 @@
 .k5-battery__value {
   font-size: var(--k5-text-heading);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--k5-weight-semibold);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: var(--k5-tracking-title);
   line-height: var(--k5-leading-heading);
 }
 .k5-battery__body {
@@ -81,8 +83,8 @@
 }
 .k5-battery__state::before {
   content: '';
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: var(--k5-radius-full);
   background: var(--k5-muted-foreground);
 }

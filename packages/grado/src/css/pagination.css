@@ -1,5 +1,5 @@
-/* Paginación: rango a la izquierda y botones sin caja; la página actual, en gris levantado
-   (un solo acento por vista). */
+/* Paginación (0.10 «Calidez»): rango a la izquierda y botones redondos sin caja; la página
+   actual, píldora blanca con sombra de anillo (un solo acento por vista). */
 .k5-pagination {
   display: flex;
   flex-wrap: wrap;
@@ -7,7 +7,7 @@
   justify-content: space-between;
   gap: var(--k5-space-3) var(--k5-space-4);
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
   font-variant-numeric: tabular-nums;
 }
 .k5-pagination__controls {
@@ -22,17 +22,17 @@
   min-width: var(--k5-control-h);
   height: var(--k5-control-h);
   padding: 0 var(--k5-space-2);
-  border: 1px solid transparent;
-  border-radius: calc(var(--k5-radius) - 2px);
+  border: 0;
+  border-radius: var(--k5-radius-control);
   background: transparent;
   color: var(--k5-muted-foreground);
   font-family: inherit;
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-medium);
   cursor: pointer;
   transition:
-    background-color var(--k5-duration-base),
-    border-color var(--k5-duration-base);
+    background-color var(--k5-duration-fast),
+    box-shadow var(--k5-duration-fast);
 }
 .k5-pagination button svg {
   width: 1rem;
@@ -43,7 +43,6 @@
   color: var(--k5-foreground);
 }
 .k5-pagination button[aria-current='page'] {
-  border-color: var(--k5-border);
   background: var(--k5-card);
   color: var(--k5-foreground);
   box-shadow: var(--k5-shadow-raised);
@@ -53,7 +52,7 @@
   outline-offset: 2px;
 }
 .k5-pagination button:disabled {
-  opacity: 0.4;
+  opacity: var(--k5-opacity-disabled);
   cursor: not-allowed;
 }
 .k5-pagination__ellipsis {

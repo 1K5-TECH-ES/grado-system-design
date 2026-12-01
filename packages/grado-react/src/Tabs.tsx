@@ -10,7 +10,7 @@ export interface TabItem {
   content: ReactNode
   disabled?: boolean
 }
-const TAB_VARIANTS = ['pill', 'view']
+const TAB_VARIANTS = ['line', 'view']
 
 export interface TabsProps {
   items: TabItem[]
@@ -18,19 +18,19 @@ export interface TabsProps {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  /** line: subrayado. pill: sobre un fondo gris. view: pastillas pequeñas con borde, para cambiar de vista una lista. */
+  /** pill (por defecto): píldoras sobre un carril arena. line: subrayado, para fichas con muchas pestañas. view: pastillas pequeñas para cambiar de vista una lista. */
   variant?: 'line' | 'pill' | 'view'
   className?: string
 }
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
-  { items, label, value, defaultValue, onValueChange, variant = 'line', className },
+  { items, label, value, defaultValue, onValueChange, variant = 'pill', className },
   ref,
 ) {
   const [selected, select] = useValue(value, defaultValue ?? items.find((item) => !item.disabled)?.value ?? '', onValueChange),
     id = useAutoId('k5-tabs')
   const current = items.some((item) => item.value === selected && !item.disabled) ? selected : items.find((item) => !item.disabled)?.value
   return (
-    <div ref={ref} className={cx('k5-tabs', variant !== 'line' && TAB_VARIANTS.includes(variant) && `k5-tabs--${variant}`, className)}>
+    <div ref={ref} className={cx('k5-tabs', variant !== 'pill' && TAB_VARIANTS.includes(variant) && `k5-tabs--${variant}`, className)}>
       <div
         className="k5-tabs__list"
         role="tablist"
