@@ -1,35 +1,40 @@
-/* Pasos (0.10 «Calidez»): una barra fina de 3 px sobre cada paso; llena en berenjena lo hecho,
-   a medias el actual y gris lo pendiente. El número queda oculto: el texto dice el paso. */
+/* Pasos (0.10 «Calidez»), como el formulario de citas de telli: en fila, cada paso con su número
+   en un círculo de 18 px y un guion corto entre pasos. El actual, círculo berenjena y texto en
+   peso medio; los hechos, un check sobre berenjena suave; los pendientes, en gris. */
 .k5-stepper {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--k5-space-3) var(--k5-space-1-5);
+  align-items: center;
+  gap: var(--k5-space-2) var(--k5-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .k5-stepper__item {
-  flex: 1;
-  min-width: 8rem;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k5-space-3);
+  min-width: 0;
+}
+.k5-stepper__item + .k5-stepper__item::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.75rem;
+  margin-top: 0.625rem;
+  border-top: 1px solid var(--k5-input);
 }
 .k5-stepper__control {
-  display: grid;
-  gap: var(--k5-space-2);
-  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k5-space-1-5);
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--k5-muted-foreground);
   font-family: inherit;
-  font-size: var(--k5-text-small);
-  line-height: var(--k5-leading-small);
+  font-size: var(--k5-text-ui);
+  line-height: var(--k5-leading-ui);
   text-align: left;
-}
-.k5-stepper__control::before {
-  content: '';
-  height: 3px;
-  border-radius: 3px;
-  background: var(--k5-input);
 }
 button.k5-stepper__control {
   cursor: pointer;
@@ -46,8 +51,25 @@ button.k5-stepper__control:hover:not(:disabled) {
   opacity: var(--k5-opacity-disabled);
   cursor: not-allowed;
 }
+/* Borde transparente: en alto contraste el sistema dibuja el círculo. */
 .k5-stepper__number {
-  display: none;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.0625rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--k5-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--k5-weight-medium);
+  line-height: 1;
+}
+.k5-stepper__number svg {
+  width: 0.625rem;
+  height: 0.625rem;
+  stroke-width: 2.5;
 }
 .k5-stepper__text {
   display: grid;
@@ -59,27 +81,15 @@ button.k5-stepper__control:hover:not(:disabled) {
   font-weight: var(--k5-weight-regular);
   line-height: var(--k5-leading-caption);
 }
-.k5-stepper__item[data-complete='true'] .k5-stepper__control::before {
-  background: var(--k5-primary);
+.k5-stepper__item[data-complete='true'] .k5-stepper__number {
+  background: var(--k5-primary-subtle);
+  color: var(--k5-primary-text);
 }
 .k5-stepper__item[aria-current='step'] .k5-stepper__control {
   color: var(--k5-foreground);
   font-weight: var(--k5-weight-medium);
 }
-.k5-stepper__item[aria-current='step'] .k5-stepper__control::before {
-  background: linear-gradient(90deg, var(--k5-primary) 50%, var(--k5-input) 50%);
-}
-
-/* Alto contraste: las barras perderían su fondo; pendiente en gris del sistema, hecho en resaltado. */
-@media (forced-colors: active) {
-  .k5-stepper__control::before {
-    forced-color-adjust: none;
-    background: graytext;
-  }
-  .k5-stepper__item[data-complete='true'] .k5-stepper__control::before {
-    background: highlight;
-  }
-  .k5-stepper__item[aria-current='step'] .k5-stepper__control::before {
-    background: linear-gradient(90deg, highlight 50%, graytext 50%);
-  }
+.k5-stepper__item[aria-current='step'] .k5-stepper__number {
+  background: var(--k5-primary);
+  color: var(--k5-primary-foreground);
 }

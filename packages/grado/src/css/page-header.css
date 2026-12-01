@@ -47,7 +47,7 @@
   min-height: 2.75rem;
   margin-bottom: 0;
   padding: var(--k5-space-1) var(--k5-space-2-5) var(--k5-space-1) var(--k5-space-4);
-  border-bottom: 1px solid var(--k5-border);
+  border-bottom: 1px dashed var(--k5-border);
 }
 .k5-page-header--bar .k5-page-header__titles {
   display: flex;

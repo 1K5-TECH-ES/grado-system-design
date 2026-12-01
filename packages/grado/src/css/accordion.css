@@ -1,12 +1,13 @@
-/* Acordeón (0.10 «Calidez»): filas de 56 px separadas por filetes, pregunta a 16 px con tracking
-   negativo y el chevron a la derecha, que gira al abrir. El contenido, alineado con el título. */
+/* Acordeón (0.10 «Calidez»), como las preguntas frecuentes de telli: filas de 56 px separadas por
+   filetes discontinuos, pregunta de 20 px a peso normal y un + a la derecha que gira a × al abrir.
+   El + se dibuja con CSS; el chevron del HTML queda oculto. La respuesta va en gris a 16 px. */
 .k5-accordion {
   width: 100%;
-  border-top: 1px solid var(--k5-border);
+  border-top: 1px dashed var(--k5-border);
 }
 .k5-accordion__item {
   min-width: 0;
-  border-bottom: 1px solid var(--k5-border);
+  border-bottom: 1px dashed var(--k5-border);
 }
 .k5-accordion__heading {
   margin: 0;
@@ -19,17 +20,31 @@
   gap: var(--k5-space-4);
   width: 100%;
   min-height: 3.5rem;
-  padding: var(--k5-space-2) var(--k5-space-1);
+  padding: var(--k5-space-3) var(--k5-space-4);
   border: 0;
   background: transparent;
   color: var(--k5-foreground);
   font-family: inherit;
-  font-size: var(--k5-text-lead);
-  font-weight: var(--k5-weight-medium);
-  letter-spacing: var(--k5-tracking-title);
-  line-height: var(--k5-leading-lead);
+  font-size: var(--k5-text-heading);
+  font-weight: var(--k5-weight-regular);
+  letter-spacing: -0.025em;
+  line-height: var(--k5-leading-heading);
   text-align: left;
   cursor: pointer;
+}
+.k5-accordion__trigger::after {
+  content: '';
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  color: var(--k5-muted-foreground);
+  transition: transform var(--k5-duration-slow) var(--k5-ease-out);
+}
+.k5-accordion__trigger[aria-expanded='true']::after {
+  transform: rotate(45deg);
 }
 .k5-accordion__trigger:focus-visible {
   outline: 2px solid var(--k5-ring);
@@ -41,19 +56,12 @@
   cursor: not-allowed;
 }
 .k5-accordion__icon {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-  color: var(--k5-muted-foreground);
-  transition: transform var(--k5-duration-slow) var(--k5-ease-out);
-}
-.k5-accordion__trigger[aria-expanded='true'] .k5-accordion__icon {
-  transform: rotate(180deg);
+  display: none;
 }
 .k5-accordion__panel {
   max-width: 52rem;
-  padding: 0 var(--k5-space-1) var(--k5-space-4);
+  padding: 0 var(--k5-space-4) var(--k5-space-5);
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-ui);
-  line-height: var(--k5-leading-ui);
+  font-size: var(--k5-text-lead);
+  line-height: 1.4;
 }

@@ -15,7 +15,7 @@
   margin: 0;
   padding: var(--k5-space-3) 0 0;
   border: 0;
-  border-top: var(--k5-border-width) solid var(--k5-border);
+  border-top: var(--k5-border-width) dashed var(--k5-border);
   background: transparent;
   color: var(--k5-foreground);
   font: inherit;
@@ -112,7 +112,7 @@ button.k5-kpi:focus-visible {
 .k5-kpis--strip .k5-kpi {
   padding: 0 var(--k5-space-4);
   border-top: 0;
-  border-left: var(--k5-border-width) solid var(--k5-border);
+  border-left: var(--k5-border-width) dashed var(--k5-border);
 }
 .k5-kpis--strip .k5-kpi:first-child {
   padding-left: 0;

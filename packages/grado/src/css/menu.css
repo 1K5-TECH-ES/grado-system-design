@@ -33,7 +33,7 @@
   padding: var(--k5-space-1-5);
   overflow: auto;
   border: 1px solid transparent;
-  border-radius: var(--k5-radius);
+  border-radius: var(--k5-radius-panel);
   background: var(--k5-popover);
   color: var(--k5-popover-foreground);
   box-shadow: var(--k5-shadow-popover);
@@ -100,9 +100,9 @@
   cursor: not-allowed;
 }
 .k5-menu__separator {
-  height: 1px;
+  height: 0;
   margin: var(--k5-space-1-5) var(--k5-space-1);
-  background: var(--k5-border);
+  border-top: 1px dashed var(--k5-border);
 }
 
 /* Combobox: un Input con la flecha del Select. */
