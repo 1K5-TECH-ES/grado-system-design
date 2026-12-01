@@ -86,6 +86,7 @@ const body = r(
   Fragment,
   null,
   r(G.PageHeader, {
+    eyebrow: 'Autoconsumo',
     title: 'Instalaciones',
     subtitle: 'Seguimiento de obras de autoconsumo en España. Datos de ejemplo.',
     actions: r(
@@ -110,8 +111,8 @@ const body = r(
         selectable: true,
         selected: true,
       }),
-      r(G.Kpi, { label: 'Potencia instalada', value: '1.042 kWp', change: 10.0, previous: '947 kWp' }),
-      r(G.Kpi, { label: 'Tiempo hasta legalizar', value: '23 días', change: 14.3, better: 'lower', previous: '20 días' }),
+      r(G.Kpi, { label: 'Potencia instalada', value: '1.042', unit: 'kWp', change: 10.0, previous: '947 kWp' }),
+      r(G.Kpi, { label: 'Tiempo hasta legalizar', value: '23', unit: 'días', change: 14.3, better: 'lower', previous: '20 días' }),
       r(G.Kpi, { label: 'Incidencias abiertas', value: '7', tone: 'danger', hint: 'Fuera de SLA' }),
     ),
   ),
@@ -489,6 +490,7 @@ const appBody = r(
     'div',
     { className: 'cat-page' },
     r(G.PageHeader, {
+      eyebrow: 'Postventa',
       title: 'Tickets',
       subtitle: 'Soporte postventa · España. Datos de ejemplo.',
       actions: r(G.Button, { icon: Plus }, 'Nuevo ticket'),

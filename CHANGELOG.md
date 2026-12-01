@@ -56,6 +56,8 @@ Comparado pieza a pieza con capturas y estilos calculados de telli.com:
 - `Stepper`: en fila, con el número en un círculo de 18 px (berenjena en el actual, check en los hechos) y un guion corto entre pasos.
 - `Card`: radio de 20 px, 24 px de relleno y solo el anillo al 8 % (`--k5-shadow-card` deja la sombra de 1 px).
 - Menús, listas y `Popover`: radio de 16 px y fondo blanco roto (`--k5-popover` pasa a `#FCFAF5` en claro).
+- `PageHeader`: prop nueva `eyebrow`, el antetítulo en mayúsculas pequeñas sobre el título que telli pone en cada sección.
+- `Kpi`: prop nueva `unit`. La unidad va en sans pequeña y gris junto a la cifra en serif («412 kWh»).
 - El gris del texto inactivo de telli (60 %) no llega a AA: las pestañas y los pasos inactivos usan `--k5-muted-foreground`.
 
 ### Web y herramientas

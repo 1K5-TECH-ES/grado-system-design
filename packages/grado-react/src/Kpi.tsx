@@ -57,6 +57,8 @@ function TrendArrow({ direction }: { direction: TrendDirection }) {
 export interface KpiProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   label: ReactNode
   value: ReactNode
+  /** Unidad junto a la cifra, en texto pequeño: «kWh», «%», «días». */
+  unit?: string
   /** Variación en %, por ejemplo -5.9. */
   change?: number | null
   /** Si subir es bueno (higher), malo (lower) o ninguna de las dos (neutral). */
@@ -81,6 +83,7 @@ export const Kpi = forwardRef<HTMLElement, KpiProps>(function Kpi(
   {
     label,
     value,
+    unit,
     change,
     better = 'higher',
     previous,
@@ -105,7 +108,15 @@ export const Kpi = forwardRef<HTMLElement, KpiProps>(function Kpi(
     <Tag ref={ref} {...rest} {...interactive} className={cx(kpiClass({ tone }), className)}>
       <span className="k5-kpi__label">{label}</span>
       <span className="k5-kpi__row">
-        <span className="k5-kpi__value">{value}</span>
+        <span className="k5-kpi__value">
+          {value}
+          {unit ? (
+            <>
+              {' '}
+              <span className="k5-kpi__unit">{unit}</span>
+            </>
+          ) : null}
+        </span>
         {children}
       </span>
       {series?.length ? <Sparkline className="k5-kpi__trend" data={series} tone={kpiSparklineTone(trend)} height={28} /> : null}

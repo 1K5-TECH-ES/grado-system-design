@@ -66,6 +66,13 @@ button.k5-kpi:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* La unidad, en sans pequeña y gris junto a la cifra en serif: «412 kWh». */
+.k5-kpi__unit {
+  color: var(--k5-muted-foreground);
+  font-family: var(--k5-font-sans);
+  font-size: var(--k5-text-lead);
+  letter-spacing: normal;
+}
 /* trend: sparkline decorativa bajo la cifra, del color de la variación. */
 .k5-kpi__trend {
   margin-top: var(--k5-space-0-5);

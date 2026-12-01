@@ -5,6 +5,8 @@ export const PageHeader = defineComponent({
   name: 'K5PageHeader',
   props: {
     title: { type: String, required: true },
+    /** Antetítulo en mayúsculas pequeñas sobre el título: «Instalaciones», «Casos de uso». */
+    eyebrow: String,
     subtitle: String,
     as: { type: String as PropType<'h1' | 'h2'>, default: 'h1' },
     /**
@@ -18,6 +20,7 @@ export const PageHeader = defineComponent({
     return () =>
       h('header', { class: cx('k5-page-header', props.variant === 'bar' && 'k5-page-header--bar') }, [
         h('div', { class: 'k5-page-header__titles' }, [
+          props.eyebrow ? h('p', { class: 'k5-page-header__eyebrow' }, props.eyebrow) : null,
           h(props.as, { class: 'k5-page-header__title' }, props.title),
           props.subtitle ? h('p', { class: 'k5-page-header__subtitle' }, props.subtitle) : null,
         ]),

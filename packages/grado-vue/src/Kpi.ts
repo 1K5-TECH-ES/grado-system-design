@@ -42,6 +42,8 @@ export const Kpi = defineComponent({
   props: {
     label: { type: [String, Number], required: true },
     value: { type: [String, Number], required: true },
+    /** Unidad junto a la cifra, en texto pequeño: «kWh», «%», «días». */
+    unit: String,
     /** Variación en %, por ejemplo -5.9. */
     change: { type: Number as PropType<number | null>, default: undefined },
     /** Si subir es bueno (higher), malo (lower) o ninguna de las dos (neutral). */
@@ -67,7 +69,14 @@ export const Kpi = defineComponent({
       const interactive = props.selectable ? { type: 'button', 'aria-pressed': String(props.selected) } : {}
       return h(props.selectable ? 'button' : 'div', { ...interactive, class: kpiClass({ tone: props.tone }) }, [
         h('span', { class: 'k5-kpi__label' }, String(props.label)),
-        h('span', { class: 'k5-kpi__row' }, [h('span', { class: 'k5-kpi__value' }, String(props.value)), slots.default?.()]),
+        h('span', { class: 'k5-kpi__row' }, [
+          h(
+            'span',
+            { class: 'k5-kpi__value' },
+            props.unit ? [String(props.value), ' ', h('span', { class: 'k5-kpi__unit' }, props.unit)] : String(props.value),
+          ),
+          slots.default?.(),
+        ]),
         props.trend?.length ? h(Sparkline, { class: 'k5-kpi__trend', data: props.trend, tone: kpiSparklineTone(trend), height: 28 }) : null,
         h('span', { class: 'k5-kpi__foot' }, [
           trend && props.change != null

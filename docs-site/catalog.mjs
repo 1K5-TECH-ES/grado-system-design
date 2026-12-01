@@ -345,7 +345,7 @@ import { Table, Badge } from '@1k5-tech-es/grado-vue';
       G.KpiGroup,
       null,
       h(G.Kpi, { label: 'Instalaciones activas', value: '128', change: 10, previous: '116', trend: [104, 108, 107, 112, 116, 121, 128] }),
-      h(G.Kpi, { label: 'Días hasta legalizar', value: '23', change: -14.3, better: 'lower', previous: '27' }),
+      h(G.Kpi, { label: 'Días hasta legalizar', value: '23', unit: 'días', change: -14.3, better: 'lower', previous: '27' }),
       h(G.Kpi, { label: 'Incidencias', value: '7', tone: 'danger', hint: 'Fuera de plazo' }),
     ),
     react: `import { KpiGroup, Kpi } from '@1k5-tech-es/grado-react';
@@ -353,7 +353,7 @@ import { Table, Badge } from '@1k5-tech-es/grado-vue';
 <KpiGroup>
   <Kpi label="Instalaciones activas" value="128" change={10} previous="116"
     trend={[104, 108, 107, 112, 116, 121, 128]} />
-  <Kpi label="Días hasta legalizar" value="23"
+  <Kpi label="Días hasta legalizar" value="23" unit="días"
     change={-14.3} better="lower" previous="27" />
 </KpiGroup>`,
     vue: `<script setup>
@@ -364,12 +364,13 @@ import { KpiGroup, Kpi } from '@1k5-tech-es/grado-vue';
   <KpiGroup>
     <Kpi label="Instalaciones activas" value="128" :change="10" previous="116"
       :trend="[104, 108, 107, 112, 116, 121, 128]" />
-    <Kpi label="Días hasta legalizar" value="23"
+    <Kpi label="Días hasta legalizar" value="23" unit="días"
       :change="-14.3" better="lower" previous="27" />
   </KpiGroup>
 </template>`,
     props: [
       ['label / value', 'Etiqueta / valor mostrado', 'Obligatorios'],
+      ['unit', 'Unidad junto a la cifra, en sans pequeña y gris: «kWh», «%», «días»', '—'],
       ['change / previous', 'Variación porcentual / valor anterior', '—'],
       ['better', 'higher · lower · neutral', 'higher'],
       ['trend', 'number[]: línea de tendencia bajo la cifra, del color de la variación', '—'],
@@ -383,6 +384,7 @@ import { KpiGroup, Kpi } from '@1k5-tech-es/grado-vue';
     category: 'Estructura',
     description: 'Título, contexto y acciones principales con una disposición consistente.',
     preview: h(G.PageHeader, {
+      eyebrow: 'Autoconsumo',
       title: 'Instalaciones',
       subtitle: 'Seguimiento de obras de autoconsumo',
       as: 'h2',
@@ -390,19 +392,20 @@ import { KpiGroup, Kpi } from '@1k5-tech-es/grado-vue';
     }),
     react: `import { PageHeader, Button } from '@1k5-tech-es/grado-react';
 
-<PageHeader title="Instalaciones" subtitle="Seguimiento de obras"
+<PageHeader eyebrow="Autoconsumo" title="Instalaciones" subtitle="Seguimiento de obras"
   actions={<Button>Nueva instalación</Button>} />`,
     vue: `<script setup>
 import { PageHeader, Button } from '@1k5-tech-es/grado-vue';
 </script>
 
 <template>
-  <PageHeader title="Instalaciones" subtitle="Seguimiento de obras">
+  <PageHeader eyebrow="Autoconsumo" title="Instalaciones" subtitle="Seguimiento de obras">
     <template #actions><Button>Nueva instalación</Button></template>
   </PageHeader>
 </template>`,
     props: [
       ['title / subtitle', 'Título / descripción', '—'],
+      ['eyebrow', 'Antetítulo en mayúsculas pequeñas sobre el título, como los de telli', '—'],
       ['actions', 'Prop React / slot Vue', '—'],
       ['as', 'Nivel del encabezado', 'h1'],
       ['variant', 'default · bar (barra de 44 px para listados: título pequeño, contenido en medio y acciones a la derecha)', 'default'],
