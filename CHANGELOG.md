@@ -2,7 +2,7 @@
 
 Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-tech-es/grado-vue` y, desde 0.6.0, `@1k5-tech-es/grado-elements`. Los paquetes comparten número de versión.
 
-## 0.10.0 · sin publicar
+## 0.10.0 · 2 de diciembre de 2026
 
 0.10, «Jornada». Grado pasa a tener **un único diseño**, pensado para trabajar ocho horas sin cansarse: la calma de ChatGPT y el acabado de telli.com, con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Lienzo gris claro con el panel de trabajo en blanco, Inter en todo, botón principal en tinta, campos con radio 10, filetes continuos, un solo lenguaje de estados y el color en tintes suaves. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.
 

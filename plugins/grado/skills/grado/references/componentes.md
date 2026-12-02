@@ -1,6 +1,6 @@
 # Componentes
 
-Lista de **Grado 0.9.0**. Si la app tiene otra versión, los tipos en `node_modules/@1k5-tech-es/grado-react/dist/*.d.ts` (o `grado-vue`) mandan: un componente de esta lista que no esté ahí es de una versión posterior.
+Lista de **Grado 0.10.0**. Si la app tiene otra versión, los tipos en `node_modules/@1k5-tech-es/grado-react/dist/*.d.ts` (o `grado-vue`) mandan: un componente de esta lista que no esté ahí es de una versión posterior.
 
 ## 1. Primer componente
 
@@ -142,7 +142,7 @@ La sintaxis completa y los eventos están en `node_modules/@1k5-tech-es/grado-el
 
 Al actualizar desde 0.9: un único diseño («Jornada»), sin temas; `Tabs` vuelve al subrayado por defecto (`variant="pill"` para píldoras); campos con radio 10 y filas de tabla de 40 px; `--k5-primary` pasa a la tinta y la berenjena a `--k5-brand`; sin Newsreader; `AppShell` ya no tiene `brandHeader`; `Tabs` sale en píldora por defecto (`variant="line"` para el subrayado); controles de 28 · 36 · 44 px y texto de la interfaz a 14 px. El detalle está en el CHANGELOG.
 
-## 10. Trampas conocidas (0.9.0)
+## 10. Trampas conocidas (0.10.0)
 
 - **`Dialog` deja su contenido montado aunque esté cerrado.** Si dentro hay algo pesado (un editor, un formulario con peticiones), móntalo solo cuando esté abierto: `{open && <Contenido />}` o `v-if="open"`.
 - **`DropdownMenu` solo acepta `items` (`id`, `label`, `disabled`, `danger`, `separator`, `shortcut`) y `onAction(id)`.** No tiene disparador propio, iconos, opciones marcadas ni contenido libre. Para eso, haz un menú propio con las clases `k5-menu__…`.
