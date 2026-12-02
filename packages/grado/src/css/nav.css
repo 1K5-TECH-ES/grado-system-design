@@ -1,5 +1,5 @@
-/* Navegación lateral (0.10 «Calidez»): elementos en píldora sobre la arena; el activo es una
-   píldora blanca con sombra de anillo. El activo se marca con aria-current="page", que ya
+/* Navegación lateral (0.10 «Calma»), como la de ChatGPT: filas con radio de 10 px sobre el gris
+   claro de la barra; el activo, en un gris un paso más oscuro y sin sombra. El activo se marca con aria-current="page", que ya
    ponen RouterLink (Vue) y NavLink (React); la prop active lo fuerza. */
 .k5-nav,
 .k5-nav__section {
@@ -31,9 +31,9 @@
   min-height: 2.125rem;
   padding: var(--k5-space-1) var(--k5-space-2-5);
   border: 0;
-  border-radius: var(--k5-radius-control);
+  border-radius: 0.625rem;
   background: none;
-  color: var(--k5-muted-foreground);
+  color: var(--k5-sidebar-foreground);
   font-family: inherit;
   font-size: var(--k5-text-ui);
   font-weight: var(--k5-weight-regular);
@@ -64,7 +64,7 @@
 .k5-nav-item[data-active='true'] {
   background: var(--k5-sidebar-accent);
   color: var(--k5-sidebar-accent-foreground);
-  box-shadow: var(--k5-shadow-raised);
+  font-weight: var(--k5-weight-medium);
 }
 .k5-nav-item__label {
   flex: 1;

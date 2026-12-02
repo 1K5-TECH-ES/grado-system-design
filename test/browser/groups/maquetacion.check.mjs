@@ -39,11 +39,11 @@ export async function check(page, { expect }) {
   // Tipografía: tamaños de la escala, tracking en display y colores de estado.
   const type = page.locator('#maq-type')
   const display = type.locator('h3.k5-heading--display')
-  // 0.10: display en serif (Newsreader) a peso normal.
+  // 0.10 «Calma»: display a peso 600 con el tracking de display, en la fuente de la página (ya no en serif).
   await expect(display).toHaveCSS('font-size', '48px')
-  await expect(display).toHaveCSS('font-weight', '400')
-  await expect(display).toHaveCSS('font-family', /^Newsreader/)
-  await expect(display).toHaveCSS('letter-spacing', '-1.44px')
+  await expect(display).toHaveCSS('font-weight', '600')
+  await expect(display).not.toHaveCSS('font-family', /Newsreader|serif/)
+  await expect(display).toHaveCSS('letter-spacing', '-1.2px')
   await expect(type.locator('h3.k5-heading--lead')).toHaveCSS('font-size', '16px')
   await expect(type.locator('p.k5-heading--heading')).toHaveCSS('font-size', '20px')
   await expect(type.locator('p.k5-text--lead')).toHaveCSS('line-height', '24px')

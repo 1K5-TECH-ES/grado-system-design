@@ -52,16 +52,16 @@ test('tokens.css y tokens-hsl.css declaran las mismas variables', () => {
 test('el CSS en HEX usa colores completos y el HSL usa tripletes', () => {
   const hex = readFileSync(new URL('tokens.css', dist), 'utf8')
   const hsl = readFileSync(new URL('tokens-hsl.css', dist), 'utf8')
-  assert.match(hex, /--primary: #5C068C;/)
-  assert.match(hsl, /--primary: 278\.5 91\.8% 28\.6%;/)
-  assert.match(hsl, /--k5-primary: #5C068C;/, 'las variables --k5-* son siempre colores completos')
+  assert.match(hex, /--primary: #1C1B19;/)
+  assert.match(hsl, /--primary: 40 5\.7% 10\.4%;/)
+  assert.match(hsl, /--k5-primary: #1C1B19;/, 'las variables --k5-* son siempre colores completos')
 })
 
 test('los tokens para JavaScript se pueden importar en ESM y CommonJS', async () => {
   const esm = await import(new URL('tokens.js', dist))
   const cjs = createRequire(import.meta.url)('../dist/tokens.cjs')
-  assert.equal(esm.themes.grado.light.color.primary, '#5C068C')
-  assert.equal(cjs.themes.grado.light.color.background, '#FCFAF5')
+  assert.equal(esm.themes.grado.light.color.primary, '#1C1B19')
+  assert.equal(cjs.themes.grado.light.color.background, '#FCFCFB')
   assert.deepEqual(Object.keys(esm.themes), ['grado'], 'un único diseño')
   assert.equal(esm.default.palette['aubergine-10'], '#EFE6F4')
 })

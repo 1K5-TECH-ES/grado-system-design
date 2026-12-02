@@ -1,4 +1,4 @@
-/* Campo (0.10 «Calidez»), como los formularios de telli: etiqueta de 14 px a peso normal, control
+/* Campo (0.10 «Calma»): etiqueta de 14 px a peso 500, control
    blanco en píldora con anillo en vez de borde (el área de texto, radio de 20 px) y foco con halo. El borde transparente solo se ve en alto contraste, donde no hay sombras. */
 /* align-content: start. Si la fila de una rejilla estira el campo (un Select junto a un
    Textarea), el espacio sobrante no se reparte entre la etiqueta y el control. */
@@ -9,10 +9,9 @@
   min-width: 0;
 }
 .k5-field__label {
-  color: color-mix(in srgb, var(--k5-foreground) 80%, transparent);
+  color: var(--k5-foreground);
   font-size: var(--k5-text-ui);
-  font-weight: var(--k5-weight-regular);
-  letter-spacing: 0.025em;
+  font-weight: var(--k5-weight-medium);
 }
 .k5-field__required {
   margin-left: var(--k5-space-0-5);

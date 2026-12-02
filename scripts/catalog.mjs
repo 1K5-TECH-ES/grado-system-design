@@ -411,7 +411,7 @@ main.cat { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; }
 .cat-stack { display: grid; gap: 6px; justify-items: start; }
 .cat-label { color: var(--k5-muted-foreground); font-size: var(--k5-text-caption); }
-.cat-big { font-family: var(--k5-font-serif); font-size: var(--k5-text-title); font-weight: 400; letter-spacing: var(--k5-tracking-display); font-variant-numeric: tabular-nums; }
+.cat-big { font-size: var(--k5-text-title); font-weight: 600; letter-spacing: var(--k5-tracking-display); font-variant-numeric: tabular-nums; }
 ${extraCss}
 </style>
 </head>

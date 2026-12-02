@@ -34,6 +34,7 @@
   background: var(--k5-primary);
 }
 .k5-switch:checked::after {
+  background: var(--k5-primary-foreground);
   transform: translateX(1rem);
 }
 .k5-switch:focus-visible {

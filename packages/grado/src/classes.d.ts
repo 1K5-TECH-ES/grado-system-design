@@ -1,4 +1,4 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'link'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'soft' | 'danger' | 'destructive' | 'link'
 export type Size = 'sm' | 'md' | 'lg'
 export type BadgeTone = 'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'danger' | 'highlight'
 export type CardVariant = 'panel' | 'alert' | 'plain'

@@ -67,11 +67,11 @@ function PathCard({ to, icon: Icon, title, text, sample, cta }) {
   )
 }
 
-/** Los rasgos del diseño de Grado desde 0.10 «Calidez», cada uno con una muestra real. */
+/** Los rasgos del diseño de Grado desde 0.10 «Calma», cada uno con una muestra real. */
 const traits = [
   {
-    title: 'Blanco roto cálido',
-    text: 'Página en blanco roto, tarjetas y campos en blanco y una capa arena para lo hundido. Neutros cálidos, nunca lila.',
+    title: 'Casi blanco y gris cálido',
+    text: 'Página casi blanca, tarjetas, menús y campos en blanco y un gris claro para lo hundido. El color queda para la marca y los estados.',
     sample: h(
       'ul',
       { className: 'docs-neutrals' },
@@ -85,9 +85,9 @@ const traits = [
     ),
   },
   {
-    title: 'Serif para los titulares',
-    text: 'Newsreader en títulos de página, cifras de KPI y citas, siempre a peso 400. Inter para todo lo demás.',
-    sample: h('p', { className: 'docs-serif-sample' }, 'Tu casa produce más de lo que gasta.'),
+    title: 'Solo Inter',
+    text: 'Inter 4 en todo, con tamaño óptico: los títulos de página y las cifras de KPI salen en Inter Display a peso 600.',
+    sample: h('p', { className: 'docs-display-sample' }, 'Tu casa produce más de lo que gasta.'),
   },
   {
     title: 'Controles en píldora',
@@ -110,12 +110,15 @@ const traits = [
     ),
   },
   {
-    title: 'Anillo en vez de borde',
-    text: 'Lo que está suelto se separa con una sombra de anillo de 1 px. Los filetes quedan para dentro: filas, cabeceras.',
+    title: 'Colores suaves',
+    text: 'Badges y avisos en el tinte suave de su tono, con el texto oscuro del mismo tono. Nunca un bloque saturado.',
     sample: h(
-      'div',
-      { className: 'docs-rings', 'aria-hidden': 'true' },
-      ['card', 'popover', 'float'].map((name) => h('span', { key: name, style: { boxShadow: `var(--k5-shadow-${name})` } }, name)),
+      G.Stack,
+      { direction: 'row', gap: '2', wrap: true, align: 'center' },
+      h(G.Badge, { tone: 'brand' }, 'Marca'),
+      h(G.Badge, { tone: 'success' }, 'Conectada'),
+      h(G.Badge, { tone: 'warning' }, 'Pendiente'),
+      h(G.Badge, { tone: 'highlight' }, 'Nuevo'),
     ),
   },
 ]
@@ -150,7 +153,7 @@ export default function Home() {
       { label: 'Grado en cifras' },
       h(G.Kpi, { label: 'Componentes', value: String(total), hint: `En ${families.length} familias` }),
       h(G.Kpi, { label: 'Frameworks', value: '3', hint: 'React · Vue · HTML' }),
-      h(G.Kpi, { label: 'Diseño', value: '1', hint: '«Calidez», en claro y oscuro' }),
+      h(G.Kpi, { label: 'Diseño', value: '1', hint: '«Calma», en claro y oscuro' }),
       h(G.Kpi, { label: 'Versión', value: version, hint: 'En GitHub Packages' }),
     ),
     h(
@@ -193,7 +196,7 @@ export default function Home() {
         ),
         card(
           'Tipografía',
-          'Inter para la interfaz y Newsreader para los titulares, las dos en el paquete.',
+          'Inter 4 variable, con peso y tamaño óptico, incluida en el paquete.',
           h(
             'ul',
             { className: 'docs-scale-list' },
@@ -207,7 +210,7 @@ export default function Home() {
                     style: {
                       fontSize: `var(--k5-text-${step})`,
                       lineHeight: `var(--k5-leading-${step})`,
-                      ...(step === 'title' ? { fontFamily: 'var(--k5-font-serif)', letterSpacing: 'var(--k5-tracking-title)' } : {}),
+                      ...(step === 'title' ? { fontWeight: 600, letterSpacing: 'var(--k5-tracking-title)' } : {}),
                     },
                   },
                   typeLabel[step],
@@ -240,9 +243,9 @@ export default function Home() {
       Section,
       {
         id: 'calidez',
-        title: 'Un solo diseño: «Calidez»',
+        title: 'Un solo diseño: «Calma»',
         description:
-          'Desde 0.10, todas las aplicaciones comparten la misma piel: el lenguaje visual de telli con los colores de 1KOMMA5°. Solo se elige el modo, claro u oscuro, arriba a la derecha.',
+          'Desde 0.10, todas las aplicaciones comparten la misma piel: la calma de ChatGPT y el acabado de telli, con los colores de 1KOMMA5°. Solo se elige el modo, claro u oscuro, arriba a la derecha.',
       },
       h(
         G.Grid,

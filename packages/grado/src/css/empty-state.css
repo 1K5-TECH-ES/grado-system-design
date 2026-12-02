@@ -1,5 +1,5 @@
-/* Estado vacío (0.10 «Calidez»), como la página 404 de telli: icono fino en un círculo arena,
-   título en serif a peso normal, descripción en gris y una acción opcional. Una frase que diga qué aparecerá aquí y cómo empezar. */
+/* Estado vacío (0.10 «Calma»): icono fino en un círculo gris,
+   título en Inter 600, descripción en gris y una acción opcional. Una frase que diga qué aparecerá aquí y cómo empezar. */
 .k5-empty {
   display: flex;
   flex-direction: column;
@@ -27,11 +27,10 @@
 .k5-empty__title {
   margin: 0;
   color: var(--k5-foreground);
-  font-family: var(--k5-font-serif);
-  font-size: 1.5rem;
-  font-weight: var(--k5-weight-regular);
-  letter-spacing: var(--k5-tracking-display);
-  line-height: 1.15;
+  font-size: var(--k5-text-heading);
+  font-weight: var(--k5-weight-semibold);
+  letter-spacing: var(--k5-tracking-title);
+  line-height: var(--k5-leading-heading);
   text-wrap: balance;
 }
 .k5-empty__description {

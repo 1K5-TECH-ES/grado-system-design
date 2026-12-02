@@ -128,7 +128,7 @@ Pon la clase `dark` o el atributo `data-theme="dark"` en `<html>`. Es lo que ya 
 
 ## Un único diseño
 
-Desde 0.10 («Calidez») hay un único diseño, `grado`: blanco roto cálido, superficies blancas con sombra de anillo, controles en píldora y titulares grandes en serif (Newsreader, en `fonts.css`), con los colores de 1KOMMA5°. Los temas Consola, Marca y Campo desaparecieron: `data-k5-theme` ya no hace nada y `themes/campo.css` ya no existe.
+Desde 0.10 («Calma») hay un único diseño, `grado`: casi blanco, Inter en todo, botón principal en tinta, controles en píldora y el color en tintes suaves, con los colores de 1KOMMA5°. La berenjena es `--k5-brand`; `--k5-primary` es la tinta. Los temas Consola, Marca y Campo desaparecieron: `data-k5-theme` ya no hace nada y `themes/campo.css` ya no existe.
 
 ## Tokens
 
@@ -136,7 +136,7 @@ Abre `dist/preview.html` en el navegador para verlos todos, con el modo intercam
 
 - **Marca y neutros:** `--k5-aubergine`, `--k5-mint`, `--k5-fuchsia` con sus tonos `-75`, `-50`, `-25` y `-10`; `--k5-graphite` con `-75`, `-50`, `-25` y `-10`; `--k5-white` y `--k5-black`.
 - **Semánticos:** los de shadcn (`background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `sidebar-*`, `chart-1` a `chart-5`) y los que usa 1komma5es_help (`success`, `warning`, `warning-strong`, `info`, `header`, `brand-pink`).
-- **Tipografía:** `--k5-font-sans` (Inter), `--k5-font-serif` (Newsreader, para titulares grandes, cifras de KPI y citas) y `--k5-font-mono`, tamaños `--k5-text-caption` (12 px) a `--k5-text-display` (48 px), pesos y `--k5-tracking-title`.
+- **Tipografía:** `--k5-font-sans` (Inter), `--k5-font-serif` (alias obsoleto de la sans, se retira en 1.0), `--k5-font-features` y `--k5-font-mono`, tamaños `--k5-text-caption` (12 px) a `--k5-text-display` (48 px), pesos y `--k5-tracking-title`.
 - **Espaciado:** escala de 4 px, `--k5-space-0-5` (2 px) a `--k5-space-16` (64 px). `space-4` = 1rem.
 - **Movimiento:** `--k5-duration-fast` (100 ms), `-base` (150 ms), `-slow` (200 ms), `-slower` (300 ms); `--k5-ease-standard`, `--k5-ease-out`, `--k5-ease-emphasized`. Con `prefers-reduced-motion` las duraciones valen 0.
 - **Capas:** `--k5-z-overlay` (40), `-drawer` (50), `-dropdown` (60), `-tooltip` (70), `-toast` (80), `-skip-link` (90). Los diálogos usan `<dialog>` nativo y no necesitan `z-index`.

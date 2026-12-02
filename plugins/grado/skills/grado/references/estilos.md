@@ -83,9 +83,9 @@ Copia los CSS de `@1k5-tech-es/grado` y `dist/grado-elements.min.js` a una carpe
 <html lang="es" class="dark"> <!-- oscuro -->
 ```
 
-- Desde 0.10 («Calidez») Grado tiene **un único diseño**: Consola, Marca y Campo desaparecieron. Si la app pone `data-k5-theme`, quítalo (no hace nada) y quita el import de `themes/campo.css`, que ya no existe. `npx @1k5-tech-es/grado migrate` lo señala.
+- Desde 0.10 («Calma») Grado tiene **un único diseño**: Consola, Marca y Campo desaparecieron. Si la app pone `data-k5-theme`, quítalo (no hace nada) y quita el import de `themes/campo.css`, que ya no existe. `npx @1k5-tech-es/grado migrate` lo señala.
 - El modo oscuro va con la clase `dark` o con `data-theme="dark"`.
-- `fonts.css` trae Inter (texto) y Newsreader (titulares en serif: `--k5-font-serif`). Sin `fonts.css`, la serif cae en Georgia.
+- `fonts.css` trae Inter 4 con eje de tamaño óptico, para todo. `--k5-font-serif` es un alias obsoleto de la sans: no lo uses en código nuevo.
 - `useTheme` y `ThemeToggle` (en `labs`) guardan la preferencia de modo del usuario.
 
 ## 3. Estilos propios
@@ -101,7 +101,7 @@ Cuando algo no existe en Grado, constrúyelo con **tokens semánticos** para que
 }
 ```
 
-- Usa los semánticos (`--k5-primary`, `--k5-muted-foreground`…), que cambian con el modo. Los de marca (`--k5-mint`, `--k5-aubergine`…) son constantes: solo para ilustraciones o marca.
+- Usa los semánticos (`--k5-primary`, `--k5-muted-foreground`…), que cambian con el modo. `--k5-primary` es la tinta del botón principal; para algo en berenjena (marca, enlace, dato), `--k5-brand` y su escala `--k5-brand-text`, `-subtle`, `-border`. Los de marca (`--k5-mint`, `--k5-aubergine`…) son constantes: solo para ilustraciones o marca.
 - Con Tailwind, el preset expone los mismos tokens como utilidades (`bg-primary`, `text-muted-foreground`…).
 - Para gráficos propios en JS, o en React Native: `import { themes } from '@1k5-tech-es/grado/tokens'`.
 - No escribas colores en hexadecimal: todos los pares de Grado pasan el contraste AA (4,5 : 1) en claro y en oscuro, y un hexadecimal suelto no.

@@ -145,7 +145,7 @@ function Swatches({ colors }) {
   )
 }
 
-/** El color principal: muestra, HEX editable, contraste del texto que lleva encima y colores sugeridos con nombre. */
+/** El color de marca: muestra, HEX editable, contraste del texto que lleva encima y colores sugeridos con nombre. */
 function ColorField({ value, draft, onDraft, onPick }) {
   const invalid = draft !== value && normalizeHex(draft) === null
   const contrast = primaryContrast(value)
@@ -161,14 +161,14 @@ function ColorField({ value, draft, onDraft, onPick }) {
         h('input', {
           type: 'color',
           value: value.toLowerCase(),
-          'aria-label': 'Principal: selector de color',
+          'aria-label': 'Marca: selector de color',
           onChange: (event) => onPick(event.target.value),
         }),
       ),
       h(
         G.Field,
         {
-          label: h('span', { className: 'color-field__label' }, 'Principal', h('span', null, presetName(value))),
+          label: h('span', { className: 'color-field__label' }, 'Marca', h('span', null, presetName(value))),
           error: invalid ? 'Escribe un color HEX de seis cifras, por ejemplo #5C068C.' : undefined,
         },
         h(G.Input, {
@@ -191,7 +191,7 @@ function ColorField({ value, draft, onDraft, onPick }) {
     ),
     h(
       'div',
-      { className: 'preset-grid', role: 'group', 'aria-label': 'Principal: colores sugeridos' },
+      { className: 'preset-grid', role: 'group', 'aria-label': 'Marca: colores sugeridos' },
       PRESETS.map((preset) =>
         h(
           'button',
@@ -403,7 +403,11 @@ function PreviewComponents() {
         {
           value: 'resumen',
           label: 'Resumen',
-          content: h('p', { className: 'tp-muted' }, 'Las pestañas, los focos y la selección usan el color principal.'),
+          content: h(
+            'p',
+            { className: 'tp-muted' },
+            'Los enlaces, los focos y los tintes de marca usan tu color; los botones principales van en tinta.',
+          ),
         },
         { value: 'documentos', label: 'Documentos', content: h('p', { className: 'tp-muted' }, 'Sin documentos.') },
         { value: 'historial', label: 'Historial', content: h('p', { className: 'tp-muted' }, 'Sin cambios.') },
@@ -598,7 +602,7 @@ export function Configurator() {
       className: 'cfg-head',
       title: 'Personalizar',
       subtitle:
-        'Diseña un tema a partir de tu color principal. Grado te propone paletas que combinan con él, comprueba el contraste y prepara el código.',
+        'Diseña un tema a partir de tu color de marca. Grado te propone paletas que combinan con él, comprueba el contraste y prepara el código.',
       actions: h(
         'div',
         { className: 'cfg-head__actions' },
@@ -635,7 +639,7 @@ export function Configurator() {
           {
             id: 'cfg-colores',
             step: '1',
-            title: 'Tu color principal',
+            title: 'Tu color de marca',
             action:
               !isBrand &&
               h(
@@ -653,7 +657,7 @@ export function Configurator() {
           h(
             'p',
             { className: 'studio-group__intro' },
-            'Colores que combinan con tu principal. El acento resalta menús y selección; el acento y el destacado colorean los gráficos.',
+            'Colores que combinan con tu color de marca. El acento resalta menús y selección; el acento y el destacado colorean los gráficos.',
           ),
           h(
             'fieldset',

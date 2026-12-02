@@ -1,5 +1,5 @@
-/* Diálogo, confirmación y panel lateral sobre <dialog> nativo (0.10 «Calidez»): superficie
-   blanca con sombra de anillo en vez de borde, radio de 20 px, 24 px de aire, título en serif
+/* Diálogo, confirmación y panel lateral sobre <dialog> nativo (0.10 «Calma»): superficie
+   blanca con sombra de anillo en vez de borde, radio de 20 px, 24 px de aire, título en Inter 600
    y velo cálido y suave. El panel lateral flota a 8 px del borde. */
 @keyframes k5-fade-in {
   from {
@@ -71,11 +71,10 @@
 .k5-dialog__title {
   margin: 0;
   color: var(--k5-foreground);
-  font-family: var(--k5-font-serif);
-  font-size: 1.5rem;
-  font-weight: var(--k5-weight-regular);
+  font-size: var(--k5-text-heading);
+  font-weight: var(--k5-weight-semibold);
   letter-spacing: var(--k5-tracking-title);
-  line-height: 1.25;
+  line-height: var(--k5-leading-heading);
 }
 .k5-dialog__description {
   margin: 0;

@@ -1,6 +1,6 @@
-/* Menú desplegable, lista del combobox y tooltip (0.10 «Calidez»): superficie blanca con sombra
-   de popover en vez de borde, radio de 12 px y filas de 34 px con radio de 8 px; la fila
-   resaltada va en arena. El tooltip es una etiqueta oscura y pequeña. */
+/* Menú desplegable, lista del combobox y tooltip (0.10 «Calma»): superficie blanca con sombra
+   de popover corta y difusa en vez de borde, radio de 16 px y filas de 34 px con radio de 10 px;
+   la fila resaltada va en gris. El tooltip es una etiqueta oscura y pequeña. */
 @keyframes k5-pop-in {
   from {
     opacity: 0;
@@ -57,7 +57,7 @@
   min-height: calc(var(--k5-control-h) - 2px);
   padding: var(--k5-space-1) var(--k5-space-2-5);
   border: 0;
-  border-radius: var(--k5-radius-sm);
+  border-radius: 0.625rem;
   background: transparent;
   color: inherit;
   font-family: inherit;

@@ -135,7 +135,7 @@
 }
 .k5-forecast__actual,
 .k5-forecast__now {
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-forecast .k5-chart__body {
   grid-template-rows: var(--_plot) auto auto;
@@ -172,7 +172,7 @@
   width: var(--k5-space-3);
   height: var(--k5-border-width-strong);
   border-radius: var(--k5-radius-full);
-  background: var(--k5-primary);
+  background: var(--k5-brand);
 }
 .k5-forecast__swatch--none {
   flex: none;

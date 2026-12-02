@@ -1,6 +1,6 @@
 // Lógica del configurador de temas: del color principal a las paletas que combinan con él,
 // los tokens de Grado para cada una, el CSS del tema y el código para compartirlo.
-// Desde 0.10 «Calidez» Grado tiene un solo diseño: el tema cambia los colores de marca y la
+// Desde 0.10 Grado tiene un solo diseño («Calma»): el tema cambia los colores de marca y la
 // fuente; los neutros cálidos, las sombras de anillo y las píldoras son siempre los de Grado.
 // Sin DOM: lo usan la web (React) y los tests.
 import { contrast, hslToRgb, mix, parseColor, rgbToHsl, tint, toHex, toHslTriplet } from '../packages/grado/scripts/lib/color.mjs'
@@ -8,6 +8,8 @@ import { contrast, hslToRgb, mix, parseColor, rgbToHsl, tint, toHex, toHslTriple
 /** Berenjena, menta y fucsia de la guía de marca: principal, acento y destacado. */
 export const BRAND = { primary: '#5C068C', accent: '#2ED8C3', highlight: '#FA65EC' }
 export const GRAPHITE = '#222222'
+// Tinta de Grado desde 0.10 «Calma»: el texto oscuro sobre colores claros y el botón principal.
+export const INK = '#1C1B19'
 export const WHITE = '#FFFFFF'
 
 export const PRESETS = [
@@ -116,26 +118,29 @@ export const DENSITIES = [
  */
 const WARM = {
   light: {
-    background: [0.985, 0.0069, 89],
-    muted: [0.952, 0.0083, 91],
-    'muted-foreground': [0.501, 0.012, 82],
-    'tertiary-foreground': [0.525, 0.0133, 85],
-    border: [0.921, 0.0109, 77],
-    input: [0.882, 0.0127, 75],
+    background: [0.9908, 0.0013, 106],
+    foreground: [0.2225, 0.0041, 85],
+    muted: [0.9611, 0.0041, 91],
+    'muted-foreground': [0.4724, 0.0088, 81],
+    'tertiary-foreground': [0.5152, 0.0119, 82],
+    border: [0.9309, 0.0042, 91],
+    input: [0.8949, 0.0058, 85],
+    sidebar: [0.9734, 0.0029, 85],
+    raised: [0.94, 0.0042, 91],
   },
   dark: {
-    background: [0.196, 0.0042, 85],
-    foreground: [0.958, 0.007, 89],
-    card: [0.231, 0.0041, 85],
-    raised: [0.248, 0.004, 85],
-    secondary: [0.281, 0.0056, 92],
-    muted: [0.264, 0.0057, 92],
-    'muted-foreground': [0.733, 0.014, 82],
-    'tertiary-foreground': [0.665, 0.013, 80],
-    border: [0.306, 0.0076, 85],
-    input: [0.361, 0.0094, 81],
-    sidebar: [0.178, 0.0026, 68],
-    'sidebar-border': [0.278, 0.0047, 68],
+    background: [0.2346, 0.0019, 107],
+    foreground: [0.9433, 0.0029, 85],
+    card: [0.2682, 0.0018, 107],
+    raised: [0.3004, 0.0035, 107],
+    secondary: [0.3004, 0.0035, 107],
+    muted: [0.3004, 0.0035, 107],
+    'muted-foreground': [0.7547, 0.0091, 85],
+    'tertiary-foreground': [0.6875, 0.0111, 82],
+    border: [0.3204, 0.0035, 107],
+    input: [0.3752, 0.0052, 92],
+    sidebar: [0.2042, 0.0019, 107],
+    'sidebar-border': [0.2843, 0.0036, 107],
   },
 }
 const DENSITY_FLAGS = { compact: 'COMPACT', comfortable: 'COMFORT' }
@@ -159,7 +164,7 @@ const tinted = (value, p) => hex(tint(rgb(value), p))
 
 export const ratio = (a, b) => contrast(rgb(a), rgb(b))
 /** Blanco o grafito, el que más contraste tenga sobre `bg`. */
-export const onColor = (bg) => (ratio(bg, WHITE) >= ratio(bg, GRAPHITE) ? WHITE : GRAPHITE)
+export const onColor = (bg) => (ratio(bg, WHITE) >= ratio(bg, INK) ? WHITE : INK)
 
 /** Ajusta la luminosidad de `value`, conservando tono y saturación, hasta `target` de contraste con `against`. */
 export function reach(value, against, target) {
@@ -322,40 +327,47 @@ export function buildPalettes(primary, accent, variant = 'F') {
 }
 
 /**
- * Tokens de Grado para una paleta, con el único diseño de Grado: neutros cálidos (WARM),
- * tarjetas y campos blancos y la barra lateral en arena con la sección activa en blanco.
- * El principal y el acento salen de la paleta; en oscuro se aclaran lo justo para su texto.
+ * Tokens de Grado para una paleta, con el único diseño de Grado (0.10 «Calma»): neutros casi
+ * blancos con un punto cálido (WARM), tarjetas, menús y campos blancos, y la barra lateral en gris
+ * claro con la sección activa un paso más oscura. El botón principal es la tinta, como en Grado; el
+ * color elegido es la marca (brand): enlaces, foco, cabecera, datos y tintes. En oscuro se aclara
+ * lo justo para su texto.
  */
 export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
-  const { primary, accent, highlight } = palette.colors
-  const h = Math.round(hsl(primary).h),
-    ps = hsl(primary).s,
+  const { primary: brand, accent, highlight } = palette.colors
+  const h = Math.round(hsl(brand).h),
+    ps = hsl(brand).s,
     ah = hsl(accent)
   const min = TEXT_MIN
   const warm = (mode, name) => fromOklch(...WARM[mode][name])
-  // Cabecera oscura con el tono del principal; si el principal es casi gris, gris.
+  // Cabecera oscura con el tono de la marca; si la marca es casi gris, gris.
   const k = clamp(ps / 40, 0, 1)
   const n = (sat, light) => fromHsl(h, sat * k, light)
+  // Escala tonal de un color, como la calcula Grado: texto que llega al mínimo, tinte al 10 % y borde al 30 %.
+  const scale = (name, color, fg, backgrounds, card) => ({
+    [`${name}-text`]: textOnTint(color, fg, backgrounds, min),
+    [`${name}-subtle`]: blend(card, color, 0.1),
+    [`${name}-border`]: blend(card, color, 0.3),
+  })
 
   const lightBg = warm('light', 'background')
   const lightMuted = warm('light', 'muted')
   const lightBorder = warm('light', 'border')
-  const lightFg = GRAPHITE
-  const onPrimary = onColor(primary)
+  const lightFg = warm('light', 'foreground')
+  const onBrand = onColor(brand)
   const light = {
     background: lightBg,
     foreground: lightFg,
     card: WHITE,
     'card-foreground': lightFg,
-    // Menús y popovers en el blanco roto de la página, como el menú de telli.
-    popover: lightBg,
+    popover: WHITE,
     'popover-foreground': lightFg,
-    primary,
-    'primary-foreground': onPrimary,
-    'primary-text': textOnTint(primary, lightFg, [lightBg, WHITE], min),
-    // Escala tonal del principal, como la calcula Grado: tinte al 10 % y borde al 30 % sobre la tarjeta.
-    'primary-subtle': blend(WHITE, primary, 0.1),
-    'primary-border': blend(WHITE, primary, 0.3),
+    primary: lightFg,
+    'primary-foreground': WHITE,
+    ...scale('primary', lightFg, lightFg, [lightBg, WHITE], WHITE),
+    brand,
+    'brand-foreground': onBrand,
+    ...scale('brand', brand, lightFg, [lightBg, WHITE], WHITE),
     secondary: lightMuted,
     'secondary-foreground': lightFg,
     muted: lightMuted,
@@ -364,40 +376,38 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     'tertiary-foreground': reach(warm('light', 'tertiary-foreground'), lightMuted, min),
     accent,
     'accent-foreground': onColor(accent),
+    ...scale('accent', accent, lightFg, [lightBg, WHITE], WHITE),
     border: lightBorder,
     input: warm('light', 'input'),
     field: WHITE,
-    ring: primary,
-    header: primary,
-    'header-foreground': onPrimary,
+    ring: brand,
+    header: brand,
+    'header-foreground': onBrand,
     'brand-pink': highlight,
-    'chart-1': primary,
+    'chart-1': brand,
     'chart-2': accent,
     'chart-3': highlight,
-    // Barra lateral en arena y sección activa en píldora blanca: un solo acento por vista.
-    sidebar: lightMuted,
+    // Barra lateral en gris claro y sección activa un paso más oscura, sin sombra: un solo acento por vista.
+    sidebar: warm('light', 'sidebar'),
     'sidebar-foreground': lightFg,
-    'sidebar-primary': primary,
-    'sidebar-primary-foreground': onPrimary,
-    'sidebar-accent': WHITE,
+    'sidebar-primary': brand,
+    'sidebar-primary-foreground': onBrand,
+    'sidebar-accent': warm('light', 'raised'),
     'sidebar-accent-foreground': lightFg,
     'sidebar-border': lightBorder,
-    'sidebar-ring': primary,
+    'sidebar-ring': brand,
   }
 
   const darkBg = warm('dark', 'background')
   const darkCard = warm('dark', 'card')
   const darkFg = warm('dark', 'foreground')
   const darkMuted = warm('dark', 'muted')
-  const darkPopover = darkCard
-  // Sección activa de la barra lateral: un punto por encima de la tarjeta.
-  const darkRaised = warm('dark', 'raised')
-  // El principal oscuro es una versión clara y suave del de serie (con la berenjena, #C39BDB
+  // La marca oscura es una versión clara y suave de la de serie (con la berenjena, #C39BDB
   // aprox.) y se aclara más si su texto no llega al mínimo.
   const darkTone = (light) => fromHsl(h, Math.min(ps, 47), light)
   let darkLight = 73
   while (darkLight < 90 && ratio(darkTone(darkLight), onColor(darkTone(darkLight))) < min) darkLight += 1
-  const darkPrimary = darkTone(darkLight)
+  const darkBrand = darkTone(darkLight)
   // El acento oscuro, igual: se aclara hasta que su texto llega al mínimo.
   const accentTone = (light) => fromHsl(ah.h, Math.min(60, ah.s), light)
   let accentLight = 45
@@ -409,13 +419,14 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     foreground: darkFg,
     card: darkCard,
     'card-foreground': darkFg,
-    popover: darkPopover,
+    popover: darkCard,
     'popover-foreground': darkFg,
-    primary: darkPrimary,
-    'primary-foreground': onColor(darkPrimary),
-    'primary-text': textOnTint(darkPrimary, darkFg, [darkBg, darkCard], min),
-    'primary-subtle': blend(darkCard, darkPrimary, 0.1),
-    'primary-border': blend(darkCard, darkPrimary, 0.3),
+    primary: darkFg,
+    'primary-foreground': lightFg,
+    ...scale('primary', darkFg, darkFg, [darkBg, darkCard], darkCard),
+    brand: darkBrand,
+    'brand-foreground': onColor(darkBrand),
+    ...scale('brand', darkBrand, darkFg, [darkBg, darkCard], darkCard),
     secondary: warm('dark', 'secondary'),
     'secondary-foreground': darkFg,
     muted: darkMuted,
@@ -423,24 +434,25 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     'tertiary-foreground': reach(warm('dark', 'tertiary-foreground'), darkMuted, min),
     accent: darkAccent,
     'accent-foreground': onColor(darkAccent),
+    ...scale('accent', darkAccent, darkFg, [darkBg, darkCard], darkCard),
     border: darkBorder,
     input: warm('dark', 'input'),
     field: darkCard,
-    ring: darkPrimary,
+    ring: darkBrand,
     header: n(60, 18),
     'header-foreground': WHITE,
     'brand-pink': highlight,
-    'chart-1': darkPrimary,
+    'chart-1': darkBrand,
     'chart-2': accent,
     'chart-3': highlight,
     sidebar: warm('dark', 'sidebar'),
     'sidebar-foreground': darkFg,
-    'sidebar-primary': darkPrimary,
-    'sidebar-primary-foreground': onColor(darkPrimary),
-    'sidebar-accent': darkRaised,
+    'sidebar-primary': darkBrand,
+    'sidebar-primary-foreground': onColor(darkBrand),
+    'sidebar-accent': warm('dark', 'raised'),
     'sidebar-accent-foreground': darkFg,
     'sidebar-border': warm('dark', 'sidebar-border'),
-    'sidebar-ring': darkPrimary,
+    'sidebar-ring': darkBrand,
   }
   return { light, dark, radius: RADII[radius] ?? RADII.r12, font: fontById(font).stack }
 }
@@ -528,9 +540,9 @@ export function contrastChecks({ config, tokens }) {
   const checks = []
   for (const mode of config.dark ? ['light', 'dark'] : ['light']) {
     const c = tokens[mode]
-    checks.push({ mode, label: 'Texto del botón principal', background: c.primary, foreground: c['primary-foreground'], min: text })
-    checks.push({ mode, label: 'Enlaces y texto de marca', background: c.background, foreground: c['primary-text'], min: text })
-    checks.push({ mode, label: 'Texto de marca sobre tinte', background: c['primary-subtle'], foreground: c['primary-text'], min: text })
+    checks.push({ mode, label: 'Texto sobre el color de marca', background: c.brand, foreground: c['brand-foreground'], min: text })
+    checks.push({ mode, label: 'Enlaces y texto de marca', background: c.background, foreground: c['brand-text'], min: text })
+    checks.push({ mode, label: 'Texto de marca sobre tinte', background: c['brand-subtle'], foreground: c['brand-text'], min: text })
     checks.push({ mode, label: 'Texto secundario', background: c.muted, foreground: c['muted-foreground'], min: text })
     checks.push({ mode, label: 'Texto terciario', background: c.muted, foreground: c['tertiary-foreground'], min: text })
     if (mode === 'light')
@@ -577,7 +589,7 @@ export function themeCss({ config, palette, variant, font, tokens, code }, { sty
     for (const [name, value] of Object.entries(colors)) lines.push(`  --k5-${name}: ${value};`, `  --${name}: ${alias(value)};`)
     return `${selector} {\n${[...extra, ...lines].join('\n')}\n}`
   }
-  const head = `/* grado-tema.css · ${code}\n   Principal ${config.primary} · Paleta «${palette.name}», acento ${config.accent} · Variante «${variant.name}» · Fuente ${font.name}\n   Impórtalo después de los estilos de Grado. Generado en la web de Grado. */`
+  const head = `/* grado-tema.css · ${code}\n   Marca ${config.primary} · Paleta «${palette.name}», acento ${config.accent} · Variante «${variant.name}» · Fuente ${font.name}\n   Impórtalo después de los estilos de Grado. Generado en la web de Grado. */`
   const parts = [
     head,
     block(':root', tokens.light, [

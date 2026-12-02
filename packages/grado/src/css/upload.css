@@ -21,8 +21,8 @@
     background-color var(--k5-duration-base);
 }
 .k5-upload__zone[data-dragging='true'] {
-  border-color: var(--k5-primary);
-  background: var(--k5-primary-subtle);
+  border-color: var(--k5-brand);
+  background: var(--k5-brand-subtle);
 }
 .k5-upload__icon {
   display: grid;
@@ -31,7 +31,7 @@
   height: 2.5rem;
   border-radius: 50%;
   background: var(--k5-card);
-  color: var(--k5-primary-text);
+  color: var(--k5-brand-text);
   box-shadow: var(--k5-shadow-raised);
 }
 .k5-upload__icon svg {
@@ -114,11 +114,11 @@
   background: var(--k5-muted);
 }
 .k5-upload__progress::-webkit-progress-value {
-  background: var(--k5-primary);
+  background: var(--k5-brand);
   border-radius: var(--k5-radius-full);
   transition: width var(--k5-duration-slow);
 }
 .k5-upload__progress::-moz-progress-bar {
-  background: var(--k5-primary);
+  background: var(--k5-brand);
   border-radius: var(--k5-radius-full);
 }

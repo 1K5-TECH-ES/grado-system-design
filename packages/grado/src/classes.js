@@ -3,7 +3,7 @@
 
 import { numberFormat } from './intl.js'
 
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'destructive', 'link']
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'soft', 'danger', 'destructive', 'link']
 export const SIZES = ['sm', 'md', 'lg']
 export const BADGE_TONES = ['neutral', 'brand', 'info', 'success', 'warning', 'danger', 'highlight']
 export const CARD_VARIANTS = ['panel', 'alert', 'plain']

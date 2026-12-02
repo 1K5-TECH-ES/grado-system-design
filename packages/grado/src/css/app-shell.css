@@ -30,7 +30,7 @@
   padding: var(--k5-space-2-5) var(--k5-space-4);
   border-radius: var(--k5-radius-control);
   background: var(--k5-card);
-  color: var(--k5-primary-text);
+  color: var(--k5-brand-text);
   font-size: var(--k5-text-ui);
   font-weight: var(--k5-weight-medium);
   box-shadow: var(--k5-shadow-float);
@@ -167,7 +167,7 @@
 .k5-app__sidebar-brand {
   display: none;
   padding: var(--k5-space-1-5) var(--k5-space-5) var(--k5-space-5);
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-app__nav {
   flex: 1;

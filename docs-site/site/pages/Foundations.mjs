@@ -20,8 +20,8 @@ const typeUse = {
   body: 'Texto de interfaz',
   lead: 'Subtítulos, texto destacado',
   heading: 'Títulos de sección',
-  title: 'Título de página, cifras de KPI (serif)',
-  display: 'Cifras protagonistas, portadas (serif)',
+  title: 'Título de página, cifras de KPI',
+  display: 'Cifras protagonistas, portadas',
 }
 const typeSample = {
   caption: 'Actualizado hace 4 min',
@@ -41,11 +41,11 @@ const families = [
     {},
   ],
   [
-    '--k5-font-serif',
-    'Newsreader',
-    'Solo títulos de página, título de diálogo, cifras grandes de KPI y citas. Siempre a peso 400.',
-    'Tu casa produce más de lo que gasta.',
-    { fontFamily: 'var(--k5-font-serif)', fontSize: 'var(--k5-text-heading)', letterSpacing: 'var(--k5-tracking-title)' },
+    '--k5-font-features',
+    'Rasgos de Inter',
+    'a de un piso (cv11) y comillas redondeadas (ss03), en toda la página. Los títulos grandes salen en Inter Display por el eje de tamaño óptico.',
+    '«Tu casa produce más de lo que gasta», dijo Ana.',
+    { fontSize: 'var(--k5-text-heading)', fontWeight: 600, letterSpacing: 'var(--k5-tracking-title)' },
   ],
   [
     '--k5-tracking-caps',
@@ -62,16 +62,17 @@ const families = [
   ],
 ]
 const neutrals = [
-  ['background', 'Fondo', 'Blanco roto cálido de la página'],
+  ['background', 'Fondo', 'Casi blanco de la página, con un punto cálido'],
   ['card', 'Superficie', 'Tarjetas, paneles, menús'],
   ['field', 'Campo', 'Fondo de los campos de formulario'],
-  ['muted', 'Hundido', 'Capa arena: barra lateral, carriles, hover'],
+  ['muted', 'Hundido', 'Gris claro: carriles, hover, badges neutros'],
   ['border', 'Filete', 'Separadores interiores: filas, cabeceras'],
   ['input', 'Anillo de campo', 'Anillo de 1 px de los campos'],
   ['muted-foreground', 'Texto 2', 'Texto secundario, 4,5 : 1 sobre el hundido'],
 ]
 const tones = [
-  ['primary', 'Marca'],
+  ['brand', 'Marca'],
+  ['accent', 'Acento'],
   ['success', 'Éxito'],
   ['warning', 'Aviso'],
   ['destructive', 'Error'],
@@ -79,7 +80,7 @@ const tones = [
 ]
 const elevation = [
   ['card', 'Tarjetas, paneles, tablas sueltas'],
-  ['raised', 'Controles blancos: botón secundario, pestaña activa, chip'],
+  ['raised', 'Controles blancos pequeños: tirador, segmento elegido'],
   ['popover', 'Menús, Popover, Combobox, listas desplegables'],
   ['overlay', 'Diálogos y Drawer'],
   ['float', 'Lo que flota destacado: Toast, píldora flotante'],
@@ -185,7 +186,7 @@ export default function Foundations() {
         id: 'tipografia',
         title: 'Tipografía',
         description:
-          'Dos familias: Inter para la interfaz y Newsreader (`--k5-font-serif`) para los titulares grandes; las dos vienen en `fonts.css`. Siete pasos, cada uno con su interlineado: `--k5-text-*` y `--k5-leading-*`. En Tailwind, `text-caption` … `text-display`. Los titulares van a peso 400 o 500: la jerarquía la dan el tamaño y el tracking negativo. Los nombres antiguos (`text-badge`, `text-label`, `text-nav`, `text-section`) siguen funcionando como alias.',
+          'Una familia: Inter 4 variable, con peso y tamaño óptico, en `fonts.css`. `--k5-font-serif` es un alias obsoleto de `--k5-font-sans` y se retira en 1.0. Siete pasos, cada uno con su interlineado: `--k5-text-*` y `--k5-leading-*`. En Tailwind, `text-caption` … `text-display`. Los titulares van a peso 600: la jerarquía la dan el tamaño, el peso y el tracking negativo. Los nombres antiguos (`text-badge`, `text-label`, `text-nav`, `text-section`) siguen funcionando como alias.',
       },
       h(
         G.Card,
@@ -225,8 +226,10 @@ export default function Foundations() {
                   fontSize: `var(--k5-text-${step})`,
                   lineHeight: `var(--k5-leading-${step})`,
                   ...(['title', 'display'].includes(step)
-                    ? { fontFamily: 'var(--k5-font-serif)', fontWeight: 400, letterSpacing: `var(--k5-tracking-${step})` }
-                    : {}),
+                    ? { fontWeight: 600, letterSpacing: `var(--k5-tracking-${step})` }
+                    : ['heading', 'lead'].includes(step)
+                      ? { fontWeight: 600 }
+                      : {}),
                 },
               },
               typeSample[step],
@@ -241,7 +244,7 @@ export default function Foundations() {
         id: 'color',
         title: 'Escala tonal',
         description:
-          'Neutros cálidos: blanco roto, blanco y arena, sin matiz lila. Cada color de estado tiene cuatro pasos: fondo suave, borde, sólido y texto. Se calculan en el build para el modo claro y el oscuro, y el texto llega siempre a 4,5 : 1 sobre su fondo suave. Cambia el modo arriba para verlos.',
+          'Neutros casi blancos con un punto cálido, como ChatGPT: el color queda para la marca y los estados. El botón principal es la tinta (`--k5-primary`); la berenjena es `--k5-brand`, para enlaces, foco, datos y tintes. Cada color de estado, la marca y el acento tienen cuatro pasos: fondo suave, borde, sólido y texto. Se calculan en el build para el modo claro y el oscuro, y el texto llega siempre a 4,5 : 1 sobre su fondo suave. Cambia el modo arriba para verlos.',
       },
       h(
         G.Table,
@@ -315,7 +318,7 @@ export default function Foundations() {
         id: 'elevacion',
         title: 'Elevación',
         description:
-          'Sombras de anillo en vez de bordes grises: un filete de 1 px al 6–10 % y, cuanto más alto está algo, más sombra difusa. Lo suelto (tarjetas, menús, diálogos) lleva anillo; los filetes interiores, como las filas de una tabla o la cabecera de un panel, siguen siendo `1px solid var(--k5-border)`.',
+          'Casi nada flota: las tarjetas llevan un anillo de 1 px al 7 % y el botón secundario un filete gris. Solo menús, diálogos y avisos flotantes llevan una sombra corta y difusa; los filetes interiores, como las filas de una tabla o la cabecera de un panel, siguen siendo `1px solid var(--k5-border)`.',
       },
       h(
         G.Grid,

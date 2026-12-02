@@ -1,5 +1,5 @@
-/* Cabecera de página (0.10 «Calidez»): antetítulo opcional en mayúsculas pequeñas, como los de
-   telli, título grande en serif a peso 400 (32 px), subtítulo y acciones a la derecha. bar: una fila de 44 px para listados, con el título pequeño en sans. */
+/* Cabecera de página (0.10 «Calma»): antetítulo opcional pequeño en gris, título grande en Inter 600
+   (32 px, Inter Display por el eje óptico), subtítulo y acciones a la derecha. bar: una fila de 44 px para listados, con el título pequeño en sans. */
 .k5-page-header {
   display: flex;
   flex-wrap: wrap;
@@ -16,19 +16,16 @@
 .k5-page-header__eyebrow {
   margin: 0 0 var(--k5-space-2);
   color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
+  font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-medium);
-  letter-spacing: var(--k5-tracking-caps);
-  line-height: var(--k5-leading-caption);
-  text-transform: uppercase;
+  line-height: var(--k5-leading-small);
 }
 .k5-page-header__title {
   margin: 0;
   color: var(--k5-foreground);
-  font-family: var(--k5-font-serif);
   font-size: var(--k5-text-title);
-  font-weight: var(--k5-weight-regular);
-  letter-spacing: var(--k5-tracking-display);
+  font-weight: var(--k5-weight-semibold);
+  letter-spacing: var(--k5-tracking-title);
   line-height: var(--k5-leading-title);
   text-wrap: balance;
 }

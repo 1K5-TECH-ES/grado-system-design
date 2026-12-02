@@ -1,5 +1,5 @@
 /* Casilla de 18 px (radio 5 px) y opción redonda: blancas con anillo, como los campos; marcadas,
-   el color principal con la marca en primary-foreground. Siguen siendo el input nativo: teclado,
+   el color principal (grafito) con la marca en primary-foreground. Siguen siendo el input nativo: teclado,
    formulario y lectores de pantalla no cambian (en alto contraste vuelven a ser las del sistema).
    margin-top: centra el control con la primera línea del texto de la interfaz. */
 .k5-checkbox,

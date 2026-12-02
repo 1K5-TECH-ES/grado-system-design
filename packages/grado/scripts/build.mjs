@@ -31,7 +31,7 @@ function globalBlock() {
     const note = entry.kind === 'tint' ? ' /* calculado */' : ''
     lines.push(`  --k5-${name}: ${toHex(entry.color)};${note}`)
   }
-  lines.push('', '  /* Tipografía: Inter para el texto y Newsreader para titulares (fonts.css), con respaldo del sistema */')
+  lines.push('', '  /* Tipografía: Inter en todo (fonts.css), con respaldo del sistema. font-serif es un alias obsoleto de font-sans */')
   // Los alias de 0.3 (text-badge…) se retiran en 1.0: el comentario dice cuál usar.
   const aliases = tokens.raw.typography.aliases ?? {}
   for (const [name, value] of Object.entries(tokens.typography))
@@ -506,25 +506,19 @@ const FONT_RANGES = {
   'latin-ext':
     'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
 }
-// Inter variable para el texto y Newsreader variable para los titulares en serif (0.10 «Calidez»).
-// Un archivo por fuente y alfabeto con todos los pesos. Pesos normales: medio 500 y semibold 600.
-const FONTS = [
-  ['Inter', 'inter', '100 900'],
-  ['Newsreader', 'newsreader', '200 800'],
-]
+// Inter 4 variable con eje óptico (0.10 «Calma»): un archivo por alfabeto con todos los pesos y
+// el eje opsz (14–32), que el navegador ajusta solo al tamaño: los titulares salen en Inter Display.
 const faces = []
-for (const [family, slug, weights] of FONTS) {
-  for (const [subset, range] of Object.entries(FONT_RANGES)) {
-    const file = `${slug}-${subset}-wght-normal.woff2`
-    readFileSync(`${root}assets/fonts/${file}`) // falla aquí si falta el archivo
-    faces.push(
-      `@font-face {\n  font-family: '${family}';\n  font-style: normal;\n  font-weight: ${weights};\n  font-display: swap;\n  src: url('../assets/fonts/${file}') format('woff2');\n  unicode-range: ${range};\n}`,
-    )
-  }
+for (const [subset, range] of Object.entries(FONT_RANGES)) {
+  const file = `inter-${subset}-opsz-normal.woff2`
+  readFileSync(`${root}assets/fonts/${file}`) // falla aquí si falta el archivo
+  faces.push(
+    `@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 100 900;\n  font-display: swap;\n  src: url('../assets/fonts/${file}') format('woff2');\n  unicode-range: ${range};\n}`,
+  )
 }
 write(
   'fonts.css',
-  `${banner('fonts.css · Inter y Newsreader variables. Licencia SIL OFL 1.1: assets/fonts/OFL.txt y OFL-Newsreader.txt')}\n${faces.join('\n\n')}\n`,
+  `${banner('fonts.css · Inter 4 variable (peso y tamaño óptico). Licencia SIL OFL 1.1: assets/fonts/OFL.txt')}\n${faces.join('\n\n')}\n`,
 )
 
 // ---------- Formato W3C (DTCG), para Tokens Studio y Figma ----------

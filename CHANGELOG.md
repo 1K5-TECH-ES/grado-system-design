@@ -4,7 +4,9 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 
 ## 0.10.0 · sin publicar
 
-0.10, «Calidez». Grado pasa a tener **un único diseño**: el lenguaje visual de telli.com con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Blanco roto cálido, superficies blancas con sombra de anillo en lugar de bordes grises, controles en píldora y titulares grandes en serif. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.
+0.10, «Calma». Grado pasa a tener **un único diseño**: la calma de ChatGPT y el acabado de telli.com, con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Página casi blanca, Inter en todo, botón principal en tinta, controles en píldora, casi nada flota y el color va en tintes suaves. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.
+
+La versión se preparó en tres pasos: «Calidez» (el lenguaje de telli, con serif y blanco roto), un pulido pieza a pieza frente a telli.com y «Calma», que quita la serif, aclara los neutros y suaviza el color. Las secciones de abajo siguen ese orden; donde «Calma» cambia algo anterior, manda «Calma».
 
 ### Al actualizar desde 0.9
 
@@ -14,7 +16,9 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - **`Tabs` sale en píldora por defecto.** El subrayado pasa a `variant="line"` (clase `k5-tabs--line`); `variant="pill"` sigue valiendo y ya no añade clase. Si una pantalla con muchas pestañas usaba el subrayado, pon `variant="line"`.
 - **Tamaños:** texto de la interfaz a 14 px (antes 13) y controles a 28 · 36 · 44 px (antes 24 · 28 · 32). Densidad `compact` 24 · 28 · 32 px y `comfortable` 36 · 44 · 48 px. Las filas de tabla miden 48 px. Revisa las pantallas muy densas: para tablas, `data-k5-density="compact"`.
 - **Pesos:** `--k5-weight-medium` y `--k5-weight-semibold` vuelven a 500 y 600 (en 0.9, `fonts.css` los ponía a 510 y 590).
-- Las capturas de pantalla de las apps van a cambiar en casi todo: el fondo de página ya no es blanco.
+- Las capturas de pantalla de las apps van a cambiar en casi todo.
+- **`--k5-primary` es ahora la tinta** (`#1C1B19`; en oscuro, `#EDECEA`): el botón principal, las casillas, el interruptor y el día elegido del calendario. La berenjena pasa al token nuevo **`--k5-brand`** (con `--k5-brand-foreground`, `-text`, `-subtle` y `-border`). Si tu app pinta con `--k5-primary` algo que debe seguir en berenjena (un logo, un enlace, un gráfico propio), cámbialo a `--k5-brand`; en Tailwind, `bg-primary` → `bg-brand`. Para los botones no hay que hacer nada.
+- **Sin Newsreader.** `fonts.css` solo carga Inter 4 con eje de tamaño óptico; los archivos pasan a `inter-latin-opsz-normal.woff2` e `inter-latin-ext-opsz-normal.woff2`. Si copias `assets/fonts/` a mano (por ejemplo a `public/`), copia los nuevos y borra los de Newsreader. `migrate` avisa de las rutas a los archivos antiguos. `--k5-font-serif` y `font-serif` siguen existiendo como alias obsoletos de la sans y se retiran en 1.0.
 
 ### Fundamentos
 
@@ -62,10 +66,25 @@ Comparado pieza a pieza con capturas y estilos calculados de telli.com:
 - `EmptyState`: título en serif de 24 px a peso normal, como la página 404 de telli (en `compact`, sans).
 - El gris del texto inactivo de telli (60 %) no llega a AA: las pestañas y los pasos inactivos usan `--k5-muted-foreground`.
 
+### «Calma»: Inter, neutros más claros y colores suaves
+
+- **Tipografía:** solo Inter, ahora Inter 4 variable con eje de tamaño óptico (14–32): los títulos grandes salen en Inter Display sin hacer nada. Título de página, de diálogo, cifras de KPI, `EmptyState` y `Heading title`/`display` pasan de serif 400 a Inter 600; `Heading lead` y `heading`, a 600. Tracking de `title` −0,025em y de `display` −0,025em. Token nuevo `--k5-font-features` (a de un piso `cv11` y comillas redondeadas `ss03`), aplicado a `<html>` con la mínima prioridad. `fonts.css` pesa unos 20 KB menos (fuera Newsreader, 94 KB; Inter con eje óptico, 73 KB más).
+- **Neutros:** página `#FCFCFB` (antes `#FCFAF5`), gris `#F3F2EF`, filete `#E9E8E5`, línea de campo `#DEDCD8`, texto `#1C1B19`, secundario `#5E5B56` y terciario `#6B6760`. Menús y popovers en blanco. Barra lateral `#F7F6F4` con la sección activa en `#ECEBE8`. En oscuro, carbón neutro como ChatGPT: fondo `#1E1E1D`, tarjetas `#262625`, texto `#EDECEA`.
+- **Color:** `--k5-primary` es la tinta y la berenjena pasa a `--k5-brand` (ver «Al actualizar»). `brand` y `accent` tienen escala tonal calculada como los estados: `--k5-brand-text`, `-subtle`, `-border` y `--k5-accent-text`, `-subtle`, `-border` (nuevos). La berenjena queda para la marca, el foco, los enlaces, los datos (`Progress`, `Meter`, `Sparkline`, gráficos, `EnergyFlow`, el indicador de `Kpi`) y la fila elegida de `DataTable`.
+- **Sombras:** más cortas y suaves. `--k5-shadow-popover` pierde el brillo interior; `--k5-shadow-card` al 7 %.
+- `Button`: primario en tinta; secundario blanco con filete gris de 1 px, sin sombra; tracking −0,005em. **Variante nueva `soft`** (React, Vue y `buttonClass`): tinte berenjena para acciones de apoyo con algo de marca. `link` en berenjena.
+- `Badge`: cada tono en su tinte suave con el texto oscuro del mismo tono y el punto de color (`brand`, `info`, `success`, `warning`, `danger`; `highlight` en menta). `neutral` sigue en gris.
+- `Alert`: fondo en el tinte suave del tono, sin círculo blanco; icono y título (600) en el texto del tono. En `Toast` el icono conserva su círculo.
+- `Nav` y `AppShell`: filas con radio de 10 px en el color del texto; la activa en gris un paso más oscuro, sin sombra.
+- `Tabs`: la elegida sobre un velo gris, sin contorno. Menús y listas: filas con radio de 10 px.
+- `Field`: etiqueta a peso 500 en el color del texto. `PageHeader`: antetítulo de 13 px sin mayúsculas.
+- `Calendar`: hoy con anillo gris, periodo en gris y extremos en tinta. `Stepper`: pasos hechos en gris, el actual en tinta. `Switch`: el pulgar toma el color del texto del principal (en oscuro, oscuro sobre la pista clara).
+
 ### Web y herramientas
 
 - La web abre con el único diseño: sin selector de tema, solo claro y oscuro. La portada presenta «Calidez»; Fundamentos enseña neutros, sombras de anillo, radios y la serif; Instalación explica un diseño y dos modos.
-- Personalizar genera los tokens con los neutros cálidos (con los colores de marca reproduce el diseño de serie) y ya no ofrece bases.
+- Personalizar genera los tokens con los neutros de «Calma» (con los colores de marca reproduce el diseño de serie) y ya no ofrece bases. El color que eliges es el de marca (`--k5-brand`); el botón principal queda en tinta.
+- La portada presenta «Calma»; Fundamentos e Instalación ya no hablan de serif.
 - Capturas visuales: una por componente en claro y en oscuro (antes, tres temas × dos modos). axe en claro y en oscuro.
 - `migrate`: regla nueva que quita el import de `themes/campo.css` y avisos para `data-k5-theme` y `brandHeader`.
 

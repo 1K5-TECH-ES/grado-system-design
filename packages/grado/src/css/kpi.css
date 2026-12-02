@@ -1,5 +1,5 @@
-/* Indicadores (0.10 «Calidez»): sin caja, cada uno con un filete arriba; el elegido, con la línea
-   en berenjena. La cifra va en serif a peso 400 y es lo más grande; la etiqueta, en gris, y la
+/* Indicadores (0.10 «Calma»): sin caja, cada uno con un filete arriba; el elegido, con la línea
+   en berenjena. La cifra va en Inter 600 con números tabulares y es lo más grande; la etiqueta, en gris, y la
    variación, texto pequeño de color. */
 .k5-kpis {
   display: grid;
@@ -38,7 +38,7 @@ button.k5-kpi:focus-visible {
   position: absolute;
   inset: calc(var(--k5-border-width) * -1) 0 auto;
   height: var(--k5-border-width-strong);
-  background: var(--k5-primary);
+  background: var(--k5-brand);
 }
 .k5-kpi__label {
   overflow: hidden;
@@ -57,20 +57,20 @@ button.k5-kpi:focus-visible {
 .k5-kpi__value {
   overflow: hidden;
   color: var(--k5-foreground);
-  font-family: var(--k5-font-serif);
-  font-size: 2.625rem;
-  font-weight: var(--k5-weight-regular);
+  font-size: 2.25rem;
+  font-weight: var(--k5-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--k5-tracking-display);
   line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* La unidad, en sans pequeña y gris junto a la cifra en serif: «412 kWh». */
+/* La unidad, pequeña y gris junto a la cifra: «412 kWh». */
 .k5-kpi__unit {
+  margin-left: 0.125em;
   color: var(--k5-muted-foreground);
-  font-family: var(--k5-font-sans);
   font-size: var(--k5-text-lead);
+  font-weight: var(--k5-weight-medium);
   letter-spacing: normal;
 }
 /* trend: sparkline decorativa bajo la cifra, del color de la variación. */

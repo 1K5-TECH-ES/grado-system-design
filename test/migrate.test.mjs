@@ -215,3 +215,15 @@ test('0.10: quita el import de themes/campo.css y avisa de data-k5-theme y brand
   // Desde 0.10 no hay nada que cambiar.
   assert.deepEqual(migrateSource('<html data-k5-theme="marca">', { path: 'a.html', from: '0.10' }).warnings, [])
 })
+
+test('0.10: avisa de los archivos de fuente que ya no vienen en el paquete', () => {
+  const css = [
+    "src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');",
+    "src: url('/fonts/newsreader-latin-ext-wght-normal.woff2') format('woff2');",
+    "src: url('/fonts/inter-latin-opsz-normal.woff2') format('woff2');",
+  ].join('\n')
+  assert.deepEqual(migrateSource(css, { path: 'src/fonts.css', from: '0.9' }).warnings, [
+    { rule: 'fontFiles', line: 1 },
+    { rule: 'fontFiles', line: 2 },
+  ])
+})

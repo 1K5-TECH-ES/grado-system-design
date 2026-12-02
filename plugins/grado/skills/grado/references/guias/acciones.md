@@ -6,18 +6,20 @@ Componentes: Button · DropdownMenu · CopyButton · ActionBar · IconButton · 
 
 ## Button
 
-Una acción, una jerarquía clara. Seis variantes para guiar el siguiente paso.
+Una acción, una jerarquía clara. Siete variantes para guiar el siguiente paso.
 
 **Cuándo usarlo**
 
 - Úsalo para acciones que cambian datos o abren algo, como guardar una oferta o crear una instalación.
 - Pon un solo botón primary por zona. El resto, secondary o ghost.
+- Usa soft (tinte berenjena) para una acción de apoyo que conviene destacar sin competir con el primary, como «Añadir batería» en una oferta.
 - Usa danger (texto rojo, sin fondo) para una acción destructiva junto a otras, como eliminar un ticket.
 - Usa destructive (rojo sólido) solo para confirmar el borrado dentro de AlertDialog.
 
 **Qué evitar**
 
 - Para ir a otra página usa un enlace con buttonClass() en lugar de Button.
+- No pongas varios soft juntos: pierde el sentido de destacar uno.
 - No uses destructive en el botón que abre la confirmación: ese es danger («Eliminar»), y destructive el que la confirma dentro del AlertDialog («Eliminar ticket»).
 - Evita textos genéricos como «Aceptar». Nombra la acción, por ejemplo «Enviar oferta».
 - No lo desactives para señalar errores. Deja enviar y muestra el error en Field.

@@ -1,5 +1,5 @@
 // Aplica el modo guardado antes de pintar. El almacenamiento puede estar desactivado.
-// Grado tiene un solo diseño desde 0.10 «Calidez»: solo se elige claro u oscuro. Admite ?modo=dark.
+// Grado tiene un solo diseño desde 0.10 «Calma»: solo se elige claro u oscuro. Admite ?modo=dark.
 ;(() => {
   let mode = 'light'
   try {

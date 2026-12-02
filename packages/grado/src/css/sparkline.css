@@ -7,10 +7,10 @@
   width: 100%;
   min-width: 3rem;
   height: var(--_height);
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-sparkline--brand {
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-sparkline--success {
   color: var(--k5-success);

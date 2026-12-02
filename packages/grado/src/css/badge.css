@@ -1,6 +1,6 @@
-/* Badge en píldora (0.10 «Calidez»): fondo arena neutro y un punto de color de 6 px; el color va en
-   el punto, no en el fondo, para que varias etiquetas juntas no compitan con la acción. La de marca
-   va sobre el tinte berenjena. Con un icono dentro, el icono lleva el color y no hay punto. */
+/* Badge en píldora (0.10 «Calma»): tinte suave del tono con el texto oscuro del mismo tono y un
+   punto de 6 px, como las etiquetas de estado de ChatGPT. neutral va en gris y sin punto. Con un
+   icono dentro, el icono lleva el color y no hay punto. */
 .k5-badge {
   --_c: var(--k5-muted-foreground);
   display: inline-flex;
@@ -10,8 +10,8 @@
   padding: 0 var(--k5-space-2);
   border: 0;
   border-radius: var(--k5-radius-badge);
-  background: var(--k5-muted);
-  color: var(--k5-foreground);
+  background: var(--_bg, var(--k5-muted));
+  color: var(--_text, var(--k5-foreground));
   font-size: var(--k5-text-caption);
   font-weight: var(--k5-weight-medium);
   line-height: var(--k5-leading-caption);
@@ -24,7 +24,7 @@
   flex-shrink: 0;
   color: var(--_text, var(--_c));
 }
-.k5-badge:not(.k5-badge--neutral, .k5-badge--brand, :has(svg))::before {
+.k5-badge:not(.k5-badge--neutral, :has(svg))::before {
   content: '';
   width: 0.375rem;
   height: 0.375rem;
@@ -34,28 +34,33 @@
 }
 
 .k5-badge--brand {
-  --_c: var(--k5-primary);
-  --_text: var(--k5-primary-text);
-  background: var(--k5-primary-subtle);
-  color: var(--k5-primary-text);
+  --_c: var(--k5-brand);
+  --_bg: var(--k5-brand-subtle);
+  --_text: var(--k5-brand-text);
 }
 .k5-badge--info {
   --_c: var(--k5-info);
+  --_bg: var(--k5-info-subtle);
   --_text: var(--k5-info-text);
 }
 .k5-badge--success {
   --_c: var(--k5-success);
+  --_bg: var(--k5-success-subtle);
   --_text: var(--k5-success-text);
 }
 .k5-badge--warning {
   --_c: var(--k5-warning);
+  --_bg: var(--k5-warning-subtle);
   --_text: var(--k5-warning-text);
 }
 .k5-badge--danger {
   --_c: var(--k5-destructive);
+  --_bg: var(--k5-destructive-subtle);
   --_text: var(--k5-destructive-text);
 }
-/* Novedades y destacados: punto menta, el acento de marca. */
+/* Novedades y destacados: tinte menta, el acento de marca. */
 .k5-badge--highlight {
   --_c: var(--k5-accent);
+  --_bg: var(--k5-accent-subtle);
+  --_text: var(--k5-accent-text);
 }

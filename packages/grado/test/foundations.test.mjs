@@ -116,22 +116,23 @@ test('tokens-studio.json trae un tema de Figma por modo, sobre el conjunto globa
     ['Grado · claro', 'Grado · oscuro'],
   )
   for (const theme of data.$themes) assert.equal(theme.selectedTokenSets.global, 'source')
-  assert.equal(data['grado/light'].color.background.$value, '#FCFAF5')
+  assert.equal(data['grado/light'].color.background.$value, '#FCFCFB')
 })
 
 test('fonts.css apunta a archivos que existen en el paquete', () => {
   const fonts = read('fonts.css')
   const urls = [...fonts.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1])
-  assert.equal(urls.length, 4, 'Inter y Newsreader variables en latin y latin-ext')
+  assert.equal(urls.length, 2, 'Inter variable en latin y latin-ext')
   assert.match(fonts, /font-family: 'Inter';\s*font-style: normal;\s*font-weight: 100 900;/)
-  assert.match(fonts, /font-family: 'Newsreader';/)
+  // 0.10 «Calma»: solo Inter, con eje de tamaño óptico.
+  assert.doesNotMatch(fonts, /Newsreader/)
+  for (const url of urls) assert.match(url, /-opsz-normal\.woff2$/)
   // Pesos normales: 0.10 deja atrás los 510 y 590 de 0.9.
   assert.doesNotMatch(fonts, /--k5-weight-medium/)
   for (const url of urls) assert.ok(existsSync(new URL(url, dist)), url)
   assert.ok(existsSync(new URL('../assets/fonts/OFL.txt', dist)), 'la licencia OFL viaja con las fuentes')
-  assert.ok(existsSync(new URL('../assets/fonts/OFL-Newsreader.txt', dist)), 'y la de Newsreader')
   assert.match(tokens.typography['font-sans'], /^Inter, /)
-  assert.match(tokens.typography['font-serif'], /^Newsreader, /)
+  assert.equal(tokens.typography['font-serif'], tokens.typography['font-sans'], 'font-serif es un alias obsoleto de font-sans')
 })
 
 test('tokens.dtcg.json sigue el formato W3C: cada token tiene $type y $value', () => {
@@ -151,7 +152,7 @@ test('tokens.dtcg.json sigue el formato W3C: cada token tiene $type y $value', (
   }
   walk(data, '')
   assert.ok(count > 200, `solo ${count} tokens`)
-  assert.equal(data['grado/light'].color.primary.$value, '#5C068C')
+  assert.equal(data['grado/light'].color.primary.$value, '#1C1B19')
   assert.deepEqual(data.global.ease.emphasized.$value, [0.32, 0.72, 0, 1])
   assert.equal(data.global.z.dropdown.$value, 60)
   assert.equal(data.global.text.display.$value, '3rem')

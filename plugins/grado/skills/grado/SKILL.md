@@ -16,7 +16,7 @@ Esta skill describe **Grado 0.9.0**. Hasta la 1.0, una versión menor (0.8 → 0
 | `@1k5-tech-es/grado-vue` | Los mismos componentes en Vue 3.5+, con las mismas props y el mismo HTML |
 | `@1k5-tech-es/grado-elements` | Web Components (`k5-combobox`, `k5-dialog`, `k5-tabs`, `k5-menu`, `k5-toaster`) para HTML sin framework: PHP, Twig, páginas estáticas |
 
-Un único diseño desde 0.10 («Calidez»), con modo claro y oscuro: blanco roto cálido, superficies blancas con sombra de anillo, controles en píldora de 28 · 36 · 44 px y titulares grandes en serif (Newsreader), con los colores de 1KOMMA5°. Ya no hay temas: `data-k5-theme` no hace nada. Requisitos: Node.js 22 o superior. Tailwind es opcional (3 o 4).
+Un único diseño desde 0.10 («Calma»), con modo claro y oscuro: casi blanco, solo Inter (Inter Display en títulos por el tamaño óptico), botón principal en tinta, controles en píldora de 28 · 36 · 44 px y el color en tintes suaves, con los colores de 1KOMMA5°. La berenjena es `--k5-brand`; `--k5-primary` es la tinta. Ya no hay temas: `data-k5-theme` no hace nada. Requisitos: Node.js 22 o superior. Tailwind es opcional (3 o 4).
 
 ## 1. Sitúate antes de cambiar nada
 

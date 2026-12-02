@@ -24,8 +24,10 @@ export const CONTRAST_PAIRS = [
   ['muted-foreground', 'field', 'Placeholder en un campo'],
   ['card-foreground', 'card', 'Texto en tarjetas'],
   ['popover-foreground', 'popover', 'Texto en menús'],
-  ['primary', 'background', 'Texto o enlace berenjena'],
+  ['primary', 'background', 'Texto en el color principal'],
   ['primary-foreground', 'primary', 'Botón principal'],
+  ['brand', 'background', 'Texto o enlace berenjena'],
+  ['brand-foreground', 'brand', 'Marca sólida'],
   ['secondary-foreground', 'secondary', 'Botón secundario'],
   ['accent-foreground', 'accent', 'Resaltado menta'],
   ['header-foreground', 'header', 'Cabecera'],
@@ -39,6 +41,7 @@ export const CONTRAST_PAIRS = [
   ['info', 'background', 'Texto informativo'],
   ['sidebar-foreground', 'sidebar', 'Navegación lateral'],
   ['sidebar-accent-foreground', 'sidebar-accent', 'Sección activa'],
+  ['tertiary-foreground', 'sidebar-accent', 'Contador en la sección activa'],
   ['sidebar-primary-foreground', 'sidebar-primary', 'Indicador activo'],
 ]
 

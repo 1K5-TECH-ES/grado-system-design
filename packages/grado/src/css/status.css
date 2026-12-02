@@ -34,7 +34,7 @@
   --_c: var(--k5-muted-foreground);
 }
 .k5-status--brand {
-  --_c: var(--k5-primary);
+  --_c: var(--k5-brand);
 }
 .k5-status--info {
   --_c: var(--k5-info);

@@ -1,13 +1,13 @@
 /* Meter (0.10 «Calidez»): valor dentro de un rango conocido. Pista de 6 px en arena con relleno
    redondeado, o segmentos tipo batería. El color solo dice el estado; sin umbrales, berenjena. */
 .k5-meter {
-  --_tone: var(--k5-primary);
+  --_tone: var(--k5-brand);
   display: grid;
   gap: var(--k5-space-1-5);
   min-width: 0;
 }
 .k5-meter--neutral {
-  --_tone: var(--k5-primary);
+  --_tone: var(--k5-brand);
 }
 .k5-meter--good {
   --_tone: var(--k5-success);

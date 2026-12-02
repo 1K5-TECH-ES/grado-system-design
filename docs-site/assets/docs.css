@@ -93,9 +93,8 @@ kbd {
   line-height: 1;
 }
 .docs-brand__name {
-  font-family: var(--k5-font-serif);
   font-size: 1.375rem;
-  font-weight: var(--k5-weight-regular);
+  font-weight: var(--k5-weight-semibold);
   letter-spacing: var(--k5-tracking-title);
 }
 .docs-brand__tag {
@@ -312,7 +311,7 @@ kbd {
   flex-wrap: wrap;
   gap: 4px 14px;
 }
-/* Rasgos del diseño «Calidez» en Inicio: neutros, serif, píldoras y anillos. */
+/* Rasgos del diseño «Calma» en Inicio: neutros, Inter Display, píldoras y colores suaves. */
 .docs-neutrals {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -330,27 +329,12 @@ kbd {
   border-radius: var(--k5-radius);
   box-shadow: var(--k5-shadow-card);
 }
-.docs-serif-sample {
+.docs-display-sample {
   margin: 0;
-  font-family: var(--k5-font-serif);
   font-size: var(--k5-text-heading);
+  font-weight: var(--k5-weight-semibold);
   line-height: var(--k5-leading-heading);
   letter-spacing: var(--k5-tracking-title);
-}
-.docs-rings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.docs-rings span {
-  display: grid;
-  flex: 1 1 4rem;
-  place-items: center;
-  height: 52px;
-  border-radius: var(--k5-radius);
-  background: var(--k5-card);
-  color: var(--k5-muted-foreground);
-  font: var(--k5-text-caption) var(--k5-font-mono);
 }
 
 /* ── Código ───────────────────────────────────────────────────────────── */
@@ -624,9 +608,8 @@ kbd {
   gap: 8px 12px;
 }
 .docs-version {
-  font-family: var(--k5-font-serif);
   font-size: var(--k5-text-title);
-  font-weight: var(--k5-weight-regular);
+  font-weight: var(--k5-weight-semibold);
   letter-spacing: var(--k5-tracking-title);
 }
 .docs-prose {
@@ -745,9 +728,8 @@ kbd {
 }
 .installation-value {
   margin-bottom: 15px;
-  font-family: var(--k5-font-serif);
   font-size: 38px;
-  font-weight: var(--k5-weight-regular);
+  font-weight: var(--k5-weight-semibold);
   letter-spacing: var(--k5-tracking-display);
 }
 .installation-value span {
