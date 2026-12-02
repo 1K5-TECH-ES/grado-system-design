@@ -14,7 +14,7 @@ const KB = 1024
 const LIMITS = {
   // 0.9: de 17 a 19,5 KB por los atajos (shortcut), Status progress, Tabs view, PageHeader bar,
   // los grupos de DataTable, el filtro en partes, RadioGroup card, Select property, los controles
-  // propios (checkbox, radio, campos hundidos), Timeline de actividad y KPI en tira. 0.10 («Calidez»)
+  // propios (checkbox, radio, campos hundidos), Timeline de actividad y KPI en tira. 0.10 («Jornada»)
   // quita la cabecera de 0.8 y las reglas de Marca y Campo: 18 KB.
   'grado.min.css': 19.5 * KB,
   'tokens.css': 4 * KB,

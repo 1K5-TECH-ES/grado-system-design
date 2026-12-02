@@ -1,4 +1,4 @@
-/* Pasos (0.10 «Calidez»), como el formulario de citas de telli: en fila, cada paso con su número
+/* Pasos (0.10), como el formulario de citas de telli: en fila, cada paso con su número
    en un círculo de 18 px y un guion corto entre pasos. El actual, círculo berenjena y texto en
    peso medio; los hechos, un check sobre berenjena suave; los pendientes, en gris. */
 .k5-stepper {
@@ -82,8 +82,8 @@ button.k5-stepper__control:hover:not(:disabled) {
   line-height: var(--k5-leading-caption);
 }
 .k5-stepper__item[data-complete='true'] .k5-stepper__number {
-  background: var(--k5-primary-subtle);
-  color: var(--k5-primary-text);
+  background: var(--k5-muted);
+  color: var(--k5-foreground);
 }
 .k5-stepper__item[aria-current='step'] .k5-stepper__control {
   color: var(--k5-foreground);

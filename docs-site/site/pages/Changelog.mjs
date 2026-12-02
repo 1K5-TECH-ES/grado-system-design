@@ -18,7 +18,7 @@ export default function Changelog() {
   const { intro, versions } = useSite().data.changelog
   return h(
     Page,
-    { title: 'Cambios', subtitle: intro },
+    { eyebrow: 'Proyecto', title: 'Cambios', subtitle: intro },
     h(
       'div',
       { className: 'docs-changelog' },

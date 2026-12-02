@@ -6,7 +6,7 @@ import { footer, NoteCard, Section } from '../ui.mjs'
 const notes = [
   [
     'Un solo diseño',
-    'Tu tema cambia el principal, el acento y la fuente. Los neutros cálidos, las sombras de anillo y los controles en píldora son siempre los de Grado.',
+    'Tu tema cambia el color de marca, el acento y la fuente. El lienzo gris claro, el botón principal en tinta, los filetes y los estados son siempre los de Grado.',
   ],
   [
     'Integración reversible',
@@ -14,11 +14,11 @@ const notes = [
   ],
   [
     'Escala tonal recalculada',
-    'Los tintes, bordes y textos de color (`--k5-primary-subtle`, `-border`, `-text`) salen de tu principal: los badges y avisos de marca siguen llegando al contraste.',
+    'Los tintes, bordes y textos de color (`--k5-brand-subtle`, `-border`, `-text`) salen de tu color de marca: los badges, enlaces y avisos de marca siguen llegando al contraste.',
   ],
   [
     'Contraste comprobado',
-    'El panel revisa las combinaciones que más se ven, en claro y en oscuro: todo el texto a 4,5 : 1. «Alto contraste» lleva el botón principal a 7 : 1. Revisa también estados y gráficos dentro de tu producto.',
+    'El panel revisa las combinaciones que más se ven, en claro y en oscuro: todo el texto a 4,5 : 1. «Alto contraste» lleva el color de marca a 7 : 1 sobre blanco. Revisa también estados y gráficos dentro de tu producto.',
   ],
   [
     'Densidad',

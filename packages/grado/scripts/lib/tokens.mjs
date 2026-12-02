@@ -24,8 +24,10 @@ export const CONTRAST_PAIRS = [
   ['muted-foreground', 'field', 'Placeholder en un campo'],
   ['card-foreground', 'card', 'Texto en tarjetas'],
   ['popover-foreground', 'popover', 'Texto en menús'],
-  ['primary', 'background', 'Texto o enlace berenjena'],
+  ['primary', 'background', 'Texto en el color principal'],
   ['primary-foreground', 'primary', 'Botón principal'],
+  ['brand', 'background', 'Texto o enlace berenjena'],
+  ['brand-foreground', 'brand', 'Marca sólida'],
   ['secondary-foreground', 'secondary', 'Botón secundario'],
   ['accent-foreground', 'accent', 'Resaltado menta'],
   ['header-foreground', 'header', 'Cabecera'],
@@ -39,6 +41,7 @@ export const CONTRAST_PAIRS = [
   ['info', 'background', 'Texto informativo'],
   ['sidebar-foreground', 'sidebar', 'Navegación lateral'],
   ['sidebar-accent-foreground', 'sidebar-accent', 'Sección activa'],
+  ['tertiary-foreground', 'sidebar-accent', 'Contador en la sección activa'],
   ['sidebar-primary-foreground', 'sidebar-primary', 'Indicador activo'],
 ]
 
@@ -200,7 +203,7 @@ export function flattenTypography(typography) {
 
 /**
  * Escalas iguales en todos los temas: espaciado, movimiento, capas, puntos de corte,
- * iconos, contenedores, bordes, opacidad y densidad.
+ * iconos, contenedores, bordes, opacidad, estados y densidad.
  * Devuelve nombre de token → valor CSS, en el orden del JSON.
  */
 function globalScales(raw) {
@@ -222,6 +225,7 @@ function globalScales(raw) {
     container: { ...raw.container.values },
     border: { ...raw.border.values },
     opacity: { ...raw.opacity.values },
+    state: { ...(raw.state?.values ?? {}) },
     density: structuredClone(density),
   }
 }

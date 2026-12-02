@@ -1,4 +1,4 @@
-/* Paleta de comandos (⌘K): un diálogo con buscador y resultados agrupados (0.10 «Calidez»).
+/* Paleta de comandos (⌘K): un diálogo con buscador y resultados agrupados (0.10).
    Va arriba, no centrado, para que la lista crezca hacia abajo sin mover el buscador. Grupos
    con antetítulo en mayúsculas y resultado activo en arena con radio de 8 px. */
 .k5-dialog.k5-command {
@@ -17,7 +17,7 @@
   align-items: center;
   gap: var(--k5-space-2);
   padding: 0 var(--k5-space-4);
-  border-bottom: 1px dashed var(--k5-border);
+  border-bottom: 1px solid var(--k5-border);
 }
 .k5-command__search > svg {
   width: 1rem;
@@ -72,8 +72,6 @@
   color: var(--k5-tertiary-foreground);
   font-size: var(--k5-text-caption);
   font-weight: var(--k5-weight-medium);
-  letter-spacing: var(--k5-tracking-caps);
-  text-transform: uppercase;
 }
 .k5-command__item {
   display: flex;
@@ -93,7 +91,7 @@
   stroke-width: 1.5;
 }
 .k5-command__item[data-active='true'] {
-  background: var(--k5-muted);
+  background: var(--k5-state-selected);
   color: var(--k5-card-foreground);
 }
 .k5-command__item[data-active='true'] > svg {
@@ -124,7 +122,7 @@
   align-items: center;
   height: 2.125rem;
   padding: 0 var(--k5-space-3-5);
-  border-top: 1px dashed var(--k5-border);
+  border-top: 1px solid var(--k5-border);
   color: var(--k5-tertiary-foreground);
   font-size: var(--k5-text-caption);
 }

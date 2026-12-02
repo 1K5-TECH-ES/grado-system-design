@@ -1,25 +1,16 @@
-/* Esqueleto de carga (0.10 «Calidez»): forma del contenido en arena con un brillo suave que la
-   recorre cada 1,6 s. */
-@keyframes k5-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
+/* Esqueleto de carga (0.10 «Jornada»): forma del contenido en gris hundido con un pulso lento de
+   2 s, sin brillo que cruce: en una jornada larga, lo que se mueve solo cansa. */
+@keyframes k5-pulse {
+  50% {
+    opacity: 0.55;
   }
 }
 .k5-skeleton {
   display: block;
   min-height: 0.5rem;
   border-radius: var(--k5-radius-sm);
-  background: linear-gradient(
-      90deg,
-      var(--k5-muted) 0%,
-      color-mix(in srgb, var(--k5-foreground) 6%, var(--k5-muted)) 50%,
-      var(--k5-muted) 100%
-    )
-    0 0 / 200% 100%;
-  animation: k5-shimmer 1.6s ease-in-out infinite;
+  background: var(--k5-muted);
+  animation: k5-pulse 2s ease-in-out infinite;
 }
 .k5-skeleton--circle {
   border-radius: 50%;

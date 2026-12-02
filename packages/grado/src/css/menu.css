@@ -1,6 +1,6 @@
-/* Menú desplegable, lista del combobox y tooltip (0.10 «Calidez»): superficie blanca con sombra
-   de popover en vez de borde, radio de 12 px y filas de 34 px con radio de 8 px; la fila
-   resaltada va en arena. El tooltip es una etiqueta oscura y pequeña. */
+/* Menú desplegable, lista del combobox y tooltip (0.10 «Jornada»): superficie blanca con sombra
+   de popover corta en vez de borde, radio de 12 px y filas de 32 px con radio de 8 px; la fila
+   resaltada lleva el estado elegido. El tooltip es una etiqueta oscura de radio 6. */
 @keyframes k5-pop-in {
   from {
     opacity: 0;
@@ -72,7 +72,7 @@
 }
 .k5-menu__item:focus,
 .k5-combobox__option[data-active='true'] {
-  background: var(--k5-muted);
+  background: var(--k5-state-selected);
   color: var(--k5-popover-foreground);
 }
 .k5-menu__item svg,
@@ -102,7 +102,7 @@
 .k5-menu__separator {
   height: 0;
   margin: var(--k5-space-1-5) var(--k5-space-1);
-  border-top: 1px dashed var(--k5-border);
+  border-top: 1px solid var(--k5-border);
 }
 
 /* Combobox: un Input con la flecha del Select. */
@@ -160,7 +160,7 @@
   width: max-content;
   max-width: min(16rem, calc(100vw - 2rem));
   padding: var(--k5-space-1) var(--k5-space-2);
-  border-radius: var(--k5-radius-sm);
+  border-radius: var(--k5-radius-xs);
   background: var(--k5-foreground);
   color: var(--k5-background);
   box-shadow: var(--k5-shadow-float);

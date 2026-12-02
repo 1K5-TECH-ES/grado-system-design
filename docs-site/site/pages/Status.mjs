@@ -34,6 +34,7 @@ export default function Status() {
   return h(
     Page,
     {
+      eyebrow: 'Proyecto',
       title: 'Estado',
       subtitle:
         'Qué está probado de cada componente y qué versión usa cada aplicación. Se genera con la web a partir de los tests del repositorio.',

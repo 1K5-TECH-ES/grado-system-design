@@ -56,8 +56,9 @@ test('tipografía y contenedores con los tokens de la escala', () => {
       rule(`.k5-text--${size}`),
       new RegExp(`font-size: var\\(--k5-text-${size}\\);\\s*line-height: var\\(--k5-leading-${size}\\);`),
     )
-  for (const tone of ['primary', 'success', 'warning', 'info'])
-    assert.match(rule(`.k5-text--${tone}`), new RegExp(`var\\(--k5-${tone}-text\\)`))
+  for (const tone of ['success', 'warning', 'info']) assert.match(rule(`.k5-text--${tone}`), new RegExp(`var\\(--k5-${tone}-text\\)`))
+  // 0.10 «Calma»: primary es la tinta; el tono primary del texto sigue en berenjena (brand).
+  assert.match(rule('.k5-text--primary'), /var\(--k5-brand-text\)/)
   assert.match(rule('.k5-text--danger'), /var\(--k5-destructive-text\)/)
   assert.match(rule('.k5-heading--title'), /letter-spacing: var\(--k5-tracking-title\)/)
   assert.match(rule('.k5-heading--display'), /letter-spacing: var\(--k5-tracking-display\)/)

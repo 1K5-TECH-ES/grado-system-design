@@ -12,11 +12,13 @@ export const guidelines = {
     use: [
       'Úsalo para acciones que cambian datos o abren algo, como guardar una oferta o crear una instalación.',
       'Pon un solo botón primary por zona. El resto, secondary o ghost.',
+      'Usa soft (tinte berenjena) para una acción de apoyo que conviene destacar sin competir con el primary, como «Añadir batería» en una oferta.',
       'Usa danger (texto rojo, sin fondo) para una acción destructiva junto a otras, como eliminar un ticket.',
       'Usa destructive (rojo sólido) solo para confirmar el borrado dentro de AlertDialog.',
     ],
     avoid: [
       'Para ir a otra página usa un enlace con buttonClass() en lugar de Button.',
+      'No pongas varios soft juntos: pierde el sentido de destacar uno.',
       'No uses destructive en el botón que abre la confirmación: ese es danger («Eliminar»), y destructive el que la confirma dentro del AlertDialog («Eliminar ticket»).',
       'Evita textos genéricos como «Aceptar». Nombra la acción, por ejemplo «Enviar oferta».',
       'No lo desactives para señalar errores. Deja enviar y muestra el error en Field.',
@@ -238,7 +240,7 @@ export const guidelines = {
     use: [
       'Úsalo para vistas de un mismo objeto, como Resumen y Documentos de una instalación.',
       'Usa etiquetas cortas, de una o dos palabras.',
-      'La píldora es la de serie; con más de cuatro o cinco pestañas, usa variant="line".',
+      'El subrayado es el de serie; usa variant="pill" cuando las pestañas filtran una lista y variant="view" para cambiar de vista.',
     ],
     avoid: [
       'Para los pasos de un proceso usa Stepper.',

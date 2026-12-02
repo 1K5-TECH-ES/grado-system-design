@@ -21,11 +21,12 @@ export const components = [
     id: 'button',
     name: 'Button',
     category: 'Acciones',
-    description: 'Una acción, una jerarquía clara. Seis variantes para guiar el siguiente paso.',
+    description: 'Una acción, una jerarquía clara. Siete variantes para guiar el siguiente paso.',
     preview: row(
       h(G.Button, { icon: plus }, 'Nueva instalación'),
       h(G.Button, { variant: 'secondary' }, 'Exportar'),
       h(G.Button, { variant: 'ghost' }, 'Cancelar'),
+      h(G.Button, { variant: 'soft', icon: plus }, 'Añadir batería'),
       h(G.Button, { variant: 'danger' }, 'Eliminar'),
       h(G.Button, { variant: 'link' }, 'Ver detalle'),
       h(G.Button, { loading: true }, 'Guardando'),
@@ -35,6 +36,7 @@ export const components = [
 
 <Button onClick={guardar}>Guardar cambios</Button>
 <Button variant="secondary">Cancelar</Button>
+<Button variant="soft">Añadir batería</Button>
 <Button variant="danger">Eliminar</Button>
 <Button loading>Guardando</Button>`,
     vue: `<script setup>
@@ -45,11 +47,12 @@ const emit = defineEmits(['guardar']);
 <template>
   <Button @click="emit('guardar')">Guardar cambios</Button>
   <Button variant="secondary">Cancelar</Button>
+  <Button variant="soft">Añadir batería</Button>
   <Button variant="danger">Eliminar</Button>
   <Button loading>Guardando</Button>
 </template>`,
     props: [
-      ['variant', 'primary · secondary · ghost · danger · destructive · link', 'primary'],
+      ['variant', 'primary · secondary · ghost · soft · danger · destructive · link', 'primary'],
       ['size', 'sm · md · lg', 'md'],
       ['loading / disabled', 'boolean', 'false'],
       ['icon / iconOnly / block', 'Componente de icono / boolean / boolean', '—'],

@@ -1,9 +1,9 @@
-/* Botón de solo icono (0.10 «Calidez»): redondo, con el radio de píldora de Button; el secundario
-   es blanco con anillo y el ghost transparente. Conmutado (aria-pressed="true"): fondo arena sin
-   anillo, con el icono en el color del texto (un solo acento por vista). */
+/* Botón de solo icono (0.10 «Jornada»): cuadrado con el radio de 10 de los campos, para alinear con
+   ellos en barras de herramientas; el secundario lleva filete y el ghost es transparente. Conmutado
+   (aria-pressed="true"): estado elegido, con el icono en el color del texto. */
 .k5-btn--icon[aria-pressed='true'],
 .k5-btn--icon[aria-pressed='true']:hover {
-  background: var(--k5-muted);
+  background: var(--k5-state-selected);
   box-shadow: none;
   color: var(--k5-foreground);
 }

@@ -1,4 +1,4 @@
-/* Donut (0.10 «Calidez»): anillo en SVG sobre una pista arena, un círculo por porción
+/* Donut (0.10): anillo en SVG sobre una pista arena, un círculo por porción
    (pathLength = 100). La cifra del centro y la leyenda, con puntos, son HTML. Colores chart-1 … 5. */
 .k5-donut {
   --_size: 8rem;

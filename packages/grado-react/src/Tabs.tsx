@@ -18,12 +18,12 @@ export interface TabsProps {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  /** pill (por defecto): píldoras sobre un carril arena. line: subrayado, para fichas con muchas pestañas. view: pastillas pequeñas para cambiar de vista una lista. */
+  /** line (por defecto): subrayado de 2 px en tinta, para navegar entre secciones. pill: píldoras sueltas, para filtrar. view: pastillas pequeñas para cambiar de vista una lista. */
   variant?: 'line' | 'pill' | 'view'
   className?: string
 }
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
-  { items, label, value, defaultValue, onValueChange, variant = 'pill', className },
+  { items, label, value, defaultValue, onValueChange, variant = 'line', className },
   ref,
 ) {
   const [selected, select] = useValue(value, defaultValue ?? items.find((item) => !item.disabled)?.value ?? '', onValueChange),

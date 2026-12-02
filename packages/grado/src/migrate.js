@@ -18,6 +18,8 @@ const LOCALE = /locale\s*[=:]\s*\{?\s*["'`]?\s*["'`](de|en)(?:-[A-Z]{2})?["'`]/g
 const CAMPO_IMPORT = /^[ \t]*(?:@import\s+(?:url\()?|import\s+)["'`][^"'`\n]*grado\/(?:dist\/)?themes\/campo\.css["'`]\)?[^\n]*\n?/gm
 const THEME_ATTR = /data-k5-theme|dataset\.k5Theme/g
 const BRAND_HEADER = /(?<![\w-])brand-?header(?![\w-])/gi
+// 0.10 «Calma»: fonts.css solo trae Inter con eje óptico; los archivos de antes ya no existen.
+const FONT_FILES = /(?:inter-latin(?:-ext)?-wght-normal|newsreader-latin(?:-ext)?-wght-normal)\.woff2/g
 
 export const RULES = {
   scope: '@1k5/… → @1k5-tech-es/…',
@@ -41,6 +43,8 @@ export const WARNINGS = {
     "Grado 1.0 solo traerá los textos en español. Importa los alemanes y pásalos: import de from '@1k5-tech-es/grado/messages/de' y messages={de} (Vue: messages: de).",
   theme: 'Desde 0.10 Grado tiene un único diseño: data-k5-theme (consola, marca o campo) ya no hace nada. Quita el atributo.',
   brandHeader: 'AppShell ya no tiene brandHeader (0.10): la cabecera berenjena se retiró. Quita la prop.',
+  fontFiles:
+    'Este archivo apunta a una fuente que ya no viene en el paquete (0.10): Newsreader se retiró e Inter pasa a inter-latin-opsz-normal.woff2 e inter-latin-ext-opsz-normal.woff2. Importa fonts.css o copia los archivos nuevos.',
   messagesEn:
     "Grado 1.0 solo traerá los textos en español. Importa los ingleses y pásalos: import en from '@1k5-tech-es/grado/messages/en' y messages={en} (Vue: messages: en).",
 }
@@ -113,6 +117,7 @@ export function migrateSource(text, { path = '', from = '0.1' } = {}) {
     for (const [rule, pattern] of [
       ['theme', THEME_ATTR],
       ['brandHeader', BRAND_HEADER],
+      ['fontFiles', FONT_FILES],
     ]) {
       pattern.lastIndex = 0
       for (const match of next.matchAll(pattern)) warnings.push({ rule, line: lineOf(next, match.index) })

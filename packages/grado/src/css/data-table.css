@@ -1,4 +1,4 @@
-/* Tabla de datos (0.10 «Calidez»): Table con orden, selección, acciones y paginación. La fila
+/* Tabla de datos (0.10 «Jornada»): Table con orden, selección, acciones y paginación. La fila
    elegida va sobre el tinte berenjena; los grupos, con una fila de título sobre arena. */
 .k5-data-table {
   display: grid;
@@ -29,7 +29,7 @@
     color var(--k5-duration-fast);
 }
 .k5-data-table__sort:hover:not(:disabled) {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
   color: var(--k5-foreground);
 }
 .k5-data-table__sort:focus-visible {
@@ -66,7 +66,7 @@ th[aria-sort] .k5-data-table__sort {
   white-space: nowrap;
 }
 .k5-table tr[data-selected='true'] td {
-  background: var(--k5-primary-subtle);
+  background: var(--k5-state-selected);
 }
 .k5-data-table__empty {
   padding: var(--k5-space-10) var(--k5-space-4) !important;
@@ -110,7 +110,7 @@ th[aria-sort] .k5-data-table__sort {
   position: sticky;
   z-index: var(--k5-z-sticky);
   top: 0;
-  background: var(--k5-card);
+  background: var(--k5-muted);
 }
 /* Filas virtuales: dos filas vacías guardan el alto de las que no se pintan. */
 .k5-data-table__spacer td {
@@ -126,7 +126,7 @@ th[aria-sort] .k5-data-table__sort {
   font-weight: var(--k5-weight-medium);
 }
 .k5-table .k5-data-table__group + .k5-data-table__group .k5-data-table__group-row th {
-  border-top: 1px dashed var(--k5-border);
+  border-top: 1px solid var(--k5-border);
 }
 .k5-data-table__group-toggle {
   display: flex;

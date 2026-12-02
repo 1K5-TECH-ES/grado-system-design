@@ -32,7 +32,7 @@
     color var(--k5-duration-fast);
 }
 .k5-input-action:hover:not(:disabled) {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
   color: var(--k5-foreground);
 }
 .k5-input-action:focus-visible {

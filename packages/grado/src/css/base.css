@@ -1,3 +1,8 @@
+/* Rasgos de Inter (a de un piso, comillas redondeadas) para toda la página, con la mínima prioridad. */
+:where(html) {
+  font-feature-settings: var(--k5-font-features);
+}
+
 /* Utilidades mínimas que usan los componentes. */
 .k5-sr-only {
   position: absolute;

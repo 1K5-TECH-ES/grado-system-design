@@ -1,5 +1,5 @@
-/* Navegación lateral (0.10 «Calidez»): elementos en píldora sobre la arena; el activo es una
-   píldora blanca con sombra de anillo. El activo se marca con aria-current="page", que ya
+/* Navegación lateral (0.10 «Jornada»): filas de 32 px con radio de 8 sobre el lienzo; el activo, en
+   un gris un paso más oscuro, peso 500 y sin sombra. Títulos de grupo en 12 px, sin mayúsculas. El activo se marca con aria-current="page", que ya
    ponen RouterLink (Vue) y NavLink (React); la prop active lo fuerza. */
 .k5-nav,
 .k5-nav__section {
@@ -15,11 +15,9 @@
   margin: 0;
   padding: var(--k5-space-2) var(--k5-space-2-5) var(--k5-space-1);
   color: var(--k5-tertiary-foreground);
-  font-size: 0.6875rem;
+  font-size: var(--k5-text-caption);
   font-weight: var(--k5-weight-medium);
-  letter-spacing: var(--k5-tracking-caps);
   line-height: var(--k5-leading-caption);
-  text-transform: uppercase;
 }
 
 .k5-nav-item {
@@ -28,12 +26,12 @@
   align-items: center;
   gap: var(--k5-space-2-5);
   width: 100%;
-  min-height: 2.125rem;
+  min-height: 2rem;
   padding: var(--k5-space-1) var(--k5-space-2-5);
   border: 0;
-  border-radius: var(--k5-radius-control);
+  border-radius: var(--k5-radius-sm);
   background: none;
-  color: var(--k5-muted-foreground);
+  color: var(--k5-sidebar-foreground);
   font-family: inherit;
   font-size: var(--k5-text-ui);
   font-weight: var(--k5-weight-regular);
@@ -64,7 +62,7 @@
 .k5-nav-item[data-active='true'] {
   background: var(--k5-sidebar-accent);
   color: var(--k5-sidebar-accent-foreground);
-  box-shadow: var(--k5-shadow-raised);
+  font-weight: var(--k5-weight-medium);
 }
 .k5-nav-item__label {
   flex: 1;

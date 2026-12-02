@@ -1,4 +1,4 @@
-/* BatteryLevel (0.10 «Calidez»): carga de la batería de casa, cifra a peso medium y relleno
+/* BatteryLevel (0.10): carga de la batería de casa, cifra a peso medium y relleno
    redondeado: verde, ámbar por debajo del 25 % y rojo por debajo del 10 %. El estado (cargando,
    descargando, en reposo) va con un punto de 6 px y texto. */
 .k5-battery {

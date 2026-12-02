@@ -1,4 +1,4 @@
-/* Armazón de aplicación (0.10 «Calidez»): cabecera, aviso (Banner), barra lateral y contenido.
+/* Armazón de aplicación (0.10): cabecera, aviso (Banner), barra lateral y contenido.
    Cabecera y barra lateral sobre el fondo arena (--k5-sidebar), sin bordes; el contenido va en
    un panel blanco con sombra de anillo, separado 8 px de los bordes de la ventana.
    Móvil (< 768 px): la barra lateral se abre como cajón desde el botón de menú. */
@@ -30,7 +30,7 @@
   padding: var(--k5-space-2-5) var(--k5-space-4);
   border-radius: var(--k5-radius-control);
   background: var(--k5-card);
-  color: var(--k5-primary-text);
+  color: var(--k5-brand-text);
   font-size: var(--k5-text-ui);
   font-weight: var(--k5-weight-medium);
   box-shadow: var(--k5-shadow-float);
@@ -112,7 +112,7 @@
   height: var(--k5-control-h);
   padding: 0 var(--k5-space-3-5);
   border: 0;
-  border-radius: var(--k5-radius-control);
+  border-radius: var(--k5-radius-field);
   background: var(--k5-field);
   color: var(--k5-muted-foreground);
   font-family: inherit;
@@ -167,7 +167,7 @@
 .k5-app__sidebar-brand {
   display: none;
   padding: var(--k5-space-1-5) var(--k5-space-5) var(--k5-space-5);
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-app__nav {
   flex: 1;

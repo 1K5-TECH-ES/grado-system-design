@@ -1,4 +1,4 @@
-/* EnergyFlow (0.10 «Calidez»): placas arriba, red a la izquierda, casa a la derecha y batería
+/* EnergyFlow (0.10): placas arriba, red a la izquierda, casa a la derecha y batería
    abajo, con el inversor en el centro, todos en círculos sobre arena. Las líneas llevan una flecha
    con el sentido y un trazo discontinuo que avanza; sin flujo, el filete queda quieto y sin flecha. */
 .k5-energy {
@@ -83,8 +83,8 @@
   grid-area: hub;
   align-self: start;
   justify-self: center;
-  background: var(--k5-primary-subtle);
-  color: var(--k5-primary-text);
+  background: var(--k5-brand-subtle);
+  color: var(--k5-brand-text);
 }
 .k5-energy__name,
 .k5-energy__state,
@@ -111,7 +111,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-energy__line::before {
   content: '';
@@ -170,8 +170,8 @@
   height: var(--k5-icon-md);
   padding: var(--k5-space-0-5);
   border-radius: var(--k5-radius-full);
-  background: var(--k5-primary);
-  color: var(--k5-primary-foreground);
+  background: var(--k5-brand);
+  color: var(--k5-brand-foreground);
 }
 .k5-energy__line--down .k5-energy__arrow {
   transform: rotate(90deg);

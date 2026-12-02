@@ -1,4 +1,4 @@
-/* Sparkline (0.10 «Calidez»): línea de tendencia fina, sin ejes, con un relleno muy tenue. El SVG
+/* Sparkline (0.10): línea de tendencia fina, sin ejes, con un relleno muy tenue. El SVG
    se estira al ancho disponible y el trazo mantiene su grosor; el punto final es HTML. */
 .k5-sparkline {
   --_height: 2rem;
@@ -7,10 +7,10 @@
   width: 100%;
   min-width: 3rem;
   height: var(--_height);
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-sparkline--brand {
-  color: var(--k5-primary);
+  color: var(--k5-brand);
 }
 .k5-sparkline--success {
   color: var(--k5-success);

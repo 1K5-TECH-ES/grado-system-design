@@ -43,12 +43,18 @@ test('la paleta de marca en su variante Fiel reproduce el diseño de Grado', () 
   assert.equal(palette.id, 'marca')
   assert.equal(variant.id, 'F')
   assert.ok(Object.keys(gradoLight).length > 40 && Object.keys(gradoDark).length > 40, 'tokens.css tiene el diseño grado')
-  // En claro, cada token del tema es exactamente el de Grado: blanco roto, arena, tarjetas y campos blancos.
+  // En claro, cada token del tema es exactamente el de Grado: casi blanco, grises cálidos, tarjetas, menús y campos blancos.
   for (const [name, value] of Object.entries(tokens.light)) if (gradoLight[name]) assert.equal(value, gradoLight[name], `claro · ${name}`)
-  for (const [name, value] of Object.entries({ background: '#FCFAF5', muted: '#F1EFE9', border: '#E9E4DD', input: '#DDD7CF' }))
+  for (const [name, value] of Object.entries({
+    background: '#F7F7F5',
+    muted: '#F1F0EE',
+    border: '#ECEBE8',
+    input: '#DCDAD6',
+    primary: '#1F1E1C',
+    brand: '#5C068C',
+  }))
     assert.equal(tokens.light[name], value, name)
-  for (const name of ['card', 'field']) assert.equal(tokens.light[name], '#FFFFFF', name)
-  assert.equal(tokens.light.popover, '#FCFAF5', 'menús en el blanco roto de la página')
+  for (const name of ['card', 'field', 'popover']) assert.equal(tokens.light[name], '#FFFFFF', name)
   // En oscuro, los neutros son los de Grado y el principal y el acento quedan a un paso de redondeo.
   for (const [name, value] of Object.entries(tokens.dark))
     if (gradoDark[name]) assert.ok(near(value, gradoDark[name]), `oscuro · ${name}: ${value} frente a ${gradoDark[name]}`)
@@ -171,7 +177,7 @@ test('el panel de contraste revisa el modo claro y, si el tema lo incluye, el os
   // Un principal propio que no llega con ningún texto encima: el panel lo marca como fallo.
   const coral = resolveTheme({ primary: '#E5484D' })
   assert.deepEqual(failing({ primary: '#E5484D', accent: coral.palettes[0].accent, dark: true }), [
-    'light · Texto del botón principal · fail',
+    'light · Texto sobre el color de marca · fail',
   ])
 })
 
@@ -254,15 +260,17 @@ test('las fuentes tienen nombre, pila, paquete y hoja de Google Fonts; Inter coi
 test('el CSS del tema define cada token con y sin prefijo', () => {
   const theme = resolveTheme({ primary: '#1D4ED8', accent: '#F5B000', dark: true })
   const css = themeCss(theme)
-  assert.match(css, /--k5-primary: #1D4ED8;\n {2}--primary: #1D4ED8;/)
+  // 0.10 «Calma»: el color elegido es la marca; el botón principal es la tinta, como en Grado.
+  assert.match(css, /--k5-brand: #1D4ED8;\n {2}--brand: #1D4ED8;/)
+  assert.match(css, /--k5-primary: #1F1E1C;\n {2}--primary: #1F1E1C;/)
   assert.match(css, /--k5-radius: 0\.75rem;/)
   assert.match(css, /^:root \{$/m)
   assert.doesNotMatch(css, /data-k5-theme/)
-  assert.match(css, /Principal #1D4ED8 · Paleta «Personalizada», acento #F5B000 · Variante «Fiel»/)
+  assert.match(css, /Marca #1D4ED8 · Paleta «Personalizada», acento #F5B000 · Variante «Fiel»/)
   // El oscuro usa los selectores de tokens.css y no se imprime.
   assert.match(css, /@media not print \{\n {2}\.dark,\n {2}\[data-theme="dark"\] \{/)
   assert.doesNotMatch(themeCss(resolveTheme({ dark: false })), /\.dark/)
-  assert.match(themeCss(theme, { styles: 'tailwind3' }), /--k5-primary: #1D4ED8;\n {2}--primary: [\d.]+ [\d.]+% [\d.]+%;/)
+  assert.match(themeCss(theme, { styles: 'tailwind3' }), /--k5-brand: #1D4ED8;\n {2}--brand: [\d.]+ [\d.]+% [\d.]+%;/)
   assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length)
 })
 
@@ -324,22 +332,22 @@ test('los pasos de instalación cargan la fuente elegida', () => {
     for (const step of installSteps(system, { framework })) assert.doesNotMatch(step.code ?? '', /fontsource|fonts\.googleapis/)
 })
 
-test('el tema recalcula la escala tonal del principal: tinte, borde y texto', () => {
+test('el tema recalcula la escala tonal de la marca: tinte, borde y texto', () => {
   const theme = resolveTheme({ primary: '#1D4ED8', accent: '#F5B000', dark: true })
   for (const mode of ['light', 'dark']) {
     const c = theme.tokens[mode]
-    for (const name of ['primary-subtle', 'primary-border', 'primary-text']) assert.match(c[name], /^#[0-9A-F]{6}$/, `${mode} ${name}`)
-    assert.ok(ratio(c['primary-text'], c['primary-subtle']) >= 4.5, `${mode}: texto de marca sobre su tinte`)
+    for (const name of ['brand-subtle', 'brand-border', 'brand-text']) assert.match(c[name], /^#[0-9A-F]{6}$/, `${mode} ${name}`)
+    assert.ok(ratio(c['brand-text'], c['brand-subtle']) >= 4.5, `${mode}: texto de marca sobre su tinte`)
   }
   // Sin recalcularlos, el tinte seguiría siendo el de la berenjena.
-  assert.notEqual(theme.tokens.light['primary-subtle'], resolveTheme({}).tokens.light['primary-subtle'])
-  assert.match(themeCss(theme), /--k5-primary-subtle: #[0-9A-F]{6};\n {2}--primary-subtle:/)
+  assert.notEqual(theme.tokens.light['brand-subtle'], resolveTheme({}).tokens.light['brand-subtle'])
+  assert.match(themeCss(theme), /--k5-brand-subtle: #[0-9A-F]{6};\n {2}--brand-subtle:/)
 })
 
 test('todo el texto a 4,5 : 1 con cualquier color sugerido, paleta y variante, también en oscuro', () => {
   // El principal y el acento oscuros, y el principal «Suave», se aclaran solo hasta donde su texto llega.
   const brand = resolveTheme({ dark: true })
-  assert.equal(brand.tokens.dark['primary-foreground'], '#222222', 'el principal oscuro de serie lleva texto grafito, como en Grado')
+  assert.equal(brand.tokens.dark['brand-foreground'], '#1F1E1C', 'la marca oscura de serie lleva texto en tinta, como en Grado')
   for (const preset of PRESETS)
     for (const variant of ['F', 'S', 'C'])
       for (const palette of resolveTheme({ primary: preset.hex, variant }).palettes) {

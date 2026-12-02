@@ -184,6 +184,7 @@ export default function Installation() {
   return h(
     Page,
     {
+      eyebrow: 'Empezar',
       title: 'Instalación',
       subtitle:
         'Del primer import a una interfaz compartida. Grado aporta presentación y componentes; tu proyecto conserva el router, los datos y la lógica.',
@@ -433,7 +434,7 @@ export default function Installation() {
                     term: 'fonts.css',
                     mono: true,
                     description:
-                      'Inter (100 a 900) para la interfaz y Newsreader (200 a 800) para los titulares, las dos como fuentes variables. Si tu app ya carga las dos, no lo importes.',
+                      'Inter 4 variable (pesos 100 a 900 y tamaño óptico de 14 a 32). Si tu app ya carga Inter 4 con eje óptico, no lo importes.',
                   },
                 ],
               }),
@@ -445,7 +446,7 @@ export default function Installation() {
         Step,
         { id: 'modo', number: 4, title: 'Un diseño, dos modos' },
         P(
-          'Grado tiene un solo diseño desde 0.10, «Calidez»: blanco roto cálido, titulares en serif, controles en píldora y sombras de anillo en vez de bordes. No hay tema que elegir ni atributo que poner: con `tokens.css` y `grado.css` ya se ve así.',
+          'Grado tiene un solo diseño desde 0.10, «Jornada», pensado para trabajar ocho horas: lienzo gris claro con panel blanco, Inter en todo, botón principal en tinta, filetes continuos y color solo en tintes suaves. No hay tema que elegir ni atributo que poner: con `tokens.css` y `grado.css` ya se ve así.',
         ),
         P(
           'El modo oscuro se activa con la clase `dark` o con el atributo `data-theme="dark"`, en `<html>` o en cualquier contenedor. Al imprimir, siempre sale el claro.',

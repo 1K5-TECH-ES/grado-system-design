@@ -1,5 +1,6 @@
-/* Tipografía (0.10 «Calidez»): Text (párrafo o texto en línea) y Heading (título). Jerarquía por
-   tamaño y tracking, nunca por negrita; title y display en serif a peso 400. El color, solo para estado. */
+/* Tipografía (0.10): Text (párrafo o texto en línea) y Heading (título), todo en Inter. Jerarquía
+   por tamaño, peso y tracking: lead y heading a 600, title y display a 600 con tracking más cerrado
+   (Inter Display por el eje óptico). El color, solo para estado. */
 
 /* Text hereda el color del contexto; tone lo cambia. */
 .k5-text {
@@ -28,7 +29,7 @@
   color: var(--k5-tertiary-foreground);
 }
 .k5-text--primary {
-  color: var(--k5-primary-text);
+  color: var(--k5-brand-text);
 }
 .k5-text--success {
   color: var(--k5-success-text);
@@ -61,10 +62,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Heading: peso 500 con tracking negativo y líneas equilibradas; title y display, en serif 400. */
+/* Heading: peso 600 con tracking negativo y líneas equilibradas. */
 .k5-heading {
   margin: 0;
-  font-weight: var(--k5-weight-medium);
+  font-weight: var(--k5-weight-semibold);
   letter-spacing: var(--k5-tracking-title);
   text-wrap: balance;
 }
@@ -77,15 +78,11 @@
   line-height: var(--k5-leading-heading);
 }
 .k5-heading--title {
-  font-family: var(--k5-font-serif);
-  font-weight: var(--k5-weight-regular);
   font-size: var(--k5-text-title);
   letter-spacing: var(--k5-tracking-title);
   line-height: var(--k5-leading-title);
 }
 .k5-heading--display {
-  font-family: var(--k5-font-serif);
-  font-weight: var(--k5-weight-regular);
   font-size: var(--k5-text-display);
   letter-spacing: var(--k5-tracking-display);
   line-height: var(--k5-leading-display);

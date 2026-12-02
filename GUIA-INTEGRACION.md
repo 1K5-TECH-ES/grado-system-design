@@ -37,7 +37,7 @@ Cuatro paquetes npm públicos, en GitHub Packages, con el ámbito `@1k5-tech-es`
 
 Grado aporta presentación y componentes. El router, los datos, el estado y la lógica siguen siendo de la app.
 
-Un único diseño desde 0.10 («Calidez»), con modo claro y oscuro: blanco roto cálido, superficies blancas con sombra de anillo, controles en píldora y titulares grandes en serif, con los colores de 1KOMMA5°. Ya no hay temas (Consola, Marca y Campo desaparecieron).
+Un único diseño desde 0.10 («Jornada»), con modo claro y oscuro, pensado para trabajar ocho horas: lienzo gris claro con panel blanco, Inter en todo, botón principal en tinta, campos con radio 10, filetes continuos, un solo lenguaje de estados y el color en tintes suaves, con los colores de 1KOMMA5°. El botón principal es la tinta (`--k5-primary`); para la berenjena, usa `--k5-brand`. Ya no hay temas (Consola, Marca y Campo desaparecieron).
 
 Requisitos: Node.js 22 o superior. Tailwind es opcional (3 o 4).
 

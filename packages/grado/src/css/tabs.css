@@ -1,5 +1,5 @@
-/* Pestañas (0.10 «Calidez»), como las de telli. Por defecto, píldoras sueltas sin carril: las
-   inactivas en el color del texto al 60 % y la elegida en blanco con un contorno fino (--pill es
+/* Pestañas (0.10). Por defecto, píldoras sueltas sin carril: las inactivas en gris y la
+   elegida sobre un velo gris del color del texto, sin contorno, como en ChatGPT (--pill es
    un alias). «line»: subrayado de
    2 px en el color del texto. «view»: píldoras pequeñas para cambiar de vista una lista. */
 .k5-tabs {
@@ -40,9 +40,8 @@
   color: var(--k5-foreground);
 }
 .k5-tabs__tab[aria-selected='true'] {
-  background: var(--k5-card);
+  background: color-mix(in srgb, var(--k5-foreground) 7%, transparent);
   color: var(--k5-foreground);
-  box-shadow: 0 0 0 1px var(--k5-border);
 }
 .k5-tabs__tab:disabled {
   opacity: var(--k5-opacity-disabled);
@@ -58,7 +57,7 @@
   display: flex;
   gap: var(--k5-space-4);
   padding: 0;
-  border-bottom: 1px dashed var(--k5-border);
+  border-bottom: 1px solid var(--k5-border);
   border-radius: 0;
   background: none;
 }
@@ -92,10 +91,10 @@
   font-size: var(--k5-text-small);
 }
 .k5-tabs--view .k5-tabs__tab:hover:not(:disabled) {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
 }
 .k5-tabs--view .k5-tabs__tab[aria-selected='true'] {
-  background: var(--k5-muted);
+  background: var(--k5-state-selected);
   box-shadow: none;
 }
 .k5-tabs__panel {

@@ -1,9 +1,9 @@
-/* Link (0.10 «Calidez»): texto berenjena a peso 500, subrayado fino al pasar. Dentro de un
+/* Link (0.10): texto berenjena a peso 500, subrayado fino al pasar. Dentro de un
    párrafo, subrayado siempre. */
 .k5-link {
   display: inline;
   border-radius: var(--k5-radius-xs);
-  color: var(--k5-primary-text);
+  color: var(--k5-brand-text);
   font-weight: var(--k5-weight-medium);
   text-decoration: none;
   text-decoration-thickness: from-font;

@@ -1,4 +1,4 @@
-/* Tag en píldora (0.10 «Calidez»): etiqueta que se puede quitar (provincias, palabras clave).
+/* Tag en píldora (0.10): etiqueta que se puede quitar (provincias, palabras clave).
    Blanca con sombra de anillo, sin borde gris: Badge informa sobre arena y FilterChip marca un
    filtro activo. 26 px; 22 px en sm. */
 .k5-tag {
@@ -9,9 +9,8 @@
   min-height: 1.625rem;
   padding: 0 var(--k5-space-2-5);
   border: 0;
-  border-radius: var(--k5-radius-control);
-  background: var(--k5-card);
-  box-shadow: var(--k5-shadow-raised);
+  border-radius: var(--k5-radius-xs);
+  background: var(--k5-muted);
   color: var(--k5-foreground);
   font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-medium);
@@ -58,7 +57,7 @@
   height: var(--k5-icon-sm);
 }
 .k5-tag__remove:hover {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
   color: var(--k5-foreground);
 }
 .k5-tag__remove:focus-visible {

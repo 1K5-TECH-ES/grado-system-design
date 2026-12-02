@@ -1,6 +1,7 @@
-/* Aviso (0.10 «Calidez»): bloque en arena, sin borde (borde o fondo, nunca los dos), radio de
-   14 px. El tono va en el icono, dentro de un círculo blanco con anillo; título en peso medio. */
+/* Aviso (0.10): bloque en el tinte suave del tono, sin borde (borde o fondo, nunca los dos),
+   radio de 14 px. Icono y título en el texto oscuro del tono; la descripción, en el texto normal. */
 .k5-alert {
+  --_bg: var(--k5-info-subtle);
   --_text: var(--k5-info-text);
   display: flex;
   align-items: flex-start;
@@ -10,33 +11,33 @@
   outline: 1px solid transparent;
   outline-offset: -1px;
   border-radius: calc(var(--k5-radius-panel) - 2px);
-  background: var(--k5-muted);
+  background: var(--_bg);
   color: var(--k5-foreground);
   font-size: var(--k5-text-ui);
   line-height: var(--k5-leading-ui);
 }
 .k5-alert--info {
+  --_bg: var(--k5-info-subtle);
   --_text: var(--k5-info-text);
 }
 .k5-alert--success {
+  --_bg: var(--k5-success-subtle);
   --_text: var(--k5-success-text);
 }
 .k5-alert--warning {
+  --_bg: var(--k5-warning-subtle);
   --_text: var(--k5-warning-text);
 }
 .k5-alert--danger {
+  --_bg: var(--k5-destructive-subtle);
   --_text: var(--k5-destructive-text);
 }
 .k5-alert__icon {
   flex-shrink: 0;
   box-sizing: border-box;
-  width: 1.375rem;
-  height: 1.375rem;
-  margin-top: -0.0625rem;
-  padding: 0.3125rem;
-  border-radius: var(--k5-radius-full);
-  background: var(--k5-card);
-  box-shadow: var(--k5-shadow-raised);
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0.0625rem;
   color: var(--_text);
 }
 .k5-alert__content {
@@ -45,11 +46,11 @@
 }
 .k5-alert__title {
   display: block;
-  font-weight: var(--k5-weight-medium);
+  color: var(--_text);
+  font-weight: var(--k5-weight-semibold);
 }
 .k5-alert__description {
   margin-top: var(--k5-space-0-5);
-  color: var(--k5-muted-foreground);
 }
 .k5-alert__action {
   margin-top: var(--k5-space-3);
@@ -99,6 +100,7 @@
 }
 .k5-toast .k5-alert__title {
   flex: 1;
+  color: inherit;
 }
 .k5-toast .k5-alert__description {
   order: 1;
@@ -132,8 +134,14 @@
 .k5-toast .k5-close:hover {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
+/* En la píldora oscura, el tono va en el icono dentro de un círculo del color de las tarjetas. */
 .k5-toast .k5-alert__icon {
+  width: 1.375rem;
+  height: 1.375rem;
   margin: 0;
+  padding: 0.3125rem;
+  border-radius: var(--k5-radius-full);
+  background: var(--k5-card);
 }
 
 /* Toaster: la pila de avisos de toast(), a la derecha. Cada Toast deja de ser fijo y se apila. */

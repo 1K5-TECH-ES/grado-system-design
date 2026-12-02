@@ -1,10 +1,10 @@
-/* Casilla de 18 px (radio 5 px) y opción redonda: blancas con anillo, como los campos; marcadas,
-   el color principal con la marca en primary-foreground. Siguen siendo el input nativo: teclado,
+/* Casilla de 16 px (radio 5 px) y opción redonda: blancas con anillo, como los campos; marcadas,
+   el color principal (grafito) con la marca en primary-foreground. Siguen siendo el input nativo: teclado,
    formulario y lectores de pantalla no cambian (en alto contraste vuelven a ser las del sistema).
    margin-top: centra el control con la primera línea del texto de la interfaz. */
 .k5-checkbox,
 .k5-radio {
-  --_box: 1.125rem;
+  --_box: 1rem;
   --_ring: color-mix(in srgb, var(--k5-foreground) 40%, var(--k5-input)); /* 3 : 1 con el blanco */
   display: inline-grid;
   flex-shrink: 0;
@@ -39,8 +39,8 @@
 .k5-checkbox::before,
 .k5-radio::before {
   content: '';
-  width: 0.6875rem;
-  height: 0.6875rem;
+  width: 0.625rem;
+  height: 0.625rem;
   background: var(--k5-primary-foreground);
   clip-path: polygon(14% 44%, 0 62%, 40% 100%, 100% 18%, 84% 2%, 38% 66%);
   transform: scale(0);

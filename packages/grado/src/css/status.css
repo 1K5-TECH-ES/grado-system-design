@@ -1,4 +1,4 @@
-/* Status (0.10 «Calidez»): estado de una fila con un punto de color de 6 px y texto, sin fondo
+/* Status (0.10): estado de una fila con un punto de color de 6 px y texto, sin fondo
    ni borde. Es la alternativa más discreta a Badge en tablas: el color va solo en el punto. */
 @keyframes k5-pulse-ring {
   0% {
@@ -34,7 +34,7 @@
   --_c: var(--k5-muted-foreground);
 }
 .k5-status--brand {
-  --_c: var(--k5-primary);
+  --_c: var(--k5-brand);
 }
 .k5-status--info {
   --_c: var(--k5-info);
