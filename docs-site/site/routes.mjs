@@ -56,9 +56,11 @@ export const installToc = [
   ['modo', 'Diseño y modo oscuro'],
   ['primer-componente', 'Primer componente'],
   ['idioma', 'Idioma'],
+  ['comprobar', 'Comprobar'],
   ['migracion', 'Migración'],
 ]
 export const foundationsToc = [
+  ['tokens', 'Buscar un token'],
   ['principios', 'Principios'],
   ['tipografia', 'Tipografía'],
   ['color', 'Escala tonal'],

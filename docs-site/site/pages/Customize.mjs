@@ -29,7 +29,7 @@ const notes = [
 export default function Customize() {
   return h(
     'div',
-    { className: 'docs-page' },
+    { className: 'docs-page docs-page--wide' },
     h(Configurator),
     h(
       Section,

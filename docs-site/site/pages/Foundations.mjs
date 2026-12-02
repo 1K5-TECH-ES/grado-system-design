@@ -5,6 +5,7 @@ import * as G from '@1k5-tech-es/grado-react'
 import tokens from '@1k5-tech-es/grado/tokens.json' with { type: 'json' }
 import { foundationsToc } from '../routes.mjs'
 import { NoteCard, Page, Section } from '../ui.mjs'
+import { TokenExplorer } from '../TokenExplorer.mjs'
 
 const px = (rem) => `${parseFloat(rem) * 16} px`
 
@@ -171,6 +172,15 @@ export default function Foundations() {
         'Las escalas de las que salen todos los componentes. Todo vive en tokens.json y se publica como CSS, Tailwind, JavaScript, formato W3C y Tokens Studio para Figma.',
       toc: foundationsToc,
     },
+    h(
+      Section,
+      {
+        id: 'tokens',
+        title: 'Buscar un token',
+        description: 'Todos los tokens de `tokens.json`, con su valor en claro y en oscuro. Pulsa el nombre para copiar `var(--k5-…)`.',
+      },
+      h(TokenExplorer),
+    ),
     h(
       Section,
       {

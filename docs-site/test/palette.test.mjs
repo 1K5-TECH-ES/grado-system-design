@@ -11,11 +11,14 @@ import {
   contrastChecks,
   decodeTheme,
   encodeTheme,
+  fixBrand,
   fromOklch,
   harmonies,
+  hexToHsl,
   installSteps,
   normalizeHex,
   oklch,
+  onColor,
   primaryContrast,
   PRESETS,
   ratio,
@@ -190,11 +193,18 @@ test('el código de tema guarda y recupera la configuración', () => {
     font: 'inter',
     density: 'default',
     dark: true,
+    primaryMode: 'ink',
   }
   const code = encodeTheme(config)
   assert.equal(code, 'GRADO-1D4ED8-F5B000-S-R12-D')
   assert.deepEqual(decodeTheme(code), config)
-  assert.equal(encodeTheme({}), 'GRADO-5C068C-2ED8C3-F-R12-D')
+  // Desde «Jornada», el radio por defecto es el de Grado, 10 px, y va de 0 a 16 de dos en dos.
+  assert.equal(encodeTheme({}), 'GRADO-5C068C-2ED8C3-F-R10-D')
+  assert.equal(decodeTheme('GRADO-5C068C-2ED8C3-F-R0').radius, 'r0')
+  assert.equal(decodeTheme('GRADO-5C068C-2ED8C3-F-R16').radius, 'r16')
+  // P: el botón principal en el color de marca.
+  assert.equal(encodeTheme({ primaryMode: 'brand' }), 'GRADO-5C068C-2ED8C3-F-R10-P-D')
+  assert.equal(decodeTheme('GRADO-5C068C-2ED8C3-F-R10-P-D').primaryMode, 'brand')
   assert.deepEqual(decodeTheme(' grado-5c068c-2ed8c3-f-r8 '), {
     primary: '#5C068C',
     accent: '#2ED8C3',
@@ -203,6 +213,7 @@ test('el código de tema guarda y recupera la configuración', () => {
     font: 'inter',
     density: 'default',
     dark: false,
+    primaryMode: 'ink',
   })
   // Los códigos de antes de 0.10 con base (M marca, K campo) se abren igual: ya no hay temas.
   assert.deepEqual(decodeTheme('GRADO-1D4ED8-F5B000-S-R12-M-D'), config)
@@ -213,6 +224,7 @@ test('el código de tema guarda y recupera la configuración', () => {
     '',
     'GRADO-5C068C-2ED8C3-X-R8',
     'GRADO-5C068C-2ED8C3-F-R9',
+    'GRADO-5C068C-2ED8C3-F-R18',
     'GRADO-5C068C-2ED8C3-F-R8-COMIC',
     'GRADO-5C068C-2ED8C3-F-R8-INTER-ROBOTO',
     'otra cosa',
@@ -230,12 +242,13 @@ test('el código de tema guarda la fuente, salvo la de Grado', () => {
       font: font.id,
       density: 'default',
       dark: false,
+      primaryMode: 'ink',
     }
     const code = encodeTheme(config)
     assert.equal(code.includes(font.id.toUpperCase()), font.id !== 'inter', code)
     assert.deepEqual(decodeTheme(code), config)
   }
-  assert.equal(encodeTheme({ font: 'barlow', dark: true }), 'GRADO-5C068C-2ED8C3-F-R12-BARLOW-D')
+  assert.equal(encodeTheme({ font: 'barlow', dark: true }), 'GRADO-5C068C-2ED8C3-F-R10-BARLOW-D')
   assert.equal(decodeTheme('grado-5c068c-2ed8c3-f-r8-m-plex').font, 'plex')
 })
 
@@ -263,7 +276,9 @@ test('el CSS del tema define cada token con y sin prefijo', () => {
   // 0.10 «Calma»: el color elegido es la marca; el botón principal es la tinta, como en Grado.
   assert.match(css, /--k5-brand: #1D4ED8;\n {2}--brand: #1D4ED8;/)
   assert.match(css, /--k5-primary: #1F1E1C;\n {2}--primary: #1F1E1C;/)
-  assert.match(css, /--k5-radius: 0\.75rem;/)
+  assert.match(css, /--k5-radius: 0\.625rem;/)
+  // El radio del tema llega a los componentes: campos y, con 2 px más, paneles y menús.
+  assert.match(css, /--k5-radius-field: 0\.625rem;\n {2}--k5-radius-panel: 0\.75rem;/)
   assert.match(css, /^:root \{$/m)
   assert.doesNotMatch(css, /data-k5-theme/)
   assert.match(css, /Marca #1D4ED8 · Paleta «Personalizada», acento #F5B000 · Variante «Fiel»/)
@@ -368,6 +383,7 @@ test('densidad: en el código, en <html> y en la instalación', () => {
     font: 'inter',
     density: 'compact',
     dark: true,
+    primaryMode: 'ink',
   }
   const code = encodeTheme(config)
   assert.equal(code, 'GRADO-1D4ED8-F5B000-F-R8-COMPACT-D')
@@ -379,4 +395,27 @@ test('densidad: en el código, en <html> y en la instalación', () => {
   assert.match(tailwind[2].code, /@import '@1k5-tech-es\/grado\/tailwind\.css';\n@import '@1k5-tech-es\/grado\/grado\.css'/)
   assert.match(tailwind.at(-1).code, /<html lang="es" data-k5-density="compact">/)
   assert.doesNotMatch(installSteps(resolveTheme({}), { framework: 'react', styles: 'css' }).at(-1).code, /data-k5-density/)
+})
+
+test('el botón principal puede ir en el color de marca: tokens, código y contraste', () => {
+  const ink = resolveTheme({ primary: '#1D4ED8', accent: '#F5B000', dark: true })
+  const brand = resolveTheme({ primary: '#1D4ED8', accent: '#F5B000', dark: true, primaryMode: 'brand' })
+  // Con tinta, como Grado; con marca, el principal y su texto salen de la marca en los dos modos.
+  assert.equal(ink.tokens.light.primary, '#1F1E1C')
+  assert.equal(brand.tokens.light.primary, '#1D4ED8')
+  assert.equal(brand.tokens.light['primary-foreground'], brand.tokens.light['brand-foreground'])
+  assert.equal(brand.tokens.dark.primary, brand.tokens.dark.brand)
+  assert.match(brand.code, /-P-D$/)
+  // El panel de contraste revisa el botón solo cuando lleva la marca.
+  assert.ok(contrastChecks(brand).some((item) => item.label === 'Botón principal'))
+  assert.ok(!contrastChecks(ink).some((item) => item.label === 'Botón principal'))
+})
+
+test('«Arreglar la marca» oscurece o aclara lo justo, sin cambiar el tono', () => {
+  for (const hex of ['#2ED8C3', '#F5B000', '#E5484D', '#38BDF8']) {
+    const fixed = fixBrand(hex)
+    assert.ok(ratio(fixed, onColor(fixed)) >= 4.5, `${hex} → ${fixed}`)
+    assert.ok(Math.abs(hexToHsl(fixed).h - hexToHsl(hex).h) <= 2, `${hex}: el tono se mantiene`)
+  }
+  assert.equal(fixBrand('#5C068C'), '#5C068C', 'si ya llega, no cambia')
 })

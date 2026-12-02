@@ -127,19 +127,39 @@ export const NoteCard = ({ title, children }) =>
 export const footer = h(
   'footer',
   { className: 'docs-footer' },
-  h(G.Text, { as: 'span', size: 'small', tone: 'muted' }, `Grado° ${version} · Sistema de diseño de 1KOMMA5° España`),
-  h(G.Text, { as: 'span', size: 'small', tone: 'muted' }, 'Una identidad. Muchas aplicaciones.'),
+  h(
+    'div',
+    { className: 'docs-footer__brand' },
+    h(G.Text, { as: 'span', weight: 'semibold' }, 'Grado'),
+    h(G.Text, { as: 'span', size: 'small', tone: 'muted' }, `Sistema de diseño de 1KOMMA5° España · paquetes ${version}`),
+  ),
+  h(
+    'nav',
+    { className: 'docs-footer__links', 'aria-label': 'Pie de página' },
+    h(Link, { to: '/instalacion' }, 'Instalación'),
+    h(Link, { to: '/componentes' }, 'Componentes'),
+    h(Link, { to: '/personalizar' }, 'Personalizar'),
+    h(Link, { to: '/cambios' }, 'Cambios'),
+    h(Link, { to: '/estado' }, 'Estado'),
+  ),
+  h(
+    G.Text,
+    { as: 'p', size: 'small', tone: 'muted', className: 'docs-footer__help' },
+    '¿Falta un componente o algo no funciona? Ábrelo como issue en el repositorio de Grado, con una captura y la app donde lo necesitas.',
+  ),
 )
 
 /**
  * Página: cabecera de documentación (antetítulo, título grande y entradilla), contenido, índice
  * opcional a la derecha y pie. Sin título, la página trae su propia portada (Inicio).
  */
-export function Page({ eyebrow, title, subtitle, actions, toc = [], wide = false, children }) {
+export function Page({ eyebrow, title, subtitle, actions, toc = [], wide = false, anchor, children }) {
   const header = title
     ? h(G.PageHeader, { className: 'docs-page-header', eyebrow, title, subtitle: subtitle ? rich(subtitle) : undefined, actions })
     : null
-  const body = h('div', { className: 'docs-page__body' }, header, children, footer)
+  // anchor: id al principio de la página, para que /componentes#button abra arriba del todo.
+  const top = anchor ? h('span', { id: anchor, className: 'docs-page__anchor' }) : null
+  const body = h('div', { className: 'docs-page__body' }, top, header, children, footer)
   if (!toc.length) return h('div', { className: `docs-page${wide ? ' docs-page--wide' : ''}` }, body)
   return h(
     'div',

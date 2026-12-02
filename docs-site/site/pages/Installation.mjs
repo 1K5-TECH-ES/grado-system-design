@@ -1,29 +1,36 @@
-import { createElement as h } from 'react'
+import { createElement as h, useState } from 'react'
 import * as G from '@1k5-tech-es/grado-react'
 import { icons } from '../icons.mjs'
 import { installToc } from '../routes.mjs'
 import { rich } from '../text.mjs'
-import { CodeBlock, FrameworkCode, FrameworkSwitch, LinkButton, Page, TextLink, version } from '../ui.mjs'
+import { CodeBlock, FrameworkCode, LinkButton, Page, TextLink, useSite, version } from '../ui.mjs'
 
 const P = (text) => h(G.Text, null, rich(text))
 
-/** Un paso de la guía: tarjeta con «Paso n» y su título. */
+/** Un paso de la guía: número en una línea vertical, título y contenido. Sin tarjeta. */
 const Step = ({ id, number, title, children }) =>
   h(
     'section',
-    { id, className: 'docs-step', 'aria-labelledby': `${id}-titulo` },
+    { id, className: `docs-step${number ? '' : ' docs-step--plain'}`, 'aria-labelledby': `${id}-titulo` },
+    h('span', { className: 'docs-step__marker', 'aria-hidden': 'true' }, number ?? '·'),
     h(
-      G.Card,
-      null,
-      h(
-        G.CardHeader,
-        null,
-        number ? h(G.Badge, { tone: 'brand' }, `Paso ${number}`) : null,
-        h(G.CardTitle, { as: 'h2', id: `${id}-titulo` }, title),
-      ),
-      h(G.CardContent, { className: 'docs-step__body' }, children),
+      'div',
+      { className: 'docs-step__content' },
+      h(G.Heading, { level: 2, size: 'heading', id: `${id}-titulo` }, title),
+      h('div', { className: 'docs-step__body' }, children),
     ),
   )
+
+/** Entornos de la guía: el elegido deja solo sus pasos. Next.js es React con Tailwind 4. */
+const ENVIRONMENTS = [
+  { id: 'react-tw4', label: 'React + Tailwind 4', framework: 'react', styles: 'tailwind4' },
+  { id: 'next', label: 'Next.js', framework: 'react', styles: 'tailwind4', next: true },
+  { id: 'react-tw3', label: 'React + Tailwind 3', framework: 'react', styles: 'tailwind3' },
+  { id: 'react-css', label: 'React + CSS', framework: 'react', styles: 'css' },
+  { id: 'vue-tw4', label: 'Vue + Tailwind 4', framework: 'vue', styles: 'tailwind4' },
+  { id: 'vue-css', label: 'Vue + CSS', framework: 'vue', styles: 'css' },
+  { id: 'html', label: 'HTML sin framework', framework: 'html', styles: 'html' },
+]
 
 const packages = [
   ['grado', 'Tokens, CSS y recursos de marca'],
@@ -181,6 +188,14 @@ const migration = [
 ]
 
 export default function Installation() {
+  const { framework, setFramework } = useSite()
+  const [envId, setEnvId] = useState(null)
+  // Sin elección, la guía sigue al framework elegido en la web (React por defecto).
+  const env = ENVIRONMENTS.find((item) => item.id === envId) ?? ENVIRONMENTS.find((item) => item.framework === framework) ?? ENVIRONMENTS[0]
+  const choose = (item) => {
+    setEnvId(item.id)
+    if (item.framework !== 'html') setFramework(item.framework)
+  }
   return h(
     Page,
     {
@@ -188,21 +203,33 @@ export default function Installation() {
       title: 'Instalación',
       subtitle:
         'Del primer import a una interfaz compartida. Grado aporta presentación y componentes; tu proyecto conserva el router, los datos y la lógica.',
-      actions: h(FrameworkSwitch),
       toc: installToc,
     },
     h(
       G.Stack,
       { gap: '6' },
       h(
-        G.Alert,
-        {
-          tone: 'info',
-          role: 'none',
-          title: '¿Quieres tus propios colores?',
-          action: h(LinkButton, { to: '/personalizar', variant: 'secondary', size: 'sm', icon: icons.customize }, 'Crear mi tema'),
-        },
-        'Crea tu tema en Personalizar y vuelve con el código de instalación ya preparado.',
+        'div',
+        { className: 'docs-env', role: 'group', 'aria-labelledby': 'entorno-titulo' },
+        h('p', { id: 'entorno-titulo', className: 'docs-env__label' }, '¿Qué usa tu aplicación?'),
+        h(
+          'div',
+          { className: 'docs-env__options' },
+          ENVIRONMENTS.map((item) =>
+            h(
+              'button',
+              {
+                key: item.id,
+                type: 'button',
+                className: 'docs-env__option',
+                'aria-pressed': item.id === env.id,
+                onClick: () => choose(item),
+              },
+              item.label,
+            ),
+          ),
+        ),
+        h(G.Text, { size: 'small', tone: 'muted' }, 'La guía enseña solo los pasos de tu caso. Lo puedes cambiar cuando quieras.'),
       ),
       h(
         Step,
@@ -213,20 +240,14 @@ export default function Installation() {
         P(
           'Para instalar los paquetes necesitas una cuenta de GitHub, cualquiera: no hace falta pertenecer a la organización `1K5-TECH-ES`.',
         ),
-        P(
-          "Con el App Router de Next.js puedes importar los componentes desde un Server Component: los que tienen estado llevan `'use client'`.",
-        ),
+        env.next &&
+          P(
+            "Con el App Router de Next.js puedes importar los componentes desde un Server Component: los que tienen estado llevan `'use client'`.",
+          ),
       ),
       h(
         Step,
         { id: 'paquetes', number: 2, title: 'Instala los paquetes' },
-        h(
-          G.Alert,
-          { tone: 'info', title: 'Desde la 0.3.0, Grado se instala con npm' },
-          rich(
-            'Los paquetes son públicos, están en GitHub Packages y se llaman `@1k5-tech-es/…`. Ya no hace falta guardar archivos `.tgz` en tu repositorio.',
-          ),
-        ),
         P(
           '**Dile a npm dónde está Grado.** Crea este `.npmrc` en la raíz de tu aplicación y súbelo al repositorio. No contiene ningún secreto: solo el nombre de la variable que guarda el token.',
         ),
@@ -235,13 +256,22 @@ export default function Installation() {
           '**Crea tu token, una sola vez.** Aunque los paquetes son públicos, el registro npm de GitHub Packages pide un token para descargar cualquier paquete. En GitHub, ve a Settings → Developer settings → Personal access tokens → Tokens (classic) y crea uno con el permiso `read:packages`. Tiene que ser «classic»: GitHub Packages no acepta tokens granulares para npm. Después, guárdalo en tu shell:',
         ),
         h(CodeBlock, { code: tokenShell, label: '~/.bashrc o ~/.zshrc · no lo subas a ningún repositorio' }),
-        P('**Instala el paquete base y el de tu framework.**'),
-        h(FrameworkCode, {
-          react: install('react'),
-          vue: install('vue'),
-          reactLabel: 'Terminal · en tu aplicación',
-          vueLabel: 'Terminal · en tu aplicación',
-        }),
+        P(
+          env.framework === 'html'
+            ? '**Instala el paquete base y los Web Components.**'
+            : '**Instala el paquete base y el de tu framework.**',
+        ),
+        env.framework === 'html'
+          ? h(CodeBlock, {
+              code: 'npm install @1k5-tech-es/grado @1k5-tech-es/grado-elements',
+              label: 'Terminal · o descarga los paquetes más abajo',
+            })
+          : h(FrameworkCode, {
+              react: install('react'),
+              vue: install('vue'),
+              reactLabel: 'Terminal · en tu aplicación',
+              vueLabel: 'Terminal · en tu aplicación',
+            }),
         h(G.Accordion, {
           items: [
             {
@@ -350,47 +380,41 @@ export default function Installation() {
       h(
         Step,
         { id: 'estilos', number: 3, title: 'Conecta los estilos' },
-        P('Importa los estilos una sola vez. Elige la opción que use tu aplicación.'),
-        h(G.Tabs, {
-          label: 'Configuración de estilos',
-          items: [
-            {
-              value: 'tailwind4',
-              label: 'Tailwind 4',
-              content: h(
-                'div',
-                null,
-                h(CodeBlock, { code: tailwind4, label: 'CSS global' }),
-                P('La capa `components` permite que las utilidades de Tailwind ajusten los componentes, por ejemplo `className="w-full"`.'),
-              ),
-            },
-            {
-              value: 'tailwind3',
-              label: 'Tailwind 3',
-              content: h(
-                'div',
-                null,
-                h(CodeBlock, { code: tailwind3, label: 'CSS global' }),
-                h(CodeBlock, { code: tailwind3Config, label: 'tailwind.config.js' }),
-              ),
-            },
-            {
-              value: 'css',
-              label: 'CSS sin Tailwind',
-              content: h(
-                'div',
-                null,
-                h(CodeBlock, { code: cssImports, label: 'Entrada de tu aplicación con bundler' }),
-                h(CodeBlock, { code: cssBase, label: 'CSS global' }),
-                P(
-                  'En HTML sin bundler, copia las carpetas `dist/` y `assets/fonts/` del paquete base a tu carpeta pública, con esa misma estructura, y carga `dist/fonts.css`, `dist/tokens.css` y `dist/grado.min.css`, en ese orden, con `<link rel="stylesheet">`.',
-                ),
-                h(CodeBlock, { code: '<button class="k5-btn k5-btn--primary">Guardar cambios</button>', label: 'HTML' }),
-                P(
-                  'Para lo interactivo sin framework (PHP, Twig, páginas estáticas), `@1k5-tech-es/grado-elements` trae Web Components con el mismo HTML, teclado y textos que los de React y Vue: `k5-combobox`, `k5-dialog`, `k5-tabs`, `k5-menu` y `k5-toaster` con `toast()`. Copia `grado-elements.min.js` (lo trae todo) y cárgalo como módulo.',
-                ),
-                h(CodeBlock, {
-                  code: `<script type="module" src="/vendor/grado-elements.min.js"></script>
+        P(`Importa los estilos una sola vez. Para **${env.label}**:`),
+        env.styles === 'tailwind4' &&
+          h(
+            'div',
+            null,
+            h(CodeBlock, { code: tailwind4, label: 'CSS global' }),
+            P('La capa `components` permite que las utilidades de Tailwind ajusten los componentes, por ejemplo `className="w-full"`.'),
+          ),
+        env.styles === 'tailwind3' &&
+          h(
+            'div',
+            null,
+            h(CodeBlock, { code: tailwind3, label: 'CSS global' }),
+            h(CodeBlock, { code: tailwind3Config, label: 'tailwind.config.js' }),
+          ),
+        env.styles === 'css' &&
+          h(
+            'div',
+            null,
+            h(CodeBlock, { code: cssImports, label: 'Entrada de tu aplicación con bundler' }),
+            h(CodeBlock, { code: cssBase, label: 'CSS global' }),
+          ),
+        env.styles === 'html' &&
+          h(
+            'div',
+            null,
+            P(
+              'Copia las carpetas `dist/` y `assets/fonts/` del paquete base a tu carpeta pública, con esa misma estructura, y carga `dist/fonts.css`, `dist/tokens.css` y `dist/grado.min.css`, en ese orden, con `<link rel="stylesheet">`.',
+            ),
+            h(CodeBlock, { code: '<button class="k5-btn k5-btn--primary">Guardar cambios</button>', label: 'HTML' }),
+            P(
+              'Para lo interactivo (PHP, Twig, páginas estáticas), `@1k5-tech-es/grado-elements` trae Web Components con el mismo HTML, teclado y textos que los de React y Vue: `k5-combobox`, `k5-dialog`, `k5-tabs`, `k5-menu` y `k5-toaster` con `toast()`. Copia `grado-elements.min.js` (lo trae todo) y cárgalo como módulo.',
+            ),
+            h(CodeBlock, {
+              code: `<script type="module" src="/vendor/grado-elements.min.js"></script>
 
 <k5-combobox label="Provincia" name="provincia">
   <option value="md">Madrid</option>
@@ -399,12 +423,9 @@ export default function Installation() {
 
 <button data-k5-open="nota">Nueva nota</button>
 <k5-dialog id="nota" label="Nueva nota">…</k5-dialog>`,
-                  label: 'HTML · Web Components',
-                }),
-              ),
-            },
-          ],
-        }),
+              label: 'HTML · Web Components',
+            }),
+          ),
         h(
           G.Text,
           { size: 'small', tone: 'muted' },
@@ -527,6 +548,21 @@ export default function Installation() {
         P(
           "El español viene de serie. Los textos en alemán (`de-DE`) e inglés (`en-GB`) se importan de `@1k5-tech-es/grado/messages/de` y `/en` y se pasan en `messages`: así una app en español no los descarga. Hasta la 1.0 siguen incluidos, pero en desarrollo Grado avisa si pides otro idioma sin pasar sus textos. Con `messages` también cambias textos sueltos, por ejemplo `{ noResults: 'Sin coincidencias' }`. Las props de cada componente, como `closeLabel`, siguen teniendo prioridad.",
         ),
+      ),
+      h(
+        Step,
+        { id: 'comprobar', number: 7, title: 'Comprueba que funciona' },
+        h(
+          'ul',
+          { className: 'docs-checklist' },
+          [
+            'El botón principal es una píldora en tinta y el texto sale en Inter.',
+            'El fondo de la página es gris claro y las tarjetas, blancas con un filete fino.',
+            'Con `class="dark"` en `<html>`, todo pasa a carbón sin tocar nada más.',
+            'Al tabular, el foco se ve como un anillo berenjena.',
+          ].map((item) => h('li', { key: item }, rich(item))),
+        ),
+        P('Si algo no cuadra, casi siempre es el orden de los imports: tokens primero, después `grado.css` y, al final, tu tema.'),
       ),
       h(
         Step,

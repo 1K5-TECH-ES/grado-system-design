@@ -7,18 +7,22 @@ import { density as DENSITY_SIZES, themes } from '@1k5-tech-es/grado/tokens'
 import { GradoLogo } from './brand.mjs'
 import { CodeBlock, TextLink } from './site/ui.mjs'
 import {
-  BRAND,
   DEFAULTS,
   DENSITIES,
   FONTS,
   PRESETS,
+  PRIMARY_MODES,
+  RADIUS_STEPS,
   VARIANTS,
   contrastChecks,
   cssVariables,
   decodeTheme,
+  fixBrand,
+  hexToHsl,
+  hslToHex,
   installSteps,
   normalizeHex,
-  primaryContrast,
+  radiusPx,
   resolveTheme,
   themeCss,
   withPrimary,
@@ -42,12 +46,10 @@ const icon =
       paths.map((d) => h('path', { key: d, d })),
     )
 const plus = icon(['M12 5v14', 'M5 12h14'])
-const check = icon(['m5 12 5 5 9-10'], 3)
 const downloadIcon = icon(['M12 4v12', 'm7 11 5 5 5-5', 'M5 20h14'])
 const pasteIcon = icon(['M9 3h6v4H9z', 'M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2'])
-const fileIcon = icon(['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z', 'M14 3v5h5'])
-const RADIUS_NAMES = { r4: 'rectas', r8: 'suaves', r12: 'redondas' }
-const presetName = (hex) => PRESETS.find((preset) => preset.hex === hex)?.name ?? 'Personalizado'
+const resetIcon = icon(['M3 12a9 9 0 1 0 3-6.7', 'M3 4v5h5'])
+const wandIcon = icon(['m15 4 5 5L9 20H4v-5z', 'M13 6l5 5'])
 
 const store = {
   read() {
@@ -120,22 +122,7 @@ function downloadFile(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
-/** Selector segmentado con su etiqueta visible: SegmentedControl de Grado. Una opción [clave, texto, desactivada]. */
-export function Segmented({ label, value, options, onChange }) {
-  return h(
-    'div',
-    { className: 'segmented-field' },
-    h('span', { className: 'segmented-label', 'aria-hidden': 'true' }, label),
-    h(G.SegmentedControl, {
-      label,
-      size: 'sm',
-      value,
-      onValueChange: onChange,
-      options: options.map(([key, text, disabled = false]) => ({ value: key, label: text, disabled })),
-    }),
-  )
-}
-
+/** Muestras de una paleta: marca, tinte, acento y destacado. */
 function Swatches({ colors }) {
   const list = [colors.primary, colors.soft, colors.accent, colors.highlight]
   return h(
@@ -145,32 +132,47 @@ function Swatches({ colors }) {
   )
 }
 
-/** El color de marca: muestra, HEX editable, contraste del texto que lleva encima y colores sugeridos con nombre. */
-function ColorField({ value, draft, onDraft, onPick }) {
+/** Grupo de controles del estudio: título pequeño, contenido y una nota opcional. */
+function ControlGroup({ id, title, note, action, children }) {
+  return h(
+    'section',
+    { className: 'studio-group', 'aria-labelledby': `${id}-titulo` },
+    h('div', { className: 'studio-group__head' }, h('h2', { id: `${id}-titulo` }, title), action ?? null),
+    children,
+    note ? h('p', { className: 'field-note' }, note) : null,
+  )
+}
+
+/**
+ * Color de marca: muestra con el selector del sistema, HEX editable, tono, intensidad y luz con
+ * deslizadores y colores sugeridos. Mover un deslizador cambia el HEX y al revés.
+ */
+function BrandControls({ value, draft, onDraft, onPick }) {
   const invalid = draft !== value && normalizeHex(draft) === null
-  const contrast = primaryContrast(value)
+  const { h: hue, s: sat, l: light } = hexToHsl(value)
+  const slide = (patch) => {
+    const next = { h: hue, s: sat, l: light, ...patch }
+    onPick(hslToHex(next.h, next.s, next.l))
+  }
   return h(
     'div',
-    { className: 'color-card' },
+    { className: 'brand-controls' },
     h(
       'div',
-      { className: 'color-card__top' },
+      { className: 'brand-controls__top' },
       h(
         'label',
         { className: 'color-swatch', style: { background: value }, title: 'Abrir el selector de color' },
         h('input', {
           type: 'color',
           value: value.toLowerCase(),
-          'aria-label': 'Marca: selector de color',
+          'aria-label': 'Color de marca: selector del sistema',
           onChange: (event) => onPick(event.target.value),
         }),
       ),
       h(
         G.Field,
-        {
-          label: h('span', { className: 'color-field__label' }, 'Marca', h('span', null, presetName(value))),
-          error: invalid ? 'Escribe un color HEX de seis cifras, por ejemplo #5C068C.' : undefined,
-        },
+        { label: 'HEX', error: invalid ? 'Seis cifras, por ejemplo #5C068C.' : undefined },
         h(G.Input, {
           value: draft,
           spellCheck: false,
@@ -183,83 +185,92 @@ function ColorField({ value, draft, onDraft, onPick }) {
       ),
     ),
     h(
-      'p',
-      { className: 'color-card__contrast' },
-      h(G.Badge, { tone: contrast.tone }, contrast.label),
-      `Texto encima: ${contrast.text}`,
-      contrast.warning && h('span', { className: 'color-card__warning' }, contrast.warning),
+      'div',
+      { className: 'brand-slider brand-slider--hue' },
+      h('span', { className: 'brand-slider__label', 'aria-hidden': 'true' }, 'Tono'),
+      h(G.Slider, {
+        label: 'Tono',
+        min: 0,
+        max: 359,
+        value: hue,
+        showValue: true,
+        formatValue: (n) => `${n}°`,
+        onValueChange: (n) => slide({ h: n }),
+      }),
     ),
     h(
       'div',
-      { className: 'preset-grid', role: 'group', 'aria-label': 'Marca: colores sugeridos' },
+      {
+        className: 'brand-slider',
+        style: { '--brand-track': `linear-gradient(90deg, ${hslToHex(hue, 8, light)}, ${hslToHex(hue, 95, light)})` },
+      },
+      h('span', { className: 'brand-slider__label', 'aria-hidden': 'true' }, 'Intensidad'),
+      h(G.Slider, {
+        label: 'Intensidad',
+        min: 8,
+        max: 95,
+        value: sat,
+        showValue: true,
+        unit: '%',
+        onValueChange: (n) => slide({ s: n }),
+      }),
+    ),
+    h(
+      'div',
+      {
+        className: 'brand-slider',
+        style: { '--brand-track': `linear-gradient(90deg, ${hslToHex(hue, sat, 12)}, ${hslToHex(hue, sat, 62)})` },
+      },
+      h('span', { className: 'brand-slider__label', 'aria-hidden': 'true' }, 'Luz'),
+      h(G.Slider, {
+        label: 'Luz',
+        min: 12,
+        max: 62,
+        value: Math.min(62, Math.max(12, light)),
+        showValue: true,
+        unit: '%',
+        onValueChange: (n) => slide({ l: n }),
+      }),
+    ),
+    h(
+      'div',
+      { className: 'preset-row', role: 'group', 'aria-label': 'Colores sugeridos' },
       PRESETS.map((preset) =>
-        h(
-          'button',
-          {
-            key: preset.hex,
-            type: 'button',
-            className: 'preset-tile',
-            'aria-pressed': preset.hex === value,
-            onClick: () => onPick(preset.hex),
-          },
-          h('span', { className: 'preset-tile__swatch', style: { background: preset.hex }, 'aria-hidden': 'true' }),
-          h('span', { className: 'preset-tile__name' }, preset.name),
-        ),
+        h('button', {
+          key: preset.hex,
+          type: 'button',
+          className: 'preset-dot',
+          title: preset.name,
+          'aria-label': preset.name,
+          'aria-pressed': preset.hex === value,
+          style: { background: preset.hex },
+          onClick: () => onPick(preset.hex),
+        }),
       ),
     ),
   )
 }
 
-/** Grupo de controles del configurador, con número y título. */
-function Group({ id, step, title, action, children }) {
+/** Paletas de acento, compactas: muestras y nombre; la descripción va en el título. */
+function PaletteChips({ palettes, current, onSelect }) {
   return h(
-    'section',
-    { className: 'studio-group', id, 'aria-labelledby': `${id}-titulo` },
-    h(
-      'div',
-      { className: 'studio-group__head' },
-      h('h2', { id: `${id}-titulo` }, h('span', { className: 'step-number' }, step), title),
-      action,
+    'div',
+    { className: 'palette-chips', role: 'group', 'aria-label': 'Paleta de acento' },
+    palettes.map((item) =>
+      h(
+        'button',
+        {
+          key: item.id,
+          type: 'button',
+          className: 'palette-chip',
+          'aria-pressed': item === current,
+          title: `${item.description} Acento ${item.colors.accent} · destacado ${item.colors.highlight}`,
+          onClick: () => onSelect(item),
+        },
+        h(Swatches, { colors: item.colors }),
+        h('span', null, item.name),
+      ),
     ),
-    children,
-  )
-}
-
-/** Paleta que combina con el principal: sus colores, ya con la variante, y en qué consiste. */
-function PaletteCard({ item, checked, onSelect }) {
-  return h(
-    'label',
-    { className: 'palette-card', title: `Acento ${item.colors.accent} · destacado ${item.colors.highlight}` },
-    h('input', { type: 'radio', className: 'sr-only', name: 'paleta', value: item.id, checked, onChange: onSelect }),
-    h(Swatches, { colors: item.colors }),
-    h('span', { className: 'palette-card__text' }, h('strong', null, item.name), h('span', null, item.description)),
-    h('span', { className: 'palette-card__check', 'aria-hidden': 'true' }, h(check, { width: 11, height: 11 })),
-  )
-}
-
-function RadiusTile({ label, px, selected, onSelect }) {
-  return h(
-    'button',
-    { type: 'button', className: 'radius-tile', 'aria-pressed': selected, onClick: onSelect, style: { '--tile-radius': `${px * 1.5}px` } },
-    h('span', { className: 'radius-tile__glyph', 'aria-hidden': 'true' }),
-    h('span', { className: 'radius-tile__text' }, h('strong', null, label), h('span', null, `${px} px`)),
-  )
-}
-
-/** Fuente: su nombre y una muestra escritos con ella. */
-function FontTile({ font, selected, onSelect }) {
-  return h(
-    'button',
-    {
-      type: 'button',
-      className: 'font-tile',
-      'aria-pressed': selected,
-      title: `${font.name} · ${font.note}`,
-      onClick: onSelect,
-      style: { fontFamily: font.stack },
-    },
-    h('span', { className: 'font-tile__sample', 'aria-hidden': 'true' }, 'Aa'),
-    h('span', { className: 'font-tile__name' }, font.name),
   )
 }
 
@@ -422,22 +433,147 @@ function PreviewComponents() {
   )
 }
 
+const tickets = [
+  ['K5-4821', 'El inversor no se conecta tras el corte de luz', 'Inversor', 'danger', 'Marta Ruiz'],
+  ['K5-4819', 'Ampliación de 6,2 a 8,4 kWp: ¿nueva legalización?', 'Legalización', 'brand', 'Ana Pérez'],
+  ['K5-4815', 'Cambio de titular del contrato de compensación', 'Facturación', 'neutral', 'Luis Fernández'],
+  ['K5-4812', 'Presupuesto de cargador para garaje comunitario', 'Oferta', 'highlight', ''],
+]
+
+/** Bandeja de trabajo: cabecera, pestañas, tabla con etiquetas, fila elegida y enlaces. */
+function PreviewInbox() {
+  return h(
+    'div',
+    { className: 'tp-main' },
+    h(G.PageHeader, {
+      as: 'h3',
+      title: 'Tickets',
+      subtitle: '24 abiertos · 3 vencen hoy',
+      actions: h(
+        'div',
+        { className: 'demo-row' },
+        h(G.Button, { variant: 'secondary' }, 'Vista'),
+        h(G.Button, { icon: plus }, 'Nuevo ticket'),
+      ),
+    }),
+    h(G.Tabs, {
+      label: 'Bandejas de ejemplo',
+      defaultValue: 'abiertos',
+      items: [
+        { value: 'abiertos', label: 'Abiertos', content: null },
+        { value: 'mios', label: 'Míos', content: null },
+        { value: 'cerrados', label: 'Cerrados', content: null },
+      ],
+    }),
+    h(
+      G.Table,
+      null,
+      h('thead', null, h('tr', null, h('th', null, 'Ticket'), h('th', null, 'Asunto'), h('th', null, 'Etiqueta'), h('th', null, 'Agente'))),
+      h(
+        'tbody',
+        null,
+        tickets.map(([id, subject, tag, tone, agent], index) =>
+          h(
+            'tr',
+            { key: id, 'data-selected': index === 0 ? 'true' : undefined },
+            h('td', { className: 'tp-muted tp-nowrap' }, id),
+            h('td', null, subject),
+            h('td', null, h(G.Badge, { tone }, tag)),
+            h('td', null, agent ? h(G.Avatar, { name: agent, size: 'sm' }) : h('span', { className: 'tp-muted' }, '—')),
+          ),
+        ),
+      ),
+    ),
+    h(
+      'p',
+      { className: 'tp-muted' },
+      'Ver el ',
+      h(G.Link, { href: '#' }, 'historial completo'),
+      ' o ',
+      h(G.Link, { href: '#' }, 'exportar a CSV'),
+      '.',
+    ),
+  )
+}
+
+/** Formulario: aviso de marca, campos (uno con el foco), opciones, interruptor y acciones. */
+function PreviewForm() {
+  return h(
+    'div',
+    { className: 'tp-main' },
+    h(G.PageHeader, { as: 'h3', title: 'Alta de cliente', subtitle: 'Autoconsumo residencial' }),
+    h(G.Banner, { tone: 'brand', role: 'none', title: 'Datos del catastro cargados' }, 'Revisa la dirección antes de guardar.'),
+    h(
+      'div',
+      { className: 'tp-form-grid' },
+      h(G.Field, { label: 'Nombre' }, h(G.Input, { defaultValue: 'Carmen Ruiz' })),
+      h(
+        G.Field,
+        { label: 'Correo', hint: 'Le enviaremos la oferta.' },
+        h(G.Input, { defaultValue: 'carmen.ruiz@ejemplo.es', className: 'tp-focus' }),
+      ),
+      h(G.Field, { label: 'Potencia' }, h(G.Input, { defaultValue: '6,2', suffix: 'kWp', inputMode: 'decimal' })),
+      h(
+        G.Field,
+        { label: 'Cubierta' },
+        h(G.Select, { defaultValue: 'teja' }, h('option', { value: 'teja' }, 'Teja cerámica'), h('option', { value: 'chapa' }, 'Chapa')),
+      ),
+    ),
+    h(G.RadioGroup, {
+      label: 'Pago',
+      orientation: 'horizontal',
+      defaultValue: 'unico',
+      options: [
+        { value: 'unico', label: 'Pago único' },
+        { value: 'financiado', label: 'Financiado' },
+      ],
+    }),
+    h(
+      'div',
+      { className: 'tp-components__checks' },
+      h(G.Checkbox, { label: 'Incluir batería de 10 kWh', defaultChecked: true }),
+      h(G.Switch, { label: 'Avisos por correo', defaultChecked: true }),
+    ),
+    h(
+      'div',
+      { className: 'demo-row tp-actions' },
+      h(G.Button, { variant: 'secondary' }, 'Cancelar'),
+      h(G.Button, { variant: 'soft' }, 'Guardar borrador'),
+      h(G.Button, null, 'Dar de alta'),
+    ),
+  )
+}
+
+const SCENES = {
+  inbox: { label: 'Bandeja', nav: 'Tickets', render: PreviewInbox },
+  form: { label: 'Formulario', nav: 'Clientes', render: PreviewForm },
+  panel: { label: 'Energía', nav: 'Energía', render: PreviewPanel },
+  components: { label: 'Componentes', nav: 'Ajustes', render: PreviewComponents },
+}
+
 /** Aplicación de ejemplo con el tema: componentes reales de Grado con las variables del tema. */
 function ThemePreview({ theme, mode, scene }) {
+  const current = SCENES[scene] ?? SCENES.inbox
   const nav = h(
     G.Nav,
     { label: 'Navegación de ejemplo' },
-    h(G.NavItem, { as: 'button', type: 'button', label: 'Instalaciones', active: true }),
-    h(G.NavItem, { as: 'button', type: 'button', label: 'Clientes', badge: 12 }),
-    h(G.NavItem, { as: 'button', type: 'button', label: 'Documentos' }),
-    h(G.NavItem, { as: 'button', type: 'button', label: 'Ajustes' }),
+    ['Tickets', 'Clientes', 'Energía', 'Ajustes'].map((label) =>
+      h(G.NavItem, {
+        key: label,
+        as: 'button',
+        type: 'button',
+        label,
+        active: label === current.nav,
+        badge: label === 'Tickets' ? 24 : undefined,
+      }),
+    ),
   )
   return h(
     'div',
     {
       className: `theme-preview${mode === 'dark' ? ' dark' : ''}`,
       'data-k5-density': theme.density.id === 'default' ? undefined : theme.density.id,
-      style: previewVariables(theme, mode),
+      style: { ...previewVariables(theme, mode), fontFamily: theme.font.stack },
     },
     h(
       'div',
@@ -447,23 +583,26 @@ function ThemePreview({ theme, mode, scene }) {
       h(G.Avatar, { name: 'Lucía Fernández', size: 'sm' }),
     ),
     h('div', { className: 'tp-sidebar' }, nav),
-    scene === 'components' ? h(PreviewComponents) : h(PreviewPanel),
+    h(current.render),
   )
 }
 
-/** Las combinaciones de color que más se ven, con su contraste en claro y en oscuro. */
-function ContrastPanel({ theme, onFix }) {
+/**
+ * Contraste, compacto: una fila por combinación con muestra, ratio y resultado. Si el texto sobre
+ * la marca no llega, «Arreglar» ajusta su luz sin cambiar el tono; si solo lo arregla la variante,
+ * se ofrece «Alto contraste».
+ */
+function ContrastPanel({ theme, onFixBrand, onHighContrast }) {
   const checks = contrastChecks(theme)
   const count = (status) => checks.filter((item) => item.status === status).length
   const warnings = count('warning'),
     fails = count('fail')
-  const summary = [
-    `${count('ok')} de ${checks.length} cumplen`,
-    warnings && `${warnings} ${warnings === 1 ? 'aviso' : 'avisos'}`,
-    fails && `${fails} no ${fails === 1 ? 'llega' : 'llegan'}`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const brandFails = checks.some((item) => !item.pass && !item.ui && item.label.startsWith('Texto sobre el color de marca'))
+  const summary = fails
+    ? `${fails} por arreglar`
+    : warnings
+      ? `Todo el texto cumple · ${warnings} ${warnings === 1 ? 'aviso' : 'avisos'}`
+      : 'Todo cumple'
   return h(
     'section',
     { className: 'contrast-panel', 'aria-labelledby': 'cfg-contraste' },
@@ -471,9 +610,13 @@ function ContrastPanel({ theme, onFix }) {
       'div',
       { className: 'contrast-panel__head' },
       h('h3', { id: 'cfg-contraste' }, 'Contraste'),
-      h('span', null, summary),
-      h('span', { className: 'contrast-panel__target' }, 'Texto a 4,5 : 1'),
-      onFix && warnings + fails > 0 && h(G.Button, { variant: 'secondary', size: 'sm', onClick: onFix }, 'Probar «Alto contraste»'),
+      h(G.Badge, { tone: fails ? 'danger' : warnings ? 'warning' : 'success' }, summary),
+      h(
+        'div',
+        { className: 'contrast-panel__actions' },
+        brandFails && h(G.Button, { size: 'sm', icon: wandIcon, onClick: onFixBrand }, 'Arreglar la marca'),
+        onHighContrast && h(G.Button, { variant: 'secondary', size: 'sm', onClick: onHighContrast }, 'Probar «Alto contraste»'),
+      ),
     ),
     h(
       'ul',
@@ -487,12 +630,7 @@ function ContrastPanel({ theme, onFix }) {
             { className: 'contrast-sample', style: { background: item.background, color: item.foreground }, 'aria-hidden': 'true' },
             item.ui ? '●' : 'Aa',
           ),
-          h(
-            'span',
-            { className: 'contrast-label' },
-            item.label,
-            h('span', null, `${item.mode === 'dark' ? 'Oscuro' : 'Claro'} · mínimo ${String(item.min).replace('.', ',')} : 1`),
-          ),
+          h('span', { className: 'contrast-label' }, item.label, h('span', null, item.mode === 'dark' ? 'Oscuro' : 'Claro')),
           h('span', { className: 'contrast-value' }, item.text),
           h(G.Badge, { tone: item.tone }, item.tag),
         ),
@@ -508,14 +646,26 @@ function initialConfig() {
   return (saved && decodeTheme(saved.code)) || DEFAULTS
 }
 
+/** Cuántos ajustes se separan de Grado: marca, acento, variante, radio, fuente, densidad y botón. */
+const differences = (c) =>
+  [
+    c.primary !== DEFAULTS.primary,
+    c.accent !== DEFAULTS.accent,
+    c.variant !== DEFAULTS.variant,
+    radiusPx(c.radius) !== radiusPx(DEFAULTS.radius),
+    c.font !== DEFAULTS.font,
+    c.density !== DEFAULTS.density,
+    c.primaryMode !== DEFAULTS.primaryMode,
+    c.dark !== DEFAULTS.dark,
+  ].filter(Boolean).length
+
 export function Configurator() {
   const [config, setConfig] = useState(DEFAULTS)
   const [draftHex, setDraftHex] = useState(DEFAULTS.primary)
   const [view, setView] = useState('light')
-  const [scene, setScene] = useState('panel')
+  const [scene, setScene] = useState('inbox')
   const [framework, setFramework] = useState('react')
   const [styles, setStyles] = useState('tailwind4')
-  const [showFile, setShowFile] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [code, setCode] = useState(''),
     [codeError, setCodeError] = useState('')
@@ -523,7 +673,7 @@ export function Configurator() {
   const loaded = useRef(false)
 
   const apply = (next) => {
-    setConfig(next)
+    setConfig({ ...DEFAULTS, ...next })
     setDraftHex(next.primary)
   }
   // El tema guardado o el del enlace se aplican tras montar, para no desajustar el HTML generado.
@@ -547,7 +697,7 @@ export function Configurator() {
   }, [theme.code])
 
   const update = (patch) => setConfig((current) => ({ ...current, ...patch }))
-  // Al cambiar el principal se recalculan las paletas y se mantiene el tipo elegido.
+  // Al cambiar la marca se recalculan las paletas y se mantiene el tipo elegido.
   const draft = (value) => {
     setDraftHex(value)
     const hex = normalizeHex(value)
@@ -560,7 +710,7 @@ export function Configurator() {
       setDraftHex(hex)
     }
   }
-  const isBrand = config.primary === BRAND.primary && config.accent === BRAND.accent
+  const changed = differences(config)
   const closeImport = () => {
     setImportOpen(false)
     setCode('')
@@ -570,222 +720,213 @@ export function Configurator() {
     event.preventDefault()
     const next = decodeTheme(code)
     if (!next) {
-      setCodeError('Ese código no es válido. Tiene la forma GRADO-5C068C-2ED8C3-F-R8.')
+      setCodeError('Ese código no es válido. Tiene la forma GRADO-5C068C-2ED8C3-F-R10.')
       return
     }
     apply(next)
     closeImport()
   }
 
-  // «Alto contraste» solo se sugiere si arregla algo: no toca, por ejemplo, el principal en oscuro.
+  // «Alto contraste» solo se sugiere si arregla algo que «Arreglar la marca» no arregla.
   const problems = (value) => contrastChecks(value).filter((item) => !item.pass).length
   const fixable = config.variant !== 'C' && problems(resolveTheme({ ...config, variant: 'C' })) < problems(theme)
-  // Sin modo oscuro en el tema, la vista previa solo puede ser clara.
   const mode = config.dark ? view : 'light'
   const modes = mode === 'both' ? ['light', 'dark'] : [mode]
   const css = themeCss(theme, { styles: framework === 'html' ? 'css' : styles })
   const lines = css.trimEnd().split('\n').length
   const steps = installSteps(theme, { framework, styles })
   const [install, file, ...imports] = steps
-  const preview = [
-    theme.palette.name,
-    theme.variant.name,
-    `esquinas ${RADIUS_NAMES[config.radius]}`,
-    theme.font.name,
-    theme.density.id !== 'default' && `densidad ${theme.density.name.toLowerCase()}`,
-  ]
+  const link = typeof location === 'undefined' ? `#${theme.code}` : `${location.origin}${location.pathname}#${theme.code}`
 
   return h(
     'div',
     { className: 'configurator' },
     h(G.PageHeader, {
-      className: 'cfg-head',
+      className: 'docs-page-header cfg-head',
+      eyebrow: 'Tema',
       title: 'Personalizar',
-      subtitle:
-        'Diseña un tema a partir de tu color de marca. Grado te propone paletas que combinan con él, comprueba el contraste y prepara el código.',
-      actions: h(
-        'div',
-        { className: 'cfg-head__actions' },
-        h(
-          'div',
-          { className: 'theme-code' },
-          h('span', null, 'Código'),
-          h('code', null, theme.code),
-          h(G.CopyButton, { value: theme.code, size: 'sm' }),
-        ),
-        h(
-          'div',
-          { className: 'cfg-head__buttons' },
-          h(G.Button, { variant: 'secondary', icon: pasteIcon, onClick: () => setImportOpen(true) }, 'Pegar código'),
-          h(G.CopyButton, {
-            value: typeof location === 'undefined' ? `#${theme.code}` : `${location.origin}${location.pathname}#${theme.code}`,
-            label: 'Copiar enlace',
-            copiedLabel: 'Enlace copiado',
-          }),
-          h(G.Button, { icon: downloadIcon, onClick: () => downloadFile('grado-tema.css', css) }, 'Descargar grado-tema.css'),
-        ),
-        h('p', { className: 'cfg-head__note' }, 'Tu tema se guarda en este navegador y en el enlace de esta página.'),
-      ),
+      subtitle: 'Prueba tu color de marca sobre pantallas reales de Grado, comprueba el contraste y llévate el CSS. Todo cambia a la vez.',
     }),
 
     h(
-      'div',
-      { className: 'studio' },
+      'section',
+      { className: 'studio', 'aria-label': 'Estudio de tema' },
       h(
         'div',
-        { className: 'studio-controls' },
+        { className: 'studio-bar' },
+        h('strong', null, 'Estudio de tema'),
         h(
-          Group,
-          {
-            id: 'cfg-colores',
-            step: '1',
-            title: 'Tu color de marca',
-            action:
-              !isBrand &&
-              h(
-                G.Button,
-                { variant: 'ghost', size: 'sm', onClick: () => apply({ ...config, primary: BRAND.primary, accent: BRAND.accent }) },
-                'Restablecer',
-              ),
-          },
-          h(ColorField, { value: config.primary, draft: draftHex, onDraft: draft, onPick: pick }),
+          'span',
+          { className: 'theme-code' },
+          h('code', null, theme.code),
+          h(G.CopyButton, { value: theme.code, size: 'sm', iconOnly: true, label: 'Copiar código' }),
         ),
-
         h(
-          Group,
-          { id: 'cfg-paleta', step: '2', title: 'Paleta' },
+          'span',
+          { className: 'studio-bar__diff', title: 'Ajustes que se separan de Grado' },
+          changed ? `${changed} ${changed === 1 ? 'cambio' : 'cambios'}` : 'Igual que Grado',
+        ),
+        h(
+          'div',
+          { className: 'studio-bar__actions' },
+          h(G.Button, { variant: 'ghost', size: 'sm', icon: pasteIcon, onClick: () => setImportOpen(true) }, 'Cargar código'),
           h(
-            'p',
-            { className: 'studio-group__intro' },
-            'Colores que combinan con tu color de marca. El acento resalta menús y selección; el acento y el destacado colorean los gráficos.',
+            G.Button,
+            { variant: 'ghost', size: 'sm', icon: resetIcon, disabled: !changed, onClick: () => apply(DEFAULTS) },
+            'Volver a Grado',
+          ),
+          h(G.CopyButton, { value: link, size: 'sm', label: 'Copiar enlace', copiedLabel: 'Enlace copiado' }),
+          h(G.Button, { size: 'sm', icon: downloadIcon, onClick: () => downloadFile('grado-tema.css', css) }, 'Descargar grado-tema.css'),
+        ),
+      ),
+      h(
+        'div',
+        { className: 'studio-body' },
+        h(
+          'aside',
+          { className: 'studio-controls', 'aria-label': 'Ajustes del tema' },
+          h(
+            ControlGroup,
+            { id: 'cfg-marca', title: 'Color de marca' },
+            h(BrandControls, { value: config.primary, draft: draftHex, onDraft: draft, onPick: pick }),
           ),
           h(
-            'fieldset',
-            { className: 'palette-grid' },
-            h('legend', { className: 'sr-only' }, 'Elige una paleta'),
-            theme.palettes.map((item) =>
-              h(PaletteCard, { key: item.id, item, checked: item === theme.palette, onSelect: () => update({ accent: item.accent }) }),
-            ),
-          ),
-          h(
-            'div',
-            { className: 'variant-field' },
-            h(Segmented, {
-              label: 'Variante',
-              value: theme.variant.id,
-              options: VARIANTS.map((item) => [item.id, item.name]),
-              onChange: (variant) => update({ variant }),
+            ControlGroup,
+            { id: 'cfg-principal', title: 'Botón principal', note: PRIMARY_MODES.find((m) => m.id === config.primaryMode)?.description },
+            h(G.SegmentedControl, {
+              label: 'Botón principal',
+              size: 'sm',
+              value: config.primaryMode,
+              onValueChange: (primaryMode) => update({ primaryMode }),
+              options: PRIMARY_MODES.map((item) => ({ value: item.id, label: item.name })),
             }),
-            h('p', { className: 'field-note' }, theme.variant.description),
           ),
-        ),
-
-        h(
-          Group,
-          { id: 'cfg-estilo', step: '3', title: 'Estilo' },
           h(
-            'div',
-            { className: 'settings' },
+            ControlGroup,
+            { id: 'cfg-acento', title: 'Acento y gráficos', note: theme.variant.description },
+            h(PaletteChips, { palettes: theme.palettes, current: theme.palette, onSelect: (item) => update({ accent: item.accent }) }),
+            h(G.SegmentedControl, {
+              label: 'Variante',
+              size: 'sm',
+              value: theme.variant.id,
+              onValueChange: (variant) => update({ variant }),
+              options: VARIANTS.map((item) => ({ value: item.id, label: item.name })),
+            }),
+          ),
+          h(
+            ControlGroup,
+            {
+              id: 'cfg-forma',
+              title: 'Forma y densidad',
+              note: `${theme.density.description} Botones, pestañas y etiquetas siguen en píldora.`,
+            },
+            h(G.Slider, {
+              label: 'Radio de campos y tarjetas',
+              min: RADIUS_STEPS[0],
+              max: RADIUS_STEPS[RADIUS_STEPS.length - 1],
+              step: 2,
+              value: radiusPx(config.radius),
+              showValue: true,
+              unit: 'px',
+              onValueChange: (n) => update({ radius: `r${n}` }),
+            }),
+            h(G.SegmentedControl, {
+              label: 'Densidad',
+              size: 'sm',
+              value: theme.density.id,
+              onValueChange: (density) => update({ density }),
+              options: DENSITIES.map((item) => ({ value: item.id, label: item.name })),
+            }),
+          ),
+          h(
+            ControlGroup,
+            { id: 'cfg-fuente', title: 'Fuente', note: theme.font.note },
             h(
-              'div',
-              { className: 'style-field' },
-              h(Segmented, {
-                label: 'Densidad',
-                value: theme.density.id,
-                options: DENSITIES.map((item) => [item.id, item.name]),
-                onChange: (density) => update({ density }),
-              }),
-              h('p', { className: 'field-note' }, theme.density.description),
+              G.Select,
+              {
+                'aria-label': 'Fuente',
+                value: theme.font.id,
+                onChange: (event) => update({ font: event.target.value }),
+                style: { fontFamily: theme.font.stack },
+              },
+              FONTS.map((font) => h('option', { key: font.id, value: font.id }, font.name)),
             ),
-            h(
-              'div',
-              { className: 'style-field' },
-              h('span', { className: 'segmented-label', id: 'cfg-esquinas' }, 'Esquinas'),
-              h(
-                'div',
-                { className: 'radius-tiles', role: 'group', 'aria-labelledby': 'cfg-esquinas' },
-                [
-                  ['r4', 'Rectas', 4],
-                  ['r8', 'Suaves', 8],
-                  ['r12', 'Redondas', 12],
-                ].map(([key, label, px]) =>
-                  h(RadiusTile, { key, label, px, selected: config.radius === key, onSelect: () => update({ radius: key }) }),
-                ),
-              ),
-              h('p', { className: 'field-note' }, 'Campos, menús y avisos. Botones, pestañas y etiquetas siguen en píldora.'),
-            ),
-            h(
-              'div',
-              { className: 'style-field' },
-              h('span', { className: 'segmented-label', id: 'cfg-fuente' }, 'Fuente'),
-              h(
-                'div',
-                { className: 'font-tiles', role: 'group', 'aria-labelledby': 'cfg-fuente' },
-                FONTS.map((font) =>
-                  h(FontTile, { key: font.id, font, selected: theme.font.id === font.id, onSelect: () => update({ font: font.id }) }),
-                ),
-              ),
-              h('p', { className: 'field-note' }, h('strong', null, theme.font.name), ` · ${theme.font.note}`),
-            ),
+          ),
+          h(
+            ControlGroup,
+            { id: 'cfg-oscuro', title: 'Modo oscuro' },
             h(G.Switch, {
               label: 'Incluir modo oscuro',
-              description: 'Añade al CSS los colores para la clase dark y activa «Oscuro» en la vista previa.',
+              description: 'Añade al CSS los colores para la clase dark.',
               checked: config.dark,
               onCheckedChange: (dark) => update({ dark }),
             }),
           ),
         ),
-      ),
-
-      h(
-        'section',
-        { className: 'studio-canvas', 'aria-labelledby': 'cfg-vista' },
         h(
-          'div',
-          { className: 'canvas-bar' },
-          h('div', null, h('h2', { id: 'cfg-vista' }, 'Vista previa'), h('p', null, preview.filter(Boolean).join(' · '))),
+          'section',
+          { className: 'studio-canvas', 'aria-labelledby': 'cfg-vista' },
           h(
             'div',
-            { className: 'canvas-bar__controls' },
-            h(Segmented, {
-              label: 'Escena de la vista previa',
+            { className: 'canvas-bar' },
+            h('h2', { id: 'cfg-vista', className: 'sr-only' }, 'Vista previa'),
+            h(G.SegmentedControl, {
+              label: 'Pantalla de ejemplo',
+              size: 'sm',
               value: scene,
-              options: [
-                ['panel', 'Panel'],
-                ['components', 'Componentes'],
-              ],
-              onChange: setScene,
+              onValueChange: setScene,
+              options: Object.entries(SCENES).map(([value, item]) => ({ value, label: item.label })),
             }),
-            h(Segmented, {
+            h(G.SegmentedControl, {
               label: 'Modo de la vista previa',
+              size: 'sm',
               value: mode,
+              onValueChange: setView,
               options: [
-                ['light', 'Claro'],
-                ['dark', 'Oscuro', !config.dark],
-                ['both', 'Claro y oscuro', !config.dark],
+                { value: 'light', label: 'Claro' },
+                { value: 'dark', label: 'Oscuro', disabled: !config.dark },
+                { value: 'both', label: 'Los dos', disabled: !config.dark },
               ],
-              onChange: setView,
             }),
           ),
-        ),
-        h(
-          'div',
-          { className: `canvas-stage${mode === 'both' ? ' canvas-stage--both' : ''}`, style: stageVariables(mode) },
-          modes.map((item) =>
+          h(
+            'div',
+            { className: `canvas-stage${mode === 'both' ? ' canvas-stage--both' : ''}`, style: stageVariables(mode) },
+            modes.map((item) => h('div', { key: item, className: 'canvas-view' }, h(ThemePreview, { theme, mode: item, scene }))),
+          ),
+          h(
+            'div',
+            { className: 'studio-review' },
+            h(ContrastPanel, {
+              theme,
+              onFixBrand: () => pick(fixBrand(config.primary)),
+              onHighContrast: fixable ? () => update({ variant: 'C' }) : null,
+            }),
             h(
-              'div',
-              { key: item, className: 'canvas-view' },
-              mode === 'both' && h('p', { className: 'canvas-view__label' }, item === 'dark' ? 'Oscuro' : 'Claro'),
-              h(ThemePreview, { theme, mode: item, scene }),
+              'section',
+              { className: 'export-panel', 'aria-labelledby': 'cfg-css' },
+              h(
+                'div',
+                { className: 'export-panel__head' },
+                h('h3', { id: 'cfg-css' }, 'grado-tema.css'),
+                h(G.SegmentedControl, {
+                  label: 'Formato del CSS',
+                  size: 'sm',
+                  value: framework === 'html' ? 'css' : styles,
+                  onValueChange: (value) => {
+                    if (framework === 'html' && value !== 'css') setFramework('react')
+                    setStyles(value)
+                  },
+                  options: [
+                    { value: 'tailwind4', label: 'Tailwind 4' },
+                    { value: 'tailwind3', label: 'Tailwind 3' },
+                    { value: 'css', label: 'CSS' },
+                  ],
+                }),
+              ),
+              h(CodeBlock, { label: `${lines} líneas · ${config.dark ? 'claro y oscuro' : 'solo claro'}`, code: css, collapsible: true }),
             ),
           ),
-        ),
-        h(ContrastPanel, { theme, onFix: fixable ? () => update({ variant: 'C' }) : null }),
-        h(
-          'p',
-          { className: 'canvas-note' },
-          'Componentes reales de Grado con las variables de tu tema. Los datos son de ejemplo. ',
-          h(TextLink, { to: '/componentes?vista=mi-tema' }, 'Ver todos los componentes con tu tema →'),
         ),
       ),
     ),
@@ -799,39 +940,20 @@ export function Configurator() {
         h(
           'div',
           null,
-          h('span', { className: 'step-number', 'aria-hidden': 'true' }, '4'),
           h('h2', { id: 'cfg-instalar-titulo' }, 'Lleva el tema a tu aplicación'),
-          h(
-            'p',
-            null,
-            'Un archivo CSS que se importa después de Grado y, si no usas la del sistema, la fuente. No hay que tocar la librería.',
-          ),
+          h('p', null, 'Un archivo CSS que se importa después de Grado y, si no usas Inter, la fuente. No hay que tocar la librería.'),
         ),
-        h(
-          'div',
-          { className: 'install-options' },
-          h(Segmented, {
-            label: 'Framework',
-            value: framework,
-            options: [
-              ['react', 'React'],
-              ['vue', 'Vue'],
-              ['html', 'HTML'],
-            ],
-            onChange: setFramework,
-          }),
-          framework !== 'html' &&
-            h(Segmented, {
-              label: 'Estilos',
-              value: styles,
-              options: [
-                ['tailwind4', 'Tailwind 4'],
-                ['tailwind3', 'Tailwind 3'],
-                ['css', 'CSS'],
-              ],
-              onChange: setStyles,
-            }),
-        ),
+        h(G.SegmentedControl, {
+          label: 'Framework',
+          size: 'sm',
+          value: framework,
+          onValueChange: setFramework,
+          options: [
+            { value: 'react', label: 'React' },
+            { value: 'vue', label: 'Vue' },
+            { value: 'html', label: 'HTML' },
+          ],
+        }),
       ),
       h(
         'ol',
@@ -840,34 +962,12 @@ export function Configurator() {
         h(
           'li',
           null,
-          h('h3', null, 'Añade tu tema'),
+          h('h3', null, 'Guarda tu tema'),
+          h('p', { className: 'field-note' }, 'Descárgalo arriba y guárdalo en ', h('code', null, file.label.split(' · ')[0]), '.'),
           h(
-            'div',
-            { className: 'file-card' },
-            h(
-              'div',
-              { className: 'file-card__head' },
-              h('span', { className: 'file-card__icon', 'aria-hidden': 'true' }, h(fileIcon, { width: 20, height: 20 })),
-              h(
-                'span',
-                { className: 'file-card__name' },
-                h('strong', null, 'grado-tema.css'),
-                h('span', null, `${lines} líneas · ${config.dark ? 'claro y oscuro' : 'solo claro'}`),
-              ),
-              h(Swatches, { colors: theme.palette.colors }),
-            ),
-            h(
-              'div',
-              { className: 'file-card__actions' },
-              h(G.Button, { size: 'sm', icon: downloadIcon, onClick: () => downloadFile('grado-tema.css', css) }, 'Descargar'),
-              h(G.CopyButton, { value: css, size: 'sm' }),
-              h(
-                G.Button,
-                { variant: 'ghost', size: 'sm', 'aria-expanded': showFile, onClick: () => setShowFile(!showFile) },
-                showFile ? 'Ocultar el archivo' : 'Ver el archivo',
-              ),
-            ),
-            h('p', null, 'Guárdalo en ', h('code', null, file.label.split(' · ')[0]), '.'),
+            G.Button,
+            { size: 'sm', variant: 'secondary', icon: downloadIcon, onClick: () => downloadFile('grado-tema.css', css) },
+            'Descargar grado-tema.css',
           ),
         ),
         h(
@@ -877,7 +977,12 @@ export function Configurator() {
           imports.map((item) => h(CodeBlock, { key: item.label, label: item.label, code: item.code })),
         ),
       ),
-      showFile && h('div', { className: 'install-file' }, h(CodeBlock, { label: file.label, code: css })),
+      h(
+        'p',
+        { className: 'canvas-note' },
+        'Las vistas previas son componentes reales de Grado con las variables de tu tema. ',
+        h(TextLink, { to: '/componentes?vista=mi-tema' }, 'Ver todos los componentes con tu tema'),
+      ),
     ),
 
     h(
@@ -899,7 +1004,7 @@ export function Configurator() {
           G.Field,
           {
             label: 'Código de tema',
-            hint: codeError ? undefined : 'Tiene la forma GRADO-5C068C-2ED8C3-F-R8.',
+            hint: codeError ? undefined : 'Tiene la forma GRADO-5C068C-2ED8C3-F-R10.',
             error: codeError || undefined,
           },
           h(G.Input, {
