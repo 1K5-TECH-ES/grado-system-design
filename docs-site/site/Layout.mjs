@@ -78,27 +78,27 @@ function Sidebar() {
       else next.delete(name)
       return next
     })
+  const item = (key) => {
+    const route = routes.find((r) => r.key === key)
+    return h(G.NavItem, {
+      key: route.key,
+      as: NavLink,
+      to: route.path,
+      end: true,
+      label: route.label,
+      icon: route.icon,
+      badge: route.key === 'components' ? total : route.badge,
+    })
+  }
+  // Tres grupos por tarea: empezar y entender (Guía), elegir piezas (Biblioteca), seguir el proyecto.
   return h(
     G.Nav,
     { label: 'Documentación' },
+    h(G.NavSection, { title: 'Guía' }, ['home', 'installation', 'foundations', 'customize'].map(item)),
     h(
       G.NavSection,
-      null,
-      routes.map((route) =>
-        h(G.NavItem, {
-          key: route.key,
-          as: NavLink,
-          to: route.path,
-          end: true,
-          label: route.label,
-          icon: route.icon,
-          badge: route.key === 'components' ? total : route.badge,
-        }),
-      ),
-    ),
-    h(
-      G.NavSection,
-      { title: 'Componentes' },
+      { title: 'Biblioteca' },
+      item('components'),
       families.map((group) =>
         h(
           G.NavGroup,
@@ -122,6 +122,19 @@ function Sidebar() {
         ),
       ),
     ),
+    h(G.NavSection, { title: 'Proyecto' }, ['status', 'changelog'].map(item)),
+  )
+}
+
+/** Versión en la cabecera: la última del registro de cambios, con su estado, y enlace a Cambios. */
+function VersionChip() {
+  const latest = useSite().data.changelog.versions[0]
+  if (!latest) return null
+  return h(
+    Link,
+    { to: '/cambios', className: 'docs-version-chip', title: 'Ver los cambios de esta versión' },
+    h('span', null, latest.number),
+    latest.note ? h('span', { className: 'docs-version-chip__note' }, latest.note) : null,
   )
 }
 
@@ -153,7 +166,7 @@ export function Layout({ children }) {
         'aria-haspopup': 'dialog',
         onClick: () => setSearching(true),
       }),
-      actions: switches,
+      actions: h('div', { className: 'docs-header-actions' }, h(VersionChip), switches),
       sidebar: h(Sidebar),
       sidebarFooter: h('div', { className: 'docs-sidebar-footer' }, switches),
     },

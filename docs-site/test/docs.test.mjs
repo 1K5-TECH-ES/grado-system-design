@@ -26,12 +26,21 @@ const pageData = Object.fromEntries(
   siteRoutes.map(({ path, key }) => [key, { html: renderPage(path, 'react'), vue: renderPage(path, 'vue') }]),
 )
 const pageHtml = (key) => pageData[key].html
+// Cada componente tiene su página: /componentes#button. Se pintan todas, en React y en Vue.
+const renderComponent = (id, framework) =>
+  renderToStaticMarkup(h(StaticRouter, { location: `/componentes#${id}` }, h(StaticApp, { data, page: pages.components, framework })))
+const componentPages = Object.fromEntries(
+  data.coverage.map(({ id }) => [id, { html: renderComponent(id, 'react'), vue: renderComponent(id, 'vue') }]),
+)
 
 test('todas las páginas, recursos, rutas y anclas internas existen', () => {
   assert.ok(existsSync(new URL('index.html', out)), 'Ejecuta npm run docs:build primero')
   assert.ok(existsSync(new URL('assets/app.js', out)))
-  for (const [route, key] of Object.entries(routes)) {
-    const html = pageHtml(key)
+  const all = [
+    ...Object.entries(routes).map(([route, key]) => [route, key, pageHtml(key)]),
+    ...Object.entries(componentPages).map(([id, page]) => [`/componentes#${id}`, 'components', page.html]),
+  ]
+  for (const [route, key, html] of all) {
     assert.ok(!html.includes('[object Object]'), `${route}: hay un objeto interpolado como texto`)
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1])
     assert.equal(ids.length, new Set(ids).size, `${route}: IDs duplicados`)
@@ -39,12 +48,14 @@ test('todas las páginas, recursos, rutas y anclas internas existen', () => {
     for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
       const link = decode(match[1])
       assert.ok(!/^(https?:)?\/\//.test(link), `${route}: no depende de recursos externos`)
-      const target = new URL(link, `https://grado.local${route}`)
+      const target = new URL(link, `https://grado.local${route.split('#')[0]}`)
       const targetKey = routes[target.pathname]
       if (!targetKey && !target.hash) assert.ok(existsSync(new URL(target.pathname.slice(1), out)), `${route}: recurso inexistente ${link}`)
       if (target.hash) {
-        const text = pageHtml(targetKey || key)
-        assert.ok(text.includes(`id="${target.hash.slice(1)}"`), `${route}: ancla inexistente ${link}`)
+        const id = target.hash.slice(1)
+        // En /componentes, el ancla de un componente abre su página; las demás son anclas del índice.
+        const text = (targetKey || key) === 'components' && componentPages[id] ? componentPages[id].html : pageHtml(targetKey || key)
+        assert.ok(text.includes(`id="${id}"`), `${route}: ancla inexistente ${link}`)
       }
     }
   }
@@ -53,7 +64,7 @@ test('todas las páginas, recursos, rutas y anclas internas existen', () => {
 test('cada ejemplo React y Vue tiene sintaxis válida', () => {
   let reactCount = 0,
     vueCount = 0
-  for (const html of Object.values(pageData).flatMap((page) => [page.html, page.vue])) {
+  for (const html of [...Object.values(pageData), ...Object.values(componentPages)].flatMap((page) => [page.html, page.vue])) {
     for (const match of html.matchAll(/<pre\b[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)) {
       const source = decode(match[1])
       if (source.startsWith('<script setup>')) {
@@ -101,20 +112,24 @@ test('las descargas contienen paquetes compilados y sus versiones coinciden', ()
   }
 })
 
-test('cada componente tiene su guía de uso con las tres partes', () => {
-  const html = pageHtml('components')
-  const sections = [...html.matchAll(/<section id="([^"]+)" class="docs-component"[^>]*>([\s\S]*?)<\/section>/g)]
-  assert.equal(sections.length, data.coverage.length)
-  for (const [, id, body] of sections) {
+test('cada componente tiene su página con guía de uso en tres partes y propiedades', () => {
+  const index = pageHtml('components')
+  for (const { id } of data.coverage) {
+    const body = componentPages[id].html
+    assert.match(body, new RegExp(`<span id="${id}" class="docs-page__anchor">`), `${id}: sin ancla al principio`)
+    assert.match(body, /<section class="docs-component"/, `${id}: sin ficha`)
     for (const title of ['Cuándo usarlo', 'Qué evitar', 'Accesibilidad'])
       assert.ok(new RegExp(`<h4>(?:<svg[^]*?</svg>)?${title}</h4>`).test(body), `${id}: falta «${title}»`)
+    assert.match(body, /id="props-titulo"/, `${id}: sin propiedades`)
+    // El índice enlaza a cada página.
+    assert.ok(index.includes(`href="/componentes#${id}"`), `el índice no enlaza ${id}`)
   }
 })
 
 test('Estado lista todos los componentes y Cambios empieza por la versión actual', () => {
   const version = JSON.parse(readFileSync(new URL('../../packages/grado/package.json', import.meta.url), 'utf8')).version
   const status = pageHtml('status')
-  const components = [...pageHtml('components').matchAll(/<section id="([^"]+)" class="docs-component"/g)].map((m) => m[1])
+  const components = data.coverage.map((c) => c.id)
   assert.ok(components.length >= 74)
   for (const id of components) assert.ok(status.includes(`href="/componentes#${id}"`), `Estado no enlaza ${id}`)
   assert.match(status, /Sales Coach/)

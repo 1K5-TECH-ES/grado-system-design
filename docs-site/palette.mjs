@@ -22,7 +22,7 @@ export const PRESETS = [
 
 /** Cómo se aplica la paleta. La letra va en el código de tema. */
 export const VARIANTS = [
-  { id: 'F', name: 'Fiel', description: 'Los colores de la paleta tal cual, sobre los neutros cálidos de Grado.' },
+  { id: 'F', name: 'Fiel', description: 'Los colores de la paleta tal cual, sobre los neutros de Grado.' },
   { id: 'S', name: 'Suave', description: 'Más luz y menos saturación. Pensada para lo que ve el cliente.' },
   { id: 'C', name: 'Alto contraste', description: 'Oscurece lo justo para llegar a AAA con el texto del botón.' },
 ]
@@ -54,7 +54,28 @@ const MARCA = {
   highlight: BRAND.highlight,
 }
 
-export const RADII = { r4: '0.25rem', r8: '0.5rem', r12: '0.75rem' }
+/**
+ * Radio de campos y tarjetas: de 0 a 16 px, de dos en dos (r0 … r16). Por defecto, el de Grado
+ * «Jornada», 10 px. Los paneles y menús llevan 2 px más; botones, pestañas y etiquetas siguen en píldora.
+ */
+export const RADIUS_STEPS = [0, 2, 4, 6, 8, 10, 12, 14, 16]
+export const radiusPx = (key) => {
+  const n = Number(String(key ?? '').replace(/^r/i, ''))
+  return RADIUS_STEPS.includes(n) ? n : 10
+}
+const rem = (px) => `${px / 16}rem`
+/** Compatibilidad: los tres radios con nombre de antes de 0.10. */
+export const RADII = { r4: rem(4), r8: rem(8), r12: rem(12) }
+
+/** Botón principal: «ink», la tinta de Grado; «brand», el color de marca. */
+export const PRIMARY_MODES = [
+  {
+    id: 'ink',
+    name: 'Tinta (Grado)',
+    description: 'Botones principales, casillas e interruptores en tinta; tu color, en enlaces, foco, tintes y datos.',
+  },
+  { id: 'brand', name: 'Color de marca', description: 'Tu color también pinta los botones principales, las casillas y los interruptores.' },
+]
 
 /**
  * Fuentes del configurador, todas en Google Fonts y en Fontsource con los pesos 400 a 700.
@@ -95,10 +116,11 @@ export const DEFAULTS = {
   primary: BRAND.primary,
   accent: BRAND.accent,
   variant: 'F',
-  radius: 'r12',
+  radius: 'r10',
   font: 'inter',
   density: 'default',
   dark: true,
+  primaryMode: 'ink',
 }
 
 /** Contraste mínimo del texto: AA, 4,5 : 1, en claro y en oscuro. */
@@ -106,8 +128,8 @@ export const TEXT_MIN = 4.5
 
 /** Densidad de los controles: data-k5-density en <html>. «Normal» no escribe nada. */
 export const DENSITIES = [
-  { id: 'default', name: 'Normal', description: 'Controles de 36 px; con pantalla táctil, 44 px.' },
-  { id: 'compact', name: 'Compacta', description: 'Controles de 28 px para tablas y paneles con muchos datos.' },
+  { id: 'default', name: 'Normal', description: 'Controles de 34 px y filas de 40; con pantalla táctil, 44 px.' },
+  { id: 'compact', name: 'Compacta', description: 'Controles de 30 px y filas de 34, para back-office y tablas con muchos datos.' },
   { id: 'comfortable', name: 'Cómoda', description: '44 px siempre, también con ratón. Para tablet y manos con guantes.' },
 ]
 
@@ -295,6 +317,30 @@ function palettesFor(primary, accent) {
 }
 
 /** Cambia el principal y conserva el tipo de paleta: la tríada del rojo pasa a la tríada del azul. */
+/** Tono, saturación y luz (0–360, 0–100, 0–100) de un HEX, para los deslizadores del estudio. */
+export const hexToHsl = (value) => {
+  const c = hsl(value)
+  return { h: Math.round(c.h), s: Math.round(c.s), l: Math.round(c.l) }
+}
+export const hslToHex = (h, s, l) => fromHsl(h, s, l)
+
+/**
+ * «Arreglar» del estudio: oscurece (o aclara) la marca lo justo para que su texto llegue a 4,5 : 1,
+ * sin cambiar el tono. Devuelve el mismo color si ya llega.
+ */
+export function fixBrand(value) {
+  const { h, s, l } = hexToHsl(value)
+  if (ratio(value, onColor(value)) >= TEXT_MIN) return value
+  for (let step = 1; step <= 60; step++) {
+    for (const next of [l - step, l + step]) {
+      if (next < 0 || next > 100) continue
+      const candidate = fromHsl(h, s, next)
+      if (ratio(candidate, onColor(candidate)) >= TEXT_MIN) return candidate
+    }
+  }
+  return value
+}
+
 export function withPrimary(config, primary) {
   const current = harmonies(config.primary).find((palette) => palette.accent === config.accent)?.id
   const list = harmonies(primary)
@@ -334,7 +380,7 @@ export function buildPalettes(primary, accent, variant = 'F') {
  * color elegido es la marca (brand): enlaces, foco, cabecera, datos y tintes. En oscuro se aclara
  * lo justo para su texto.
  */
-export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
+export function themeTokens(palette, { radius = 'r10', font = 'inter', primaryMode = 'ink' } = {}) {
   const { primary: brand, accent, highlight } = palette.colors
   const h = Math.round(hsl(brand).h),
     ps = hsl(brand).s,
@@ -363,9 +409,9 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     'card-foreground': lightFg,
     popover: WHITE,
     'popover-foreground': lightFg,
-    primary: lightFg,
-    'primary-foreground': WHITE,
-    ...scale('primary', lightFg, lightFg, [lightBg, WHITE], WHITE),
+    primary: primaryMode === 'brand' ? brand : lightFg,
+    'primary-foreground': primaryMode === 'brand' ? onBrand : WHITE,
+    ...scale('primary', primaryMode === 'brand' ? brand : lightFg, lightFg, [lightBg, WHITE], WHITE),
     brand,
     'brand-foreground': onBrand,
     ...scale('brand', brand, lightFg, [lightBg, WHITE], WHITE),
@@ -422,9 +468,9 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     'card-foreground': darkFg,
     popover: warm('dark', 'popover'),
     'popover-foreground': darkFg,
-    primary: darkFg,
-    'primary-foreground': lightFg,
-    ...scale('primary', darkFg, darkFg, [darkBg, darkCard], darkCard),
+    primary: primaryMode === 'brand' ? darkBrand : darkFg,
+    'primary-foreground': primaryMode === 'brand' ? onColor(darkBrand) : lightFg,
+    ...scale('primary', primaryMode === 'brand' ? darkBrand : darkFg, darkFg, [darkBg, darkCard], darkCard),
     brand: darkBrand,
     'brand-foreground': onColor(darkBrand),
     ...scale('brand', darkBrand, darkFg, [darkBg, darkCard], darkCard),
@@ -455,19 +501,26 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     'sidebar-border': warm('dark', 'sidebar-border'),
     'sidebar-ring': darkBrand,
   }
-  return { light, dark, radius: RADII[radius] ?? RADII.r12, font: fontById(font).stack }
+  const px = radiusPx(radius)
+  return { light, dark, radius: rem(px), radiusField: rem(px), radiusPanel: rem(px ? px + 2 : 0), font: fontById(font).stack }
 }
 
 /** Variables CSS listas para un atributo style: { '--k5-primary': '#…', … }. */
 export function cssVariables(tokens, mode = 'light') {
-  const out = { '--k5-radius': tokens.radius, '--k5-font-sans': tokens.font }
+  const out = {
+    '--k5-radius': tokens.radius,
+    '--k5-radius-field': tokens.radiusField,
+    '--k5-radius-panel': tokens.radiusPanel,
+    '--k5-font-sans': tokens.font,
+  }
   for (const [name, value] of Object.entries(tokens[mode])) out[`--k5-${name}`] = value
   return out
 }
 
 /**
- * Código corto que guarda la configuración: GRADO-5C068C-2ED8C3-F-R12[-BARLOW][-COMPACT|-COMFORT][-D],
- * con el principal, el acento, la variante, las esquinas, la fuente, la densidad y el oscuro. Con la
+ * Código corto que guarda la configuración: GRADO-5C068C-2ED8C3-F-R10[-BARLOW][-COMPACT|-COMFORT][-P][-D],
+ * con la marca, el acento, la variante, el radio (0 a 16 px), la fuente, la densidad, el botón
+ * principal en color de marca (P) y el oscuro. Con la
  * fuente por defecto (Inter desde 0.6; antes, Barlow) no se escribe. Los códigos de antes de 0.10
  * pueden llevar la base (M marca, K campo): se abren igual y la base se ignora, porque ya no hay temas.
  */
@@ -479,9 +532,10 @@ export function encodeTheme(config) {
     c.primary.slice(1),
     c.accent.slice(1),
     c.variant,
-    c.radius.toUpperCase(),
+    `R${radiusPx(c.radius)}`,
     font === DEFAULTS.font ? null : font.toUpperCase(),
     DENSITY_FLAGS[c.density] ?? null,
+    c.primaryMode === 'brand' ? 'P' : null,
     c.dark ? 'D' : null,
   ]
     .filter(Boolean)
@@ -492,10 +546,10 @@ export function decodeTheme(code) {
   const m = String(code ?? '')
     .trim()
     .toUpperCase()
-    .match(/^GRADO-([0-9A-F]{6})-([0-9A-F]{6})-([FESC])-(R4|R8|R12)((?:-[A-Z0-9]+)*)$/)
-  if (!m) return null
+    .match(/^GRADO-([0-9A-F]{6})-([0-9A-F]{6})-([FESC])-R(\d{1,2})((?:-[A-Z0-9]+)*)$/)
+  if (!m || !RADIUS_STEPS.includes(Number(m[4]))) return null
   const flags = m[5].split('-').filter(Boolean)
-  const known = new Set(['M', 'K', 'D', ...Object.values(DENSITY_FLAGS)])
+  const known = new Set(['M', 'K', 'D', 'P', ...Object.values(DENSITY_FLAGS)])
   const fonts = flags.filter((flag) => !known.has(flag))
   // Una sola densidad: «-COMPACT-COMFORT» no es un tema.
   const densities = flags.filter((flag) => Object.values(DENSITY_FLAGS).includes(flag))
@@ -507,10 +561,11 @@ export function decodeTheme(code) {
     primary: `#${m[1]}`,
     accent: `#${m[2]}`,
     variant: m[3] === 'E' ? 'F' : m[3],
-    radius: m[4].toLowerCase(),
+    radius: `r${Number(m[4])}`,
     font: font.id,
     density: Object.keys(DENSITY_FLAGS).find((key) => flags.includes(DENSITY_FLAGS[key])) ?? 'default',
     dark: flags.includes('D'),
+    primaryMode: flags.includes('P') ? 'brand' : 'ink',
   }
 }
 
@@ -542,6 +597,8 @@ export function contrastChecks({ config, tokens }) {
   for (const mode of config.dark ? ['light', 'dark'] : ['light']) {
     const c = tokens[mode]
     checks.push({ mode, label: 'Texto sobre el color de marca', background: c.brand, foreground: c['brand-foreground'], min: text })
+    if (config.primaryMode === 'brand')
+      checks.push({ mode, label: 'Botón principal', background: c.primary, foreground: c['primary-foreground'], min: text })
     checks.push({ mode, label: 'Enlaces y texto de marca', background: c.background, foreground: c['brand-text'], min: text })
     checks.push({ mode, label: 'Texto de marca sobre tinte', background: c['brand-subtle'], foreground: c['brand-text'], min: text })
     checks.push({ mode, label: 'Texto secundario', background: c.muted, foreground: c['muted-foreground'], min: text })
@@ -596,6 +653,8 @@ export function themeCss({ config, palette, variant, font, tokens, code }, { sty
     block(':root', tokens.light, [
       `  --k5-radius: ${tokens.radius};`,
       `  --radius: ${tokens.radius};`,
+      `  --k5-radius-field: ${tokens.radiusField};`,
+      `  --k5-radius-panel: ${tokens.radiusPanel};`,
       `  --k5-font-sans: ${tokens.font};`,
     ]),
   ]

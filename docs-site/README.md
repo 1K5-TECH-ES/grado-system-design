@@ -15,12 +15,12 @@ npm run docs:check
 El resultado completo queda en `docs-site/dist/`:
 
 - `index.html`: única entrada de la aplicación React.
-- `/personalizar`: configurador de temas. A partir del color principal propone paletas que combinan con él (complementaria, tríada, análoga…; con la berenjena, también la de marca), con tres variantes (Fiel, Suave y Alto contraste). Comprueba el contraste, deja elegir la fuente (Barlow, Inter y otras diez) y genera `grado-tema.css`, los pasos de instalación y un código de tema con el principal, el acento, la variante y las esquinas (`GRADO-5C068C-2ED8C3-F-R12`; con otra fuente, `GRADO-5C068C-2ED8C3-F-R12-BARLOW`). Los neutros cálidos, las sombras y las píldoras son siempre los de Grado; los códigos de antes de 0.10 con base (`-M`, `-K`) se abren igual y la base se ignora. Las muestras de las demás fuentes se cargan desde Google Fonts.
+- `/personalizar`: estudio de temas, con la marca sobre pantallas reales, contraste en vivo y el CSS a la vista. A partir del color principal propone paletas que combinan con él (complementaria, tríada, análoga…; con la berenjena, también la de marca), con tres variantes (Fiel, Suave y Alto contraste). Comprueba el contraste, deja elegir la fuente (Barlow, Inter y otras diez) y genera `grado-tema.css`, los pasos de instalación y un código de tema con el principal, el acento, la variante y las esquinas (`GRADO-5C068C-2ED8C3-F-R12`; con otra fuente, `GRADO-5C068C-2ED8C3-F-R12-BARLOW`). Los neutros cálidos, las sombras y las píldoras son siempre los de Grado; los códigos de antes de 0.10 con base (`-M`, `-K`) se abren igual y la base se ignora. Las muestras de las demás fuentes se cargan desde Google Fonts.
 - `/fundamentos`: principios y escalas de los tokens (tipografía, escala tonal, elevación, radios, espaciado, densidad) y política de versiones.
 - `/instalacion`: instalación y migración.
-- `/componentes`: ejemplos, propiedades y guía de uso (cuándo usarlo, qué evitar y accesibilidad); `?vista=mi-tema` aplica el tema guardado.
+- `/componentes`: índice con miniaturas y filtro; `/componentes#button` es la página de cada componente (demo, banco de pruebas, guía de uso y propiedades). `?vista=mi-tema` aplica el tema guardado.
 - `/estado`: cobertura de cada componente (React, Vue, mismo HTML, navegador, captura, guía, Figma), calculada a partir de los tests al generar la web, y adopción por aplicación.
-- `/cambios`: el `CHANGELOG.md` del repositorio.
+- `/cambios`: el `CHANGELOG.md` del repositorio, con un asistente que junta las tareas de actualización desde la versión que elijas.
 - `assets/`: CSS, JavaScript (`app.js` y un fragmento por página en `chunks/`), logos y la fuente Inter (copiada del paquete), sin servicios externos. Solo las muestras de otras fuentes del configurador se cargan desde Google Fonts.
 - `downloads/`: paquetes npm `.tgz` de la versión compilada.
 

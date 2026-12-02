@@ -4,7 +4,7 @@ import * as G from '@1k5-tech-es/grado-react'
 import tokens from '@1k5-tech-es/grado/tokens.json' with { type: 'json' }
 import { icons } from '../icons.mjs'
 import { LinkButton, Page, Section, TextLink, useSite, version } from '../ui.mjs'
-import { slug } from '../text.mjs'
+import { rich, slug } from '../text.mjs'
 import { Showcase } from '../Showcase.mjs'
 
 const brandColors = Object.entries(tokens.brand).map(([name, c]) => [name, c.hex])
@@ -103,9 +103,16 @@ const principles = [
   ],
 ]
 
+const appTone = { migrando: 'info', adoptada: 'success', pendiente: 'neutral' }
+const appLabel = { migrando: 'Migrando', adoptada: 'Adoptada', pendiente: 'Pendiente' }
+
 export default function Home() {
-  const { families } = useSite().data
+  const { families, apps, changelog } = useSite().data
   const total = families.reduce((sum, group) => sum + group.items.length, 0)
+  const latest = changelog.versions[0]
+  // Resumen: frases del primer párrafo hasta pasar de 120 caracteres («0.10, «Jornada».» sola no dice nada).
+  const sentences = (latest?.blocks.find((block) => block.type === 'paragraph')?.text ?? '').split(/(?<=\.)\s+/)
+  const latestSummary = sentences.reduce((text, sentence) => (text.length > 120 ? text : `${text} ${sentence}`.trim()), '')
   return h(
     Page,
     null,
@@ -154,6 +161,22 @@ export default function Home() {
         ),
       ),
     ),
+    latest &&
+      h(
+        Section,
+        {
+          id: 'novedades',
+          title: `Novedades de ${latest.number}`,
+          description: latest.note ? `${latest.note[0].toUpperCase()}${latest.note.slice(1)}.` : undefined,
+          action: h(LinkButton, { to: `/cambios#${latest.id}`, variant: 'secondary', size: 'sm' }, 'Ver todos los cambios'),
+        },
+        h(
+          'div',
+          { className: 'docs-news' },
+          h(G.Text, { className: 'docs-news__summary' }, rich(latestSummary)),
+          h(TextLink, { to: '/cambios' }, 'Actualizar desde tu versión con el asistente'),
+        ),
+      ),
     h(
       Section,
       { id: 'introduccion', title: 'Empieza aquí', description: 'Tres pasos para llevar Grado a tu aplicación.' },
@@ -197,6 +220,33 @@ export default function Home() {
         }),
       ),
     ),
+    apps?.length &&
+      h(
+        Section,
+        {
+          id: 'hecho-con-grado',
+          title: 'Hecho con Grado',
+          description: 'Las aplicaciones de 1KOMMA5° que ya usan Grado o están migrando, con la versión que tienen.',
+          action: h(LinkButton, { to: '/estado#adopcion', variant: 'secondary', size: 'sm' }, 'Ver la adopción'),
+        },
+        h(
+          'ul',
+          { className: 'docs-apps' },
+          apps.map((app) =>
+            h(
+              'li',
+              { key: app.app },
+              h('span', { className: 'docs-apps__name' }, app.app),
+              h(
+                'span',
+                { className: 'docs-apps__meta' },
+                h(G.Badge, { tone: appTone[app.estado] ?? 'neutral' }, appLabel[app.estado] ?? app.estado),
+                app.version ? h('code', null, app.version) : null,
+              ),
+            ),
+          ),
+        ),
+      ),
     h(
       Section,
       {
