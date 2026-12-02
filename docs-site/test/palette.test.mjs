@@ -46,11 +46,11 @@ test('la paleta de marca en su variante Fiel reproduce el diseño de Grado', () 
   // En claro, cada token del tema es exactamente el de Grado: casi blanco, grises cálidos, tarjetas, menús y campos blancos.
   for (const [name, value] of Object.entries(tokens.light)) if (gradoLight[name]) assert.equal(value, gradoLight[name], `claro · ${name}`)
   for (const [name, value] of Object.entries({
-    background: '#FCFCFB',
-    muted: '#F3F2EF',
-    border: '#E9E8E5',
-    input: '#DEDCD8',
-    primary: '#1C1B19',
+    background: '#F7F7F5',
+    muted: '#F1F0EE',
+    border: '#ECEBE8',
+    input: '#DCDAD6',
+    primary: '#1F1E1C',
     brand: '#5C068C',
   }))
     assert.equal(tokens.light[name], value, name)
@@ -262,7 +262,7 @@ test('el CSS del tema define cada token con y sin prefijo', () => {
   const css = themeCss(theme)
   // 0.10 «Calma»: el color elegido es la marca; el botón principal es la tinta, como en Grado.
   assert.match(css, /--k5-brand: #1D4ED8;\n {2}--brand: #1D4ED8;/)
-  assert.match(css, /--k5-primary: #1C1B19;\n {2}--primary: #1C1B19;/)
+  assert.match(css, /--k5-primary: #1F1E1C;\n {2}--primary: #1F1E1C;/)
   assert.match(css, /--k5-radius: 0\.75rem;/)
   assert.match(css, /^:root \{$/m)
   assert.doesNotMatch(css, /data-k5-theme/)
@@ -347,7 +347,7 @@ test('el tema recalcula la escala tonal de la marca: tinte, borde y texto', () =
 test('todo el texto a 4,5 : 1 con cualquier color sugerido, paleta y variante, también en oscuro', () => {
   // El principal y el acento oscuros, y el principal «Suave», se aclaran solo hasta donde su texto llega.
   const brand = resolveTheme({ dark: true })
-  assert.equal(brand.tokens.dark['brand-foreground'], '#1C1B19', 'la marca oscura de serie lleva texto en tinta, como en Grado')
+  assert.equal(brand.tokens.dark['brand-foreground'], '#1F1E1C', 'la marca oscura de serie lleva texto en tinta, como en Grado')
   for (const preset of PRESETS)
     for (const variant of ['F', 'S', 'C'])
       for (const palette of resolveTheme({ primary: preset.hex, variant }).palettes) {

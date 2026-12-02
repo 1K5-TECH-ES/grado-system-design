@@ -1,4 +1,4 @@
-/* Gráfico de barras en HTML (0.10 «Calidez»): ejes y rejilla callados con el filete, etiquetas
+/* Gráfico de barras en HTML (0.10): ejes y rejilla callados con el filete, etiquetas
    pequeñas en gris y barras con las esquinas de arriba redondeadas. Los colores salen de
    chart-1 … chart-5. Para lectores de pantalla, los datos van en una tabla oculta. */
 .k5-chart {
@@ -164,7 +164,7 @@
   transition: background-color var(--k5-duration-base);
 }
 .k5-chart__column:hover {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
 }
 .k5-chart__svg {
   position: absolute;
@@ -235,7 +235,7 @@
 }
 .k5-chart__group[data-active],
 .k5-chart__column[data-active] {
-  background: var(--k5-muted);
+  background: var(--k5-state-selected);
 }
 .k5-chart__crosshair {
   position: absolute;

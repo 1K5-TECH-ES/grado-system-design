@@ -1,4 +1,4 @@
-/* Botón en píldora (0.10 «Calma»): radio completo y peso 500. Alturas 28 / 36 / 44 px. El principal
+/* Botón en píldora (0.10): radio completo y peso 500. Alturas 28 / 36 / 44 px. El principal
    es grafito, como en ChatGPT; el secundario, blanco con un filete gris de 1 px y sin sombra; el
    suave, un tinte berenjena para acciones de apoyo con algo de marca. */
 .k5-btn {
@@ -80,6 +80,7 @@
 .k5-btn--icon {
   width: var(--_h);
   padding: 0;
+  border-radius: var(--k5-radius-field);
 }
 .k5-btn--block {
   width: 100%;
@@ -106,7 +107,7 @@
   color: var(--k5-foreground);
 }
 .k5-btn--ghost:hover {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
 }
 
 .k5-btn--soft {

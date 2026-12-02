@@ -116,7 +116,7 @@ test('tokens-studio.json trae un tema de Figma por modo, sobre el conjunto globa
     ['Grado · claro', 'Grado · oscuro'],
   )
   for (const theme of data.$themes) assert.equal(theme.selectedTokenSets.global, 'source')
-  assert.equal(data['grado/light'].color.background.$value, '#FCFCFB')
+  assert.equal(data['grado/light'].color.background.$value, '#F7F7F5')
 })
 
 test('fonts.css apunta a archivos que existen en el paquete', () => {
@@ -152,7 +152,7 @@ test('tokens.dtcg.json sigue el formato W3C: cada token tiene $type y $value', (
   }
   walk(data, '')
   assert.ok(count > 200, `solo ${count} tokens`)
-  assert.equal(data['grado/light'].color.primary.$value, '#1C1B19')
+  assert.equal(data['grado/light'].color.primary.$value, '#1F1E1C')
   assert.deepEqual(data.global.ease.emphasized.$value, [0.32, 0.72, 0, 1])
   assert.equal(data.global.z.dropdown.$value, 60)
   assert.equal(data.global.text.display.$value, '3rem')

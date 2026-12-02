@@ -21,12 +21,12 @@ Sistema de diseño de 1KOMMA5° España. Parte de 1komma5es_help, lo ajusta a la
 | 9. Estabilidad (0.5.0) | Fase 1: inventario de uso `npx @1k5-tech-es/grado usage`, React 18, Vue 3.5.0 y Node 24 probados en el CI, Node 22 como mínimo. Fase 2: una captura por componente, tamaño por import, impresión y alto contraste, apps de prueba con Vite, Next y Nuxt. Fase 3: textos en alemán e inglés aparte, alias de tamaño obsoletos, política de versiones y filas virtuales en `DataTable` | Hecha |
 | 10. Ampliación (0.6.0) | Núcleo común para React y Vue, Web Components (`grado-elements`) para HTML sin framework, tema de alto contraste para el trabajo de campo y componentes en `labs`: comparador de tarifas, firma de la oferta, previsión de producción solar y piezas de utilidad | Hecha |
 | 11. Memorias (0.7.0) | Lo que pidió pasar Memorias a Grado: diálogos centrados con Tailwind 4, `Dialog` a pantalla completa y sin cabecera, `Tooltip` sobre cualquier control, cabeceras de fila en `Table` y modo por defecto en `useTheme` | Hecha |
-| 13. Calma (0.10.0) | Un único diseño: la calma de ChatGPT y el acabado de telli con los colores de 1KOMMA5°. Fuera Consola, Marca y Campo; casi blanco, solo Inter (con tamaño óptico), botón principal en tinta, controles en píldora, colores suaves y todos los componentes adaptados | En curso |
+| 13. Jornada (0.10.0) | Un único diseño para trabajar ocho horas, con la calma de ChatGPT y el acabado de telli y los colores de 1KOMMA5°. Fuera Consola, Marca y Campo; casi blanco, solo Inter (con tamaño óptico), botón principal en tinta, controles en píldora, colores suaves y todos los componentes adaptados | En curso |
 | 12. Revisión y Precisión (0.9.0, con 0.8.0) | Skill `grado` para las apps y revisión de componentes (0.8); rediseño inspirado en Linear: Consola a 13 px y controles de 28 px, neutros en OKLCH, Inter variable, campos hundidos y controles propios, atajos de teclado, `DataTable` agrupada, filtros en partes, `DatePicker` con texto, `Drawer` sin velo y la web abriendo en Consola | Hecha |
 
 ## Decisiones tomadas
 
-- **Dirección visual:** desde 0.10 («Calma») hay un único diseño, inspirado en ChatGPT y telli.com: casi blanco, Inter en todo, botón principal en tinta, controles en píldora y el color en tintes suaves. Hasta 0.9 había tres temas (Consola, Marca y Campo).
+- **Dirección visual:** desde 0.10 («Jornada») hay un único diseño, inspirado en ChatGPT y telli.com y pensado para trabajar ocho horas: lienzo gris claro con panel blanco, Inter en todo, botón principal en tinta, campos con radio 10, filetes continuos, un solo lenguaje de estados y el color en tintes suaves. Hasta 0.9 había tres temas (Consola, Marca y Campo).
 - **Colores:** los de la guía de marca (Aubergine `#5C068C`, Mint `#2ED8C3`, Fuchsia `#FA65EC`, Graphite `#222222`). Para Graphite 75 y 25 se usa el HEX del PDF, que es el que cuadra con su CMYK; el RGB que aparece en la guía no coincide.
 - **Grises de interfaz:** casi neutros con un punto cálido desde 0.10 (página `#FCFCFB`, gris `#F3F2EF`); hasta 0.9 llevaban un ligero tinte berenjena.
 - **Color principal:** desde 0.10, el botón principal es la tinta (`--k5-primary`, `#1C1B19`) y la berenjena es `--k5-brand`: marca, foco, enlaces, datos y tintes.
@@ -120,7 +120,7 @@ Los tests comprueban:
 
 ## Qué cambia en 1komma5es_help al adoptarlo
 
-Hasta 0.9, Consola era 1komma5es_help con los colores oficiales de marca. Desde 0.10 hay un único diseño propio («Calma»): al adoptarlo cambian fondos, bordes, radios y alturas, no solo los colores. Los nombres de los tokens de shadcn siguen siendo los mismos.
+Hasta 0.9, Consola era 1komma5es_help con los colores oficiales de marca. Desde 0.10 hay un único diseño propio («Jornada»): al adoptarlo cambian fondos, bordes, radios y alturas, no solo los colores. Los nombres de los tokens de shadcn siguen siendo los mismos.
 
 ## Estructura
 

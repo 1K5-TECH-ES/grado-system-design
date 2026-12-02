@@ -20,6 +20,7 @@
   .k5-segmented__option[aria-checked='true'],
   .k5-toggle-group__item[aria-pressed='true'],
   .k5-tabs__tab[aria-selected='true'],
+  .k5-tabs--line .k5-tabs__tab[aria-selected='true'],
   .k5-pagination button[aria-current='page'],
   .k5-nav-item[data-active='true'],
   .k5-nav-item[aria-current='page'],

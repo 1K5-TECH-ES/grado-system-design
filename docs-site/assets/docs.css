@@ -127,24 +127,32 @@ kbd {
   width: 1.5em;
   height: 1.5em;
 }
-/* Enlace al componente que se está viendo: la misma píldora blanca que la página activa. */
+/* Enlace al componente que se está viendo: el mismo gris que la página activa. */
 .docs-shell .k5-nav-group__items .k5-nav-item[aria-current='location'] {
   background: var(--k5-sidebar-accent);
   color: var(--k5-sidebar-accent-foreground);
-  box-shadow: var(--k5-shadow-raised);
+  font-weight: var(--k5-weight-medium);
+}
+/* Búsqueda de la cabecera: un campo, no una barra que ocupa media pantalla. */
+.docs-shell .k5-app__search {
+  max-width: 26rem;
 }
 
 /* ── Página ───────────────────────────────────────────────────────────── */
-/* A todo el ancho, como una aplicación; el tope solo evita líneas eternas en pantallas enormes. */
+/* Documentación, no aplicación: columna de lectura centrada con aire arriba e índice a la derecha. */
 .docs-page {
-  max-width: 1600px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 28px 40px 0;
+  padding: 48px 48px 0;
+}
+.docs-page--wide {
+  max-width: 1320px;
 }
 .docs-page--toc {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 13rem;
-  gap: 40px;
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  gap: 56px;
+  max-width: 1320px;
 }
 .docs-page--loading {
   display: grid;
@@ -155,11 +163,26 @@ kbd {
   min-width: 0;
 }
 .docs-page__body > .k5-page-header {
-  margin-bottom: 24px;
+  margin-bottom: 40px;
+}
+/* Cabecera de documentación: más grande que el título de herramienta de las aplicaciones. */
+.docs-page-header .k5-page-header__title {
+  font-size: 2.25rem;
+  letter-spacing: -0.03em;
+  line-height: 2.625rem;
+}
+.docs-page-header .k5-page-header__subtitle {
+  max-width: 40rem;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+}
+.docs-page-header .k5-page-header__eyebrow {
+  margin-bottom: var(--k5-space-3);
+  color: var(--k5-brand-text);
 }
 .docs-toc {
   position: sticky;
-  top: 28px;
+  top: 48px;
   align-self: start;
 }
 /* Nav fuera de la barra lateral (índice de página, versiones): sobre el panel blanco del
@@ -186,7 +209,12 @@ kbd {
   border-top: 1px solid var(--k5-border);
 }
 .docs-section {
-  margin-top: 40px;
+  margin-top: 72px;
+}
+.docs-section__head .k5-heading {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  line-height: 2rem;
 }
 .docs-section__head {
   display: flex;
@@ -197,8 +225,9 @@ kbd {
   margin-bottom: 16px;
 }
 .docs-section__head p {
-  max-width: 48rem;
-  margin: 4px 0 0;
+  max-width: 44rem;
+  margin: 6px 0 0;
+  font-size: var(--k5-text-ui);
 }
 .docs-icon {
   display: inline-grid;
@@ -206,9 +235,9 @@ kbd {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--k5-radius);
-  background: var(--k5-primary-subtle);
-  color: var(--k5-primary-text);
+  border-radius: var(--k5-radius-sm);
+  background: var(--k5-brand-subtle);
+  color: var(--k5-brand-text);
 }
 .docs-icon svg,
 .docs-row-icon,
@@ -312,29 +341,156 @@ kbd {
   gap: 4px 14px;
 }
 /* Rasgos del diseño «Calma» en Inicio: neutros, Inter Display, píldoras y colores suaves. */
-.docs-neutrals {
+
+/* Portada: título grande, entradilla, acciones y la escena de producto debajo. */
+.docs-hero {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  padding: 24px 0 40px;
+}
+.docs-hero__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--k5-muted-foreground);
+  font-size: var(--k5-text-small);
+}
+.docs-hero__title {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-weight: var(--k5-weight-semibold);
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.docs-hero__lede {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--k5-muted-foreground);
+  font-size: 1.1875rem;
+  line-height: 1.75rem;
+}
+.docs-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.docs-hero__actions .docs-command {
+  margin-left: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--k5-border);
+  background: var(--k5-card);
+  color: var(--k5-muted-foreground);
+  font-family: var(--k5-font-mono);
+}
+.docs-hero__showcase {
+  padding: 12px;
+  border-radius: calc(var(--k5-radius-panel) + 8px);
+  background: var(--k5-muted);
+}
+/* Seis medidas de «Jornada»: cifra grande, título y explicación, en rejilla con filetes. */
+.docs-measures {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--k5-border);
+  list-style: none;
+}
+.docs-measures li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 24px 24px 28px 0;
+  border-bottom: 1px solid var(--k5-border);
+}
+.docs-measures li:not(:nth-child(3n + 1)) {
+  padding-left: 24px;
+  border-left: 1px solid var(--k5-border);
+}
+.docs-measures__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  font-weight: var(--k5-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.docs-measures__value span {
+  color: var(--k5-tertiary-foreground);
+  font-size: var(--k5-text-caption);
+  font-weight: var(--k5-weight-medium);
+  letter-spacing: 0;
+}
+.docs-measures h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: var(--k5-weight-semibold);
+}
+/* Familias de la biblioteca: enlaces en rejilla con icono, recuento y los primeros componentes. */
+.docs-families {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--k5-muted-foreground);
-  font-size: var(--k5-text-caption);
 }
-.docs-neutrals i {
-  display: block;
-  height: 44px;
+.docs-families__link {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--k5-border);
+  border-radius: var(--k5-radius-panel);
+  background: var(--k5-card);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--k5-duration-fast),
+    background-color var(--k5-duration-fast);
+}
+.docs-families__link:hover {
+  border-color: var(--k5-input);
+}
+.docs-families__link:focus-visible {
+  outline: 2px solid var(--k5-ring);
+  outline-offset: 2px;
+}
+.docs-families__link .docs-icon {
   margin-bottom: 6px;
-  border-radius: var(--k5-radius);
-  box-shadow: var(--k5-shadow-card);
 }
-.docs-display-sample {
-  margin: 0;
-  font-size: var(--k5-text-heading);
+.docs-families__name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   font-weight: var(--k5-weight-semibold);
-  line-height: var(--k5-leading-heading);
-  letter-spacing: var(--k5-tracking-title);
+}
+.docs-families__name span {
+  color: var(--k5-tertiary-foreground);
+  font-size: var(--k5-text-small);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--k5-weight-medium);
+}
+.docs-families__items {
+  color: var(--k5-muted-foreground);
+  font-size: var(--k5-text-small);
+  line-height: var(--k5-leading-small);
+}
+.docs-brand-colors--row {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 12px;
 }
 
 /* ── Código ───────────────────────────────────────────────────────────── */
@@ -422,64 +578,103 @@ kbd {
 
 /* ── Componentes ──────────────────────────────────────────────────────── */
 .docs-family {
-  margin-top: 40px;
+  margin-top: 80px;
+}
+.docs-family__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--k5-border);
 }
 .docs-family__title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+}
+.docs-family__count {
+  margin-left: auto;
+}
+/* Cada ficha: título con ancla, entradilla, demo enmarcada, guía y propiedades, sin tarjeta. */
+.docs-component {
+  display: grid;
+  gap: 20px;
+  padding: 40px 0;
 }
 .docs-component + .docs-component {
-  margin-top: 16px;
+  border-top: 1px solid var(--k5-border);
 }
-/* Visible: los menús y calendarios de las demos salen de la tarjeta. */
-.docs-component .k5-card {
-  overflow: visible;
+.docs-component__head {
+  display: grid;
+  gap: 6px;
 }
-.docs-component .k5-card__title {
-  font-size: var(--k5-text-heading);
+.docs-component__lede {
+  max-width: 44rem;
+}
+.docs-anchor {
+  color: inherit;
+  text-decoration: none;
 }
 .docs-anchor:hover {
-  color: var(--k5-primary-text);
-  text-decoration: underline;
+  color: var(--k5-brand-text);
 }
-.docs-component__body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.docs-anchor:hover::after {
+  content: ' #';
+  color: var(--k5-tertiary-foreground);
 }
-.docs-component .k5-tabs__panel {
-  padding-top: 16px;
+/* La demo: un lienzo enmarcado con las pestañas arriba, como una mesa de trabajo. */
+.docs-demo {
+  border: 1px solid var(--k5-border);
+  border-radius: var(--k5-radius-panel);
+  background: var(--k5-card);
+}
+.docs-demo > .k5-tabs > .k5-tabs__list {
+  padding: 0 16px;
+}
+.docs-demo > .k5-tabs > .k5-tabs__panel {
+  padding: 0;
+}
+.docs-demo .demo-preview {
+  min-height: 200px;
+  border-radius: 0 0 var(--k5-radius-panel) var(--k5-radius-panel);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--k5-foreground) 9%, transparent) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    var(--k5-background);
+  box-shadow: none;
+}
+.docs-demo .code-block {
+  border-radius: 0 0 var(--k5-radius-panel) var(--k5-radius-panel);
 }
 .docs-note {
   margin: 12px 0 0;
 }
-/* Guía de uso: «Sí / No» enfrentados y accesibilidad debajo, a todo el ancho. */
+.docs-props code {
+  font-size: var(--k5-text-small);
+}
+/* Guía de uso: «Cuándo usarlo» y «Qué evitar» enfrentados, sin cajas; accesibilidad debajo. */
 .docs-guide-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.docs-guide {
-  padding: 16px 18px;
-  border-radius: var(--k5-radius);
-  box-shadow: var(--k5-shadow-card);
+  gap: 24px 40px;
+  padding-top: 4px;
 }
 .docs-guide--a11y {
   grid-column: 1 / -1;
+  padding-top: 16px;
+  border-top: 1px solid var(--k5-border);
 }
 .docs-guide h4 {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  font-size: var(--k5-text-body);
-  font-weight: var(--k5-weight-medium);
+  font-size: var(--k5-text-ui);
+  font-weight: var(--k5-weight-semibold);
 }
 .docs-guide h4 svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 .docs-guide--use h4 svg,
 .docs-guide--use li svg {
@@ -490,7 +685,7 @@ kbd {
   color: var(--k5-destructive-text);
 }
 .docs-guide--a11y h4 svg {
-  color: var(--k5-info-text);
+  color: var(--k5-brand-text);
 }
 .docs-guide ul {
   display: grid;
@@ -502,22 +697,63 @@ kbd {
 .docs-guide li {
   display: flex;
   gap: 10px;
-  font-size: var(--k5-text-small);
+  color: var(--k5-muted-foreground);
+  font-size: var(--k5-text-ui);
+  line-height: var(--k5-leading-lead);
 }
 .docs-guide li svg {
   flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 3px;
+  width: 14px;
+  height: 14px;
+  margin-top: 5px;
 }
 .docs-guide--a11y ul {
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 8px 24px;
+  gap: 8px 32px;
   padding-left: 1.1rem;
   list-style: disc;
 }
 .docs-guide--a11y li {
   display: list-item;
+}
+
+/* Principios de Fundamentos: lista numerada en dos columnas, sin tarjetas. */
+.docs-principles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: principle;
+}
+.docs-principles li {
+  display: grid;
+  gap: 4px;
+  padding: 20px 0 20px 44px;
+  border-top: 1px solid var(--k5-border);
+  counter-increment: principle;
+  position: relative;
+}
+.docs-principles li::before {
+  content: counter(principle);
+  position: absolute;
+  top: 20px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--k5-radius-sm);
+  background: var(--k5-brand-subtle);
+  color: var(--k5-brand-text);
+  font-size: var(--k5-text-small);
+  font-weight: var(--k5-weight-semibold);
+}
+.docs-principles h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: var(--k5-weight-semibold);
 }
 
 /* ── Fundamentos ──────────────────────────────────────────────────────── */
@@ -1664,9 +1900,33 @@ kbd {
     padding: 24px;
   }
 }
+@media (max-width: 900px) {
+  .docs-measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .docs-measures li:not(:nth-child(3n + 1)) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .docs-measures li:nth-child(2n) {
+    padding-left: 24px;
+    border-left: 1px solid var(--k5-border);
+  }
+}
 @media (max-width: 767px) {
   .docs-page {
-    padding: 20px 16px 0;
+    padding: 24px 16px 0;
+  }
+  .docs-measures,
+  .docs-principles {
+    grid-template-columns: 1fr;
+  }
+  .docs-measures li:nth-child(2n) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .docs-hero__actions .docs-command {
+    margin-left: 0;
   }
   .docs-guide-grid {
     grid-template-columns: 1fr;

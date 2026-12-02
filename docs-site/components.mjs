@@ -174,8 +174,8 @@ export const newComponents = [
       ['value / modelValue', 'React: onValueChange · Vue: v-model', 'Primera habilitada'],
       [
         'variant',
-        'pill (píldora sobre carril arena, desde 0.10) · line (subrayado, para fichas con muchas pestañas) · view (pastillas con borde para cambiar de vista una lista)',
-        'pill',
+        'line (subrayado de 2 px en tinta, para navegar entre secciones) · pill (píldoras sueltas, para filtrar una lista) · view (pastillas pequeñas para cambiar de vista una lista)',
+        'line',
       ],
     ],
     'Vue admite slots con el nombre de cada value para contenido complejo. Flechas izquierda/derecha, Home y End cambian la pestaña; las desactivadas se omiten.',

@@ -1,4 +1,4 @@
-/* Aviso de toda la aplicación (0.10 «Calma»): de borde a borde, bajo la cabecera de AppShell.
+/* Aviso de toda la aplicación (0.10): de borde a borde, bajo la cabecera de AppShell.
    Fondo tintado del tono y sin borde; icono y título (peso medio) en el texto del tono. */
 .k5-banner {
   --_bg: var(--k5-info-subtle);

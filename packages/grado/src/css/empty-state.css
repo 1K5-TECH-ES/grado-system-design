@@ -1,4 +1,4 @@
-/* Estado vacío (0.10 «Calma»): icono fino en un círculo gris,
+/* Estado vacío (0.10 «Jornada»): icono fino en un cuadrado hundido de radio 10,
    título en Inter 600, descripción en gris y una acción opcional. Una frase que diga qué aparecerá aquí y cómo empezar. */
 .k5-empty {
   display: flex;
@@ -12,10 +12,10 @@
 .k5-empty__icon {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   margin-bottom: var(--k5-space-1);
-  border-radius: 50%;
+  border-radius: var(--k5-radius-field);
   background: var(--k5-muted);
   color: var(--k5-muted-foreground);
 }
@@ -27,10 +27,10 @@
 .k5-empty__title {
   margin: 0;
   color: var(--k5-foreground);
-  font-size: var(--k5-text-heading);
+  font-size: 0.9375rem;
   font-weight: var(--k5-weight-semibold);
-  letter-spacing: var(--k5-tracking-title);
-  line-height: var(--k5-leading-heading);
+  letter-spacing: -0.01em;
+  line-height: 1.375rem;
   text-wrap: balance;
 }
 .k5-empty__description {

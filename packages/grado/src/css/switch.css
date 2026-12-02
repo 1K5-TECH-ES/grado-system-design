@@ -1,12 +1,12 @@
-/* Interruptor: un checkbox nativo con role="switch". Pista de 36 × 20 px y bola blanca de 16 px;
+/* Interruptor: un checkbox nativo con role="switch". Pista de 32 × 18 px y bola de 14 px;
    encendido, el color principal. El borde transparente solo se ve en alto contraste. */
 .k5-switch {
   appearance: none;
   position: relative;
   flex-shrink: 0;
   box-sizing: border-box;
-  width: 2.25rem;
-  height: 1.25rem;
+  width: 2rem;
+  height: 1.125rem;
   margin: 0;
   border: 1px solid transparent;
   border-radius: var(--k5-radius-full);
@@ -23,8 +23,8 @@
   position: absolute;
   top: 1px;
   left: 1px;
-  width: 1rem;
-  height: 1rem;
+  width: 0.875rem;
+  height: 0.875rem;
   border-radius: 50%;
   background: var(--k5-white);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
@@ -35,7 +35,7 @@
 }
 .k5-switch:checked::after {
   background: var(--k5-primary-foreground);
-  transform: translateX(1rem);
+  transform: translateX(0.875rem);
 }
 .k5-switch:focus-visible {
   outline: 2px solid var(--k5-ring);

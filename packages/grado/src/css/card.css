@@ -1,8 +1,8 @@
-/* Tarjeta, como las de telli: superficie blanca sobre el blanco roto de la página, solo con un
-   anillo de 1 px al 8 % en vez de borde, radio de 20 px y 24 px de relleno. La variante alert marca el problema con el anillo, no con el fondo. */
+/* Tarjeta (0.10 «Jornada»): superficie blanca sobre el lienzo con un filete de 1 px (anillo al 8 %),
+   radio de 12 px y 20 px de relleno; título 15/600. La variante alert marca el problema con el anillo, no con el fondo. */
 .k5-card {
   overflow: hidden;
-  border-radius: var(--k5-radius-lg);
+  border-radius: var(--k5-radius-panel);
   background: var(--k5-card);
   color: var(--k5-card-foreground);
   box-shadow: var(--k5-shadow-card);
@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--k5-space-1);
-  padding: var(--k5-space-6);
+  padding: var(--k5-space-5);
 }
 .k5-card__title {
   display: flex;
@@ -26,10 +26,10 @@
   gap: var(--k5-space-2);
   margin: 0;
   color: var(--k5-foreground);
-  font-size: var(--k5-text-lead);
-  font-weight: var(--k5-weight-medium);
+  font-size: 0.9375rem;
+  font-weight: var(--k5-weight-semibold);
   letter-spacing: -0.01em;
-  line-height: var(--k5-leading-lead);
+  line-height: 1.375rem;
 }
 .k5-card__title svg {
   width: 1rem;
@@ -44,7 +44,7 @@
   line-height: var(--k5-leading-ui);
 }
 .k5-card__content {
-  padding: var(--k5-space-6);
+  padding: var(--k5-space-5);
 }
 .k5-card__header + .k5-card__content {
   padding-top: 0;
@@ -54,5 +54,5 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--k5-space-2);
-  padding: 0 var(--k5-space-6) var(--k5-space-6);
+  padding: 0 var(--k5-space-5) var(--k5-space-5);
 }

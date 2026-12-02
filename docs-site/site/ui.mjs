@@ -131,10 +131,16 @@ export const footer = h(
   h(G.Text, { as: 'span', size: 'small', tone: 'muted' }, 'Una identidad. Muchas aplicaciones.'),
 )
 
-/** Página: PageHeader, contenido, índice opcional a la derecha y pie. */
-export function Page({ title, subtitle, actions, toc = [], children }) {
-  const body = h('div', { className: 'docs-page__body' }, h(G.PageHeader, { title, subtitle: rich(subtitle), actions }), children, footer)
-  if (!toc.length) return h('div', { className: 'docs-page' }, body)
+/**
+ * Página: cabecera de documentación (antetítulo, título grande y entradilla), contenido, índice
+ * opcional a la derecha y pie. Sin título, la página trae su propia portada (Inicio).
+ */
+export function Page({ eyebrow, title, subtitle, actions, toc = [], wide = false, children }) {
+  const header = title
+    ? h(G.PageHeader, { className: 'docs-page-header', eyebrow, title, subtitle: subtitle ? rich(subtitle) : undefined, actions })
+    : null
+  const body = h('div', { className: 'docs-page__body' }, header, children, footer)
+  if (!toc.length) return h('div', { className: `docs-page${wide ? ' docs-page--wide' : ''}` }, body)
   return h(
     'div',
     { className: 'docs-page docs-page--toc' },

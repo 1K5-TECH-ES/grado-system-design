@@ -1,6 +1,6 @@
-/* Diálogo, confirmación y panel lateral sobre <dialog> nativo (0.10 «Calma»): superficie
-   blanca con sombra de anillo en vez de borde, radio de 20 px, 24 px de aire, título en Inter 600
-   y velo cálido y suave. El panel lateral flota a 8 px del borde. */
+/* Diálogo, confirmación y panel lateral sobre <dialog> nativo (0.10 «Jornada»): superficie
+   blanca con sombra de anillo, radio de 16 px, 24 px de aire, título 16/600 y velo al 32 % sin
+   desenfoque. El panel lateral va a ras del borde, a toda la altura, con un filete. */
 @keyframes k5-fade-in {
   from {
     opacity: 0;
@@ -47,8 +47,7 @@
   animation: k5-dialog-in var(--k5-duration-slower) var(--k5-ease-out);
 }
 .k5-dialog::backdrop {
-  background: color-mix(in srgb, var(--k5-graphite) 24%, transparent);
-  backdrop-filter: blur(2px);
+  background: color-mix(in srgb, var(--k5-graphite) 32%, transparent);
   animation: k5-fade-in var(--k5-duration-slow) var(--k5-ease-out);
 }
 :where(.dark, [data-theme='dark']) .k5-dialog::backdrop {
@@ -71,10 +70,10 @@
 .k5-dialog__title {
   margin: 0;
   color: var(--k5-foreground);
-  font-size: var(--k5-text-heading);
+  font-size: var(--k5-text-lead);
   font-weight: var(--k5-weight-semibold);
-  letter-spacing: var(--k5-tracking-title);
-  line-height: var(--k5-leading-heading);
+  letter-spacing: -0.01em;
+  line-height: var(--k5-leading-lead);
 }
 .k5-dialog__description {
   margin: 0;
@@ -131,23 +130,28 @@
 /* Panel lateral: ocupa el alto de la ventana y el pie queda abajo. */
 .k5-drawer {
   position: fixed;
-  inset: var(--k5-space-2) var(--k5-space-2) var(--k5-space-2) auto;
-  width: min(28rem, calc(100vw - 1rem));
-  height: calc(100dvh - 1rem);
-  max-height: calc(100dvh - 1rem);
+  inset: 0 0 0 auto;
+  width: min(26.25rem, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
   margin: 0;
+  border-radius: 0;
+  border-left-color: var(--k5-border);
+  box-shadow: var(--k5-shadow-float);
 }
 .k5-drawer[open] {
   animation: k5-drawer-in var(--k5-duration-slower) var(--k5-ease-emphasized);
 }
 .k5-drawer--left {
-  inset: var(--k5-space-2) auto var(--k5-space-2) var(--k5-space-2);
+  inset: 0 auto 0 0;
+  border-right-color: var(--k5-border);
+  border-left-color: transparent;
 }
 .k5-drawer--left[open] {
   animation-name: k5-drawer-in-left;
 }
 .k5-drawer .k5-dialog__title {
-  font-size: var(--k5-text-heading);
+  font-size: var(--k5-text-lead);
 }
 
 /* Botón de cierre con aspa, redondo: diálogos, avisos y archivos. */
@@ -172,7 +176,7 @@
   height: 0.875rem;
 }
 .k5-close:hover {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
   color: var(--k5-foreground);
 }
 .k5-close:focus-visible {

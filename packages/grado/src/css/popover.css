@@ -1,4 +1,4 @@
-/* Popover: contenido libre anclado a un control, sin bloquear la página (0.10 «Calidez»).
+/* Popover: contenido libre anclado a un control, sin bloquear la página (0.10).
    Misma superficie que los menús: blanca, radio de 12 px y sombra de popover sin borde. */
 @keyframes k5-popover-in {
   from {

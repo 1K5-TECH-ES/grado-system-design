@@ -1,4 +1,4 @@
-/* Kbd: una tecla o un atajo (Ctrl + K) (0.10 «Calidez»). Tecla de 20 px en arena con una línea
+/* Kbd: una tecla o un atajo (Ctrl + K) (0.10). Tecla de 20 px en arena con una línea
    inferior, radio de 6 px: acompaña al texto sin parecer un botón. */
 .k5-kbd {
   display: inline-flex;

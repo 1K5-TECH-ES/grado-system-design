@@ -49,6 +49,8 @@ function globalBlock() {
   for (const [name, value] of Object.entries(tokens.container)) lines.push(`  --k5-container-${name}: ${value};`)
   for (const [name, value] of Object.entries(tokens.border)) lines.push(`  --k5-border-${name}: ${value};`)
   for (const [name, value] of Object.entries(tokens.opacity)) lines.push(`  --k5-opacity-${name}: ${value};`)
+  lines.push('', '  /* Estados: velos de la tinta para hover, elegido y pulsado, en cualquier superficie y modo */')
+  for (const [name, value] of Object.entries(tokens.state)) lines.push(`  --k5-state-${name}: ${value};`)
   return `:root {\n${lines.join('\n')}\n}\n`
 }
 

@@ -1,5 +1,5 @@
-/* Subida de archivos: zona hundida en arena con línea discontinua y una fila blanca con anillo
-   por archivo, con su estado. */
+/* Subida de archivos (0.10 «Jornada»): zona hundida en gris con línea continua y una fila blanca
+   con anillo por archivo, con su estado. */
 .k5-upload {
   display: grid;
   gap: var(--k5-space-3);
@@ -12,7 +12,7 @@
   align-items: center;
   gap: var(--k5-space-3);
   padding: var(--k5-space-6);
-  border: 1px dashed color-mix(in srgb, var(--k5-input) 70%, var(--k5-foreground));
+  border: 1px solid var(--k5-input);
   border-radius: var(--k5-radius-panel);
   background: var(--k5-muted);
   text-align: center;

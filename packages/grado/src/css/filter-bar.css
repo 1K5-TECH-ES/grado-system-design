@@ -1,4 +1,4 @@
-/* Barra de filtros (0.10 «Calidez»): búsqueda con lupa, controles propios y chips en píldora
+/* Barra de filtros (0.10): búsqueda con lupa, controles propios y chips en píldora
    arena de 26 px, quitables (el acento queda para la acción). */
 .k5-filter-bar {
   display: flex;
@@ -29,7 +29,7 @@
   max-width: 100%;
   padding: 0.1875rem var(--k5-space-1) 0.1875rem var(--k5-space-2-5);
   border: 0;
-  border-radius: var(--k5-radius-full);
+  border-radius: var(--k5-radius-sm);
   background: var(--k5-muted);
   color: var(--k5-foreground);
   font-size: var(--k5-text-small);

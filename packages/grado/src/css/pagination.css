@@ -1,4 +1,4 @@
-/* Paginación (0.10 «Calidez»): rango a la izquierda y botones redondos sin caja; la página
+/* Paginación (0.10): rango a la izquierda y botones redondos sin caja; la página
    actual, píldora blanca con sombra de anillo (un solo acento por vista). */
 .k5-pagination {
   display: flex;
@@ -23,7 +23,7 @@
   height: var(--k5-control-h);
   padding: 0 var(--k5-space-2);
   border: 0;
-  border-radius: var(--k5-radius-control);
+  border-radius: var(--k5-radius-sm);
   background: transparent;
   color: var(--k5-muted-foreground);
   font-family: inherit;
@@ -39,13 +39,13 @@
   height: 1rem;
 }
 .k5-pagination button:hover:not(:disabled) {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
   color: var(--k5-foreground);
 }
 .k5-pagination button[aria-current='page'] {
-  background: var(--k5-card);
+  background: var(--k5-state-selected);
   color: var(--k5-foreground);
-  box-shadow: var(--k5-shadow-raised);
+  font-weight: var(--k5-weight-medium);
 }
 .k5-pagination button:focus-visible {
   outline: 2px solid var(--k5-ring);

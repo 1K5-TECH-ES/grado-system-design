@@ -1,4 +1,4 @@
-/* Campo (0.10 «Calma»): etiqueta de 14 px a peso 500, control
+/* Campo (0.10 «Jornada»): etiqueta de 14 px a peso 500, control con radio de 10 px (el de todos los campos),
    blanco en píldora con anillo en vez de borde (el área de texto, radio de 20 px) y foco con halo. El borde transparente solo se ve en alto contraste, donde no hay sombras. */
 /* align-content: start. Si la fila de una rejilla estira el campo (un Select junto a un
    Textarea), el espacio sobrante no se reparte entre la etiqueta y el control. */
@@ -41,7 +41,7 @@
   height: var(--_h);
   padding: 0 var(--k5-space-3-5);
   border: 1px solid transparent;
-  border-radius: var(--k5-radius-control);
+  border-radius: var(--k5-radius-field);
   background: var(--k5-field);
   box-shadow: 0 0 0 1px var(--_ring);
   transition: box-shadow var(--k5-duration-fast);
@@ -75,7 +75,7 @@
   height: auto;
   min-height: 5rem;
   padding: var(--k5-space-2-5) var(--k5-space-3-5);
-  border-radius: var(--k5-radius-lg);
+  border-radius: var(--k5-radius-field);
   resize: vertical;
 }
 .k5-select {
@@ -94,14 +94,14 @@
   justify-self: start;
   width: auto;
   padding: 0 var(--k5-space-6) 0 var(--k5-space-2-5);
-  border-radius: var(--k5-radius-control);
+  border-radius: var(--k5-radius-sm);
   background-color: transparent;
   background-position: right var(--k5-space-2) center;
   box-shadow: none;
   font-weight: var(--k5-weight-medium);
 }
 .k5-select--property:hover {
-  background-color: var(--k5-muted);
+  background-color: var(--k5-state-hover);
 }
 .k5-input::placeholder,
 .k5-textarea::placeholder {

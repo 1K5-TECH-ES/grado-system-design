@@ -16,8 +16,8 @@ export const Tabs = defineComponent({
     label: { type: String, required: true },
     modelValue: String,
     defaultValue: String,
-    /** pill (por defecto): píldoras sobre un carril arena. line: subrayado, para fichas con muchas pestañas. view: pastillas pequeñas para cambiar de vista una lista. */
-    variant: { type: String as PropType<'line' | 'pill' | 'view'>, default: 'pill' },
+    /** line (por defecto): subrayado de 2 px en tinta, para navegar entre secciones. pill: píldoras sueltas, para filtrar. view: pastillas pequeñas para cambiar de vista una lista. */
+    variant: { type: String as PropType<'line' | 'pill' | 'view'>, default: 'line' },
   },
   emits: ['update:modelValue'],
   setup(props, { emit, slots }) {

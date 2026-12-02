@@ -82,7 +82,7 @@ test('Tailwind 4 con tailwind.css (Kompilot, Memorias)', async () => {
   const { css } = await postcss([tailwind4({ base: here, optimize: false })]).process(input, { from: `${here}input.css` })
 
   assert.match(css, /--k5-aubergine: #5C068C;/, 'incluye tokens.css')
-  assert.match(css, /--primary: #1C1B19;/)
+  assert.match(css, /--primary: #1F1E1C;/)
   assert.match(rule(css, '.bg-primary'), /background-color: var\(--primary\)/)
   assert.match(rule(css, '.bg-primary\\/10'), /color-mix\(in (oklab|srgb), var\(--primary\) 10%, transparent\)/)
   assert.match(rule(css, '.bg-aubergine-25'), /var\(--k5-aubergine-25\)/)

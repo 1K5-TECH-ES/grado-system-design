@@ -1,58 +1,63 @@
-/* Tabla (0.10 «Calidez»), como las de telli: caja blanca y cuadrada, rejilla de filetes discontinuos
-   (filas, columnas y contorno), cabecera en texto normal de peso medio y celdas de 16 × 20 px de
-   relleno. k5-table-wrap--plain quita la caja y el contorno cuando la tabla ya está en un panel. */
+/* Tabla (0.10 «Jornada»): caja blanca con filete y radio de 12 px, sin rejilla. Solo hay filetes
+   continuos entre filas; las columnas se separan por aire y alineación. Cabecera hundida de 34 px,
+   pegajosa dentro de su caja, en 12,5 px de peso medio y gris secundario. Filas de --k5-row-h (40 px;
+   34 en compacta). k5-table-wrap--plain quita la caja cuando la tabla ya está en un panel. */
 .k5-table-wrap {
   overflow-x: auto;
-  border: 1px dashed var(--k5-border);
+  border: 1px solid var(--k5-border);
+  border-radius: var(--k5-radius-panel);
   background: var(--k5-card);
 }
 .k5-table-wrap--plain {
   border: 0;
+  border-radius: 0;
   background: transparent;
 }
 .k5-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   color: var(--k5-card-foreground);
   font-size: var(--k5-text-ui);
 }
 .k5-table caption {
-  padding: var(--k5-space-5) var(--k5-space-5) var(--k5-space-3);
+  padding: var(--k5-space-4) var(--k5-space-4) var(--k5-space-3);
   color: var(--k5-foreground);
-  font-size: var(--k5-text-lead);
-  font-weight: var(--k5-weight-medium);
-  letter-spacing: -0.01em;
+  font-size: var(--k5-text-ui);
+  font-weight: var(--k5-weight-semibold);
   text-align: left;
 }
 .k5-table th,
 .k5-table td {
-  padding: var(--k5-space-2) var(--k5-space-5);
-  border-left: 1px dashed var(--k5-border);
+  padding: 0 var(--k5-space-4);
   vertical-align: middle;
 }
-.k5-table :is(th, td):first-child {
-  border-left: 0;
-}
-.k5-table th {
-  height: calc(var(--k5-row-h) + var(--k5-space-4));
-  border-bottom: 1px dashed var(--k5-border);
-  color: var(--k5-foreground);
+.k5-table thead th {
+  position: sticky;
+  z-index: var(--k5-z-sticky);
+  top: 0;
+  height: 2.125rem;
+  border-bottom: 1px solid var(--k5-border);
+  background: var(--k5-muted);
+  color: var(--k5-muted-foreground);
+  font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-medium);
   text-align: left;
   white-space: nowrap;
 }
 .k5-table td {
   height: var(--k5-row-h);
-  border-top: 1px dashed var(--k5-border);
+  border-top: 1px solid var(--k5-border);
   transition: background-color var(--k5-duration-fast);
 }
 /* La cabecera de fila (<th scope="row">) es una celda más, con el nombre en peso medio. */
 .k5-table tbody th,
 .k5-table tfoot th {
   height: var(--k5-row-h);
-  border-top: 1px dashed var(--k5-border);
-  border-bottom: 0;
+  border-top: 1px solid var(--k5-border);
   color: inherit;
+  font-weight: var(--k5-weight-medium);
+  text-align: left;
   white-space: normal;
 }
 .k5-table tbody tr:first-child td,
@@ -61,7 +66,7 @@
 }
 .k5-table tbody tr:hover td,
 .k5-table tbody tr:hover th {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
 }
 .k5-table .k5-num {
   font-variant-numeric: tabular-nums;
@@ -70,5 +75,5 @@
 .k5-table--compact th,
 .k5-table--compact td {
   height: var(--k5-control-h);
-  padding: var(--k5-space-1) var(--k5-space-3);
+  padding: 0 var(--k5-space-3);
 }

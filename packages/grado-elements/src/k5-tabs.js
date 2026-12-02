@@ -1,4 +1,4 @@
-// <k5-tabs label="Ficha" value="resumen">
+// <k5-tabs label="Ficha" value="resumen"> (variant="pill" o "view" para cambiar el subrayado)
 //   <k5-tab value="resumen" label="Resumen">…</k5-tab>
 //   <k5-tab value="documentos" label="Documentos">…</k5-tab>
 // </k5-tabs>
@@ -43,7 +43,10 @@ export class K5Tabs extends HTMLElement {
         item.content,
       ),
     )
-    this.root = el('div', { class: 'k5-tabs' }, [this.list, ...this.panels])
+    // Como Tabs de React y Vue: subrayado por defecto; variant="pill" o "view" lo cambian.
+    const variant = this.getAttribute('variant') ?? 'line'
+    const modifier = ['line', 'view'].includes(variant) ? ` k5-tabs--${variant}` : ''
+    this.root = el('div', { class: `k5-tabs${modifier}` }, [this.list, ...this.panels])
     this.replaceChildren(this.root)
     this.render()
   }

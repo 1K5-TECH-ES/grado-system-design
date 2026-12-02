@@ -9,7 +9,10 @@ import { NoteCard, Page, Section } from '../ui.mjs'
 const px = (rem) => `${parseFloat(rem) * 16} px`
 
 const principles = [
-  ['Un solo acento por vista', 'Berenjena sólido solo en la acción principal y en el elemento activo. El resto, en neutros.'],
+  [
+    'Un solo acento por vista',
+    'Una sola acción principal, en tinta. La berenjena marca la marca, el foco y los datos; el resto, en neutros.',
+  ],
   ['Borde o fondo, nunca los dos', 'Un elemento se separa con una línea o con una superficie. Si lleva las dos, sobra una.'],
   ['Jerarquía por tamaño y peso', 'El color queda para el estado. Lo importante es más grande o más grueso, no más saturado.'],
   ['Estado con punto y texto', 'En una fila, Status basta. El fondo tintado queda para avisos y Badge para recuentos y etiquetas.'],
@@ -49,9 +52,9 @@ const families = [
   ],
   [
     '--k5-tracking-caps',
-    'Antetítulo',
-    'Cabeceras de grupo, encabezados de tabla y antetítulos: 12 px, peso medium, mayúsculas y 0,1em.',
-    'Casos de uso',
+    'Mayúsculas',
+    'Solo para siglas o etiquetas de dos o tres letras en mayúsculas: 0,1em. Desde «Jornada», grupos, cabeceras de tabla y antetítulos van en minúsculas.',
+    'CUPS',
     {
       fontSize: 'var(--k5-text-caption)',
       fontWeight: 'var(--k5-weight-medium)',
@@ -162,6 +165,7 @@ export default function Foundations() {
   return h(
     Page,
     {
+      eyebrow: 'Sistema',
       title: 'Fundamentos',
       subtitle:
         'Las escalas de las que salen todos los componentes. Todo vive en tokens.json y se publica como CSS, Tailwind, JavaScript, formato W3C y Tokens Studio para Figma.',
@@ -172,12 +176,13 @@ export default function Foundations() {
       {
         id: 'principios',
         title: 'Principios',
-        description: 'Cuatro reglas para que cualquier pantalla se vea sobria. Se revisan en cada pull request.',
+        description:
+          'Cuatro reglas para que cualquier pantalla se vea sobria y se pueda usar ocho horas seguidas. Se revisan en cada pull request.',
       },
       h(
-        G.Grid,
-        { columns: 'auto', minItemWidth: 'sm' },
-        principles.map(([title, text]) => h(NoteCard, { key: title, title }, text)),
+        'ol',
+        { className: 'docs-principles' },
+        principles.map(([title, text]) => h('li', { key: title }, h('h3', null, title), h(G.Text, { tone: 'muted' }, text))),
       ),
     ),
     h(

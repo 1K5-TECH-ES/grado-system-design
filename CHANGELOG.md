@@ -4,9 +4,9 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 
 ## 0.10.0 · sin publicar
 
-0.10, «Calma». Grado pasa a tener **un único diseño**: la calma de ChatGPT y el acabado de telli.com, con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Página casi blanca, Inter en todo, botón principal en tinta, controles en píldora, casi nada flota y el color va en tintes suaves. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.
+0.10, «Jornada». Grado pasa a tener **un único diseño**, pensado para trabajar ocho horas sin cansarse: la calma de ChatGPT y el acabado de telli.com, con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Lienzo gris claro con el panel de trabajo en blanco, Inter en todo, botón principal en tinta, campos con radio 10, filetes continuos, un solo lenguaje de estados y el color en tintes suaves. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.
 
-La versión se preparó en tres pasos: «Calidez» (el lenguaje de telli, con serif y blanco roto), un pulido pieza a pieza frente a telli.com y «Calma», que quita la serif, aclara los neutros y suaviza el color. Las secciones de abajo siguen ese orden; donde «Calma» cambia algo anterior, manda «Calma».
+La versión se preparó en cuatro pasos: «Calidez» (el lenguaje de telli, con serif y blanco roto), un pulido pieza a pieza frente a telli.com, «Calma» (fuera la serif, neutros más claros y color suave) y «Jornada» (tamaños de herramienta, menos líneas y un solo lenguaje de estados para uso intensivo). Las secciones de abajo siguen ese orden; donde un paso cambia algo anterior, manda el último.
 
 ### Al actualizar desde 0.9
 
@@ -18,6 +18,8 @@ La versión se preparó en tres pasos: «Calidez» (el lenguaje de telli, con se
 - **Pesos:** `--k5-weight-medium` y `--k5-weight-semibold` vuelven a 500 y 600 (en 0.9, `fonts.css` los ponía a 510 y 590).
 - Las capturas de pantalla de las apps van a cambiar en casi todo.
 - **`--k5-primary` es ahora la tinta** (`#1C1B19`; en oscuro, `#EDECEA`): el botón principal, las casillas, el interruptor y el día elegido del calendario. La berenjena pasa al token nuevo **`--k5-brand`** (con `--k5-brand-foreground`, `-text`, `-subtle` y `-border`). Si tu app pinta con `--k5-primary` algo que debe seguir en berenjena (un logo, un enlace, un gráfico propio), cámbialo a `--k5-brand`; en Tailwind, `bg-primary` → `bg-brand`. Para los botones no hay que hacer nada.
+- **`Tabs` vuelve al subrayado por defecto** (clase `k5-tabs--line`), también en `<k5-tabs>`. Las píldoras pasan a `variant="pill"`: ponlo donde las pestañas filtran una lista.
+- **Medidas de «Jornada»:** controles a 28 · 34 · 40 px (antes 28 · 36 · 44); densidad `compact` 26 · 30 · 36 y filas de 34. Filas de tabla a 40 px (antes 48). Título de página a 22 px y cifra de `Kpi` a 26. Revisa pantallas con alturas fijadas a mano.
 - **Sin Newsreader.** `fonts.css` solo carga Inter 4 con eje de tamaño óptico; los archivos pasan a `inter-latin-opsz-normal.woff2` e `inter-latin-ext-opsz-normal.woff2`. Si copias `assets/fonts/` a mano (por ejemplo a `public/`), copia los nuevos y borra los de Newsreader. `migrate` avisa de las rutas a los archivos antiguos. `--k5-font-serif` y `font-serif` siguen existiendo como alias obsoletos de la sans y se retiran en 1.0.
 
 ### Fundamentos
@@ -80,11 +82,24 @@ Comparado pieza a pieza con capturas y estilos calculados de telli.com:
 - `Field`: etiqueta a peso 500 en el color del texto. `PageHeader`: antetítulo de 13 px sin mayúsculas.
 - `Calendar`: hoy con anillo gris, periodo en gris y extremos en tinta. `Stepper`: pasos hechos en gris, el actual en tinta. `Switch`: el pulgar toma el color del texto del principal (en oscuro, oscuro sobre la pista clara).
 
+### «Jornada»: para trabajar ocho horas
+
+- **Fundamentos:** lienzo `#F7F7F5` con el panel de trabajo y las tarjetas en blanco; tinta `#1F1E1C`, secundario `#5F5C57`, terciario `#6B6760`, filete `#ECEBE8` y línea de campo `#DCDAD6`. En oscuro, carbón `#171716`, superficie `#1F1F1E`, menús `#232322` y texto `#E8E6E3` (nunca blanco puro). Sombras más cortas.
+- **Tokens nuevos:** `--k5-state-hover`, `--k5-state-selected` y `--k5-state-pressed` (velos de la tinta al 4,5, 7,5 y 10 %, que cambian solos con el modo), `--k5-radius-field` (10 px) y `--k5-row-h` en la densidad. `--k5-radius` y `--k5-radius-md` pasan a 10 px, `--k5-radius-panel` a 12 y `--k5-radius-lg` a 16.
+- **Menos líneas:** fuera los filetes discontinuos en tablas, acordeón, separadores, menús, `KpiGroup`, `PageHeader bar`, `Timeline`, `CommandPalette` y `FileUpload` (la discontinua se queda donde significa algo: `Status`, `BatteryLevel` y energía).
+- **Un solo lenguaje de estados:** filas de tabla, menús, listas, paleta de comandos, paginación, botones fantasma, días del calendario y gráficos usan los velos `--k5-state-*` en vez de grises propios. La fila elegida de `DataTable` pasa del tinte berenjena al estado elegido.
+- `Table` y `DataTable`: caja con filete y radio de 12, sin rejilla ni líneas verticales; cabecera hundida de 34 px, pegajosa, en 12,5 px de peso medio y gris secundario.
+- `Input`, `Select`, `Textarea`, `NumberInput`, `MultiSelect` y `PhoneInput`: radio de 10 px en lugar de píldora. `Button` de solo icono, cuadrado con radio 10. Los botones con texto siguen en píldora.
+- `Tabs`: subrayado de 2 px en tinta por defecto. `Pagination`: botones con radio 8 y la página actual con el estado elegido. `Tag`: hundido con radio 6. Chips de `FilterBar`: radio 8.
+- `Nav`: filas de 32 px con radio 8; títulos de grupo sin mayúsculas (también en `CommandPalette` y los días de `Calendar`). `PageHeader`: título de 22 px. `Kpi`: cifra de 26 px. `Card`: radio 12, 20 px de relleno y título 15/600.
+- `Accordion`: filas de 48 px, pregunta 15/500 y chevron que gira (fuera el + de telli). `Dialog`: radio 16, título 16/600 y velo al 32 % sin desenfoque. `Drawer`: a ras del borde y a toda la altura. Menús: radio 12 y filas de 32 con radio 8. `Tooltip`: radio 6.
+- `Checkbox` y `RadioGroup`: 16 px. `Switch`: 32 × 18. `Calendar`: días cuadrados de radio 8 y hoy con un punto berenjena. `Progress` y `Meter`: pista de 4 px. `EmptyState`: icono en un cuadrado hundido. `Skeleton`: pulso lento de 2 s en lugar de un brillo que cruza.
+
 ### Web y herramientas
 
 - La web abre con el único diseño: sin selector de tema, solo claro y oscuro. La portada presenta «Calidez»; Fundamentos enseña neutros, sombras de anillo, radios y la serif; Instalación explica un diseño y dos modos.
 - Personalizar genera los tokens con los neutros de «Calma» (con los colores de marca reproduce el diseño de serie) y ya no ofrece bases. El color que eliges es el de marca (`--k5-brand`); el botón principal queda en tinta.
-- La portada presenta «Calma»; Fundamentos e Instalación ya no hablan de serif.
+- **Web nueva:** portada con presencia (título grande, entradilla, acciones y la escena de producto), las seis medidas de «Jornada», familias de la biblioteca como accesos directos y colores de marca. Páginas con cabecera de documentación (antetítulo, título de 36 px y entradilla) en una columna de lectura. Cada componente es una ficha sin tarjeta: la demo en un lienzo enmarcado con pestañas, la guía de uso en dos columnas sin cajas y las propiedades a la vista. Principios de Fundamentos numerados en dos columnas.
 - Capturas visuales: una por componente en claro y en oscuro (antes, tres temas × dos modos). axe en claro y en oscuro.
 - `migrate`: regla nueva que quita el import de `themes/campo.css` y avisos para `data-k5-theme` y `brandHeader`.
 

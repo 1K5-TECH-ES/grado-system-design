@@ -1,4 +1,4 @@
-/* PriceChart (0.10 «Calidez»): precio de cada franja del día coloreado por su periodo 2.0TD.
+/* PriceChart (0.10): precio de cada franja del día coloreado por su periodo 2.0TD.
    Usa los ejes callados, la rejilla, la leyenda y la tarjeta de BarChart (k5-chart). */
 .k5-price__bar--valle {
   background: var(--k5-chart-2);

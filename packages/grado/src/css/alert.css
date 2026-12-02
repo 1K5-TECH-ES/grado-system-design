@@ -1,4 +1,4 @@
-/* Aviso (0.10 «Calma»): bloque en el tinte suave del tono, sin borde (borde o fondo, nunca los dos),
+/* Aviso (0.10): bloque en el tinte suave del tono, sin borde (borde o fondo, nunca los dos),
    radio de 14 px. Icono y título en el texto oscuro del tono; la descripción, en el texto normal. */
 .k5-alert {
   --_bg: var(--k5-info-subtle);

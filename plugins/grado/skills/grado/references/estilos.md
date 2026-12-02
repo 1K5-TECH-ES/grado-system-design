@@ -83,7 +83,7 @@ Copia los CSS de `@1k5-tech-es/grado` y `dist/grado-elements.min.js` a una carpe
 <html lang="es" class="dark"> <!-- oscuro -->
 ```
 
-- Desde 0.10 («Calma») Grado tiene **un único diseño**: Consola, Marca y Campo desaparecieron. Si la app pone `data-k5-theme`, quítalo (no hace nada) y quita el import de `themes/campo.css`, que ya no existe. `npx @1k5-tech-es/grado migrate` lo señala.
+- Desde 0.10 («Jornada») Grado tiene **un único diseño**: Consola, Marca y Campo desaparecieron. Si la app pone `data-k5-theme`, quítalo (no hace nada) y quita el import de `themes/campo.css`, que ya no existe. `npx @1k5-tech-es/grado migrate` lo señala.
 - El modo oscuro va con la clase `dark` o con `data-theme="dark"`.
 - `fonts.css` trae Inter 4 con eje de tamaño óptico, para todo. `--k5-font-serif` es un alias obsoleto de la sans: no lo uses en código nuevo.
 - `useTheme` y `ThemeToggle` (en `labs`) guardan la preferencia de modo del usuario.

@@ -128,7 +128,7 @@ Pon la clase `dark` o el atributo `data-theme="dark"` en `<html>`. Es lo que ya 
 
 ## Un único diseño
 
-Desde 0.10 («Calma») hay un único diseño, `grado`: casi blanco, Inter en todo, botón principal en tinta, controles en píldora y el color en tintes suaves, con los colores de 1KOMMA5°. La berenjena es `--k5-brand`; `--k5-primary` es la tinta. Los temas Consola, Marca y Campo desaparecieron: `data-k5-theme` ya no hace nada y `themes/campo.css` ya no existe.
+Desde 0.10 («Jornada») hay un único diseño, `grado`, pensado para trabajar ocho horas: lienzo gris claro con panel blanco, Inter en todo, botón principal en tinta, campos con radio 10, filetes continuos, un solo lenguaje de estados y el color en tintes suaves, con los colores de 1KOMMA5°. La berenjena es `--k5-brand`; `--k5-primary` es la tinta. Los temas Consola, Marca y Campo desaparecieron: `data-k5-theme` ya no hace nada y `themes/campo.css` ya no existe.
 
 ## Tokens
 

@@ -1,6 +1,6 @@
 // Lógica del configurador de temas: del color principal a las paletas que combinan con él,
 // los tokens de Grado para cada una, el CSS del tema y el código para compartirlo.
-// Desde 0.10 Grado tiene un solo diseño («Calma»): el tema cambia los colores de marca y la
+// Desde 0.10 Grado tiene un solo diseño («Jornada»): el tema cambia los colores de marca y la
 // fuente; los neutros cálidos, las sombras de anillo y las píldoras son siempre los de Grado.
 // Sin DOM: lo usan la web (React) y los tests.
 import { contrast, hslToRgb, mix, parseColor, rgbToHsl, tint, toHex, toHslTriplet } from '../packages/grado/scripts/lib/color.mjs'
@@ -8,8 +8,8 @@ import { contrast, hslToRgb, mix, parseColor, rgbToHsl, tint, toHex, toHslTriple
 /** Berenjena, menta y fucsia de la guía de marca: principal, acento y destacado. */
 export const BRAND = { primary: '#5C068C', accent: '#2ED8C3', highlight: '#FA65EC' }
 export const GRAPHITE = '#222222'
-// Tinta de Grado desde 0.10 «Calma»: el texto oscuro sobre colores claros y el botón principal.
-export const INK = '#1C1B19'
+// Tinta de Grado desde 0.10: el texto oscuro sobre colores claros y el botón principal.
+export const INK = '#1F1E1C'
 export const WHITE = '#FFFFFF'
 
 export const PRESETS = [
@@ -118,29 +118,30 @@ export const DENSITIES = [
  */
 const WARM = {
   light: {
-    background: [0.9908, 0.0013, 106],
-    foreground: [0.2225, 0.0041, 85],
-    muted: [0.9611, 0.0041, 91],
-    'muted-foreground': [0.4724, 0.0088, 81],
+    background: [0.9756, 0.0026, 106],
+    foreground: [0.2354, 0.0041, 85],
+    muted: [0.9553, 0.0029, 85],
+    'muted-foreground': [0.4759, 0.0088, 81],
     'tertiary-foreground': [0.5152, 0.0119, 82],
-    border: [0.9309, 0.0042, 91],
-    input: [0.8949, 0.0058, 85],
-    sidebar: [0.9734, 0.0029, 85],
-    raised: [0.94, 0.0042, 91],
+    border: [0.94, 0.0042, 91],
+    input: [0.8888, 0.0059, 85],
+    sidebar: [0.9756, 0.0026, 106],
+    raised: [0.9433, 0.0029, 85],
   },
   dark: {
-    background: [0.2346, 0.0019, 107],
-    foreground: [0.9433, 0.0029, 85],
-    card: [0.2682, 0.0018, 107],
-    raised: [0.3004, 0.0035, 107],
-    secondary: [0.3004, 0.0035, 107],
-    muted: [0.3004, 0.0035, 107],
-    'muted-foreground': [0.7547, 0.0091, 85],
-    'tertiary-foreground': [0.6875, 0.0111, 82],
-    border: [0.3204, 0.0035, 107],
-    input: [0.3752, 0.0052, 92],
+    background: [0.2042, 0.0019, 107],
+    foreground: [0.9256, 0.0046, 78],
+    card: [0.2389, 0.0019, 107],
+    popover: [0.2558, 0.0018, 107],
+    raised: [0.2846, 0.0018, 107],
+    secondary: [0.2682, 0.0018, 107],
+    muted: [0.2682, 0.0018, 107],
+    'muted-foreground': [0.7297, 0.011, 82],
+    'tertiary-foreground': [0.6744, 0.0112, 82],
+    border: [0.2924, 0.0036, 107],
+    input: [0.3449, 0.0037, 85],
     sidebar: [0.2042, 0.0019, 107],
-    'sidebar-border': [0.2843, 0.0036, 107],
+    'sidebar-border': [0.2682, 0.0018, 107],
   },
 }
 const DENSITY_FLAGS = { compact: 'COMPACT', comfortable: 'COMFORT' }
@@ -327,9 +328,9 @@ export function buildPalettes(primary, accent, variant = 'F') {
 }
 
 /**
- * Tokens de Grado para una paleta, con el único diseño de Grado (0.10 «Calma»): neutros casi
- * blancos con un punto cálido (WARM), tarjetas, menús y campos blancos, y la barra lateral en gris
- * claro con la sección activa un paso más oscura. El botón principal es la tinta, como en Grado; el
+ * Tokens de Grado para una paleta, con el único diseño de Grado (0.10 «Jornada»): lienzo gris
+ * claro con un punto cálido (WARM), tarjetas, menús y campos blancos, y la barra lateral sobre el
+ * lienzo con la sección activa un paso más oscura. El botón principal es la tinta, como en Grado; el
  * color elegido es la marca (brand): enlaces, foco, cabecera, datos y tintes. En oscuro se aclara
  * lo justo para su texto.
  */
@@ -419,7 +420,7 @@ export function themeTokens(palette, { radius = 'r12', font = 'inter' } = {}) {
     foreground: darkFg,
     card: darkCard,
     'card-foreground': darkFg,
-    popover: darkCard,
+    popover: warm('dark', 'popover'),
     'popover-foreground': darkFg,
     primary: darkFg,
     'primary-foreground': lightFg,

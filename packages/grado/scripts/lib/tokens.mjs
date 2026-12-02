@@ -203,7 +203,7 @@ export function flattenTypography(typography) {
 
 /**
  * Escalas iguales en todos los temas: espaciado, movimiento, capas, puntos de corte,
- * iconos, contenedores, bordes, opacidad y densidad.
+ * iconos, contenedores, bordes, opacidad, estados y densidad.
  * Devuelve nombre de token → valor CSS, en el orden del JSON.
  */
 function globalScales(raw) {
@@ -225,6 +225,7 @@ function globalScales(raw) {
     container: { ...raw.container.values },
     border: { ...raw.border.values },
     opacity: { ...raw.opacity.values },
+    state: { ...(raw.state?.values ?? {}) },
     density: structuredClone(density),
   }
 }

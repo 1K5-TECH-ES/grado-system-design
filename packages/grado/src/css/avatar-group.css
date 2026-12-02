@@ -1,4 +1,4 @@
-/* AvatarGroup (0.10 «Calidez»): avatares solapados, separados por un anillo del color de la
+/* AvatarGroup (0.10): avatares solapados, separados por un anillo del color de la
    superficie, y un círculo «+N» en arena con los que no caben. */
 .k5-avatar-group {
   --_overlap: -0.375rem;

@@ -76,10 +76,10 @@ function Guide({ id }) {
   )
 }
 
-const PropsTable = ({ rows }) =>
+const PropsTable = ({ name, rows }) =>
   h(
     G.Table,
-    { caption: 'Propiedades principales', compact: true },
+    { caption: `Propiedades de ${name}`, compact: true, className: 'docs-props' },
     h(
       'thead',
       null,
@@ -87,19 +87,24 @@ const PropsTable = ({ rows }) =>
         'tr',
         null,
         h('th', { scope: 'col' }, 'Propiedad'),
-        h('th', { scope: 'col' }, 'Valores / uso'),
+        h('th', { scope: 'col' }, 'Valores y uso'),
         h('th', { scope: 'col' }, 'Por defecto'),
       ),
     ),
     h(
       'tbody',
       null,
-      rows.map(([name, type, def]) =>
-        h('tr', { key: name }, h('td', null, h('code', null, name)), h('td', null, type), h('td', null, def)),
+      rows.map(([prop, type, def]) =>
+        h('tr', { key: prop }, h('td', null, h('code', null, prop)), h('td', null, type), h('td', null, h('code', null, def))),
       ),
     ),
   )
 
+/**
+ * Ficha de un componente: título con ancla, entradilla, la demo en un lienzo enmarcado (vista
+ * previa y código), la guía de uso en dos columnas y las propiedades a la vista. Sin tarjeta:
+ * las fichas se separan con un filete y aire.
+ */
 function ComponentSection({ c, theme }) {
   const preview = h(
     'div',
@@ -110,40 +115,28 @@ function ComponentSection({ c, theme }) {
     'section',
     { id: c.id, className: 'docs-component', 'aria-labelledby': `${c.id}-titulo` },
     h(
-      G.Card,
-      null,
-      h(
-        G.CardHeader,
-        { className: 'docs-component__head' },
-        h(G.CardTitle, { id: `${c.id}-titulo` }, h('a', { href: `#${c.id}`, className: 'docs-anchor' }, c.name)),
-        h(G.CardDescription, null, rich(c.description)),
-      ),
-      h(
-        G.CardContent,
-        { className: 'docs-component__body' },
-        h(G.Tabs, {
-          label: `Ejemplo de ${c.name}`,
-          items: [
-            { value: 'preview', label: 'Vista previa', content: preview },
-            { value: 'code', label: 'Código', content: h(FrameworkCode, { react: c.react, vue: c.vue }) },
-          ],
-        }),
-        h(Guide, { id: c.id }),
-        h(G.Accordion, {
-          items: [
-            {
-              value: 'props',
-              title: 'Propiedades y uso',
-              content: h(
-                'div',
-                null,
-                h(PropsTable, { rows: c.props }),
-                c.note ? h(G.Text, { size: 'small', tone: 'muted', className: 'docs-note' }, rich(c.note)) : null,
-              ),
-            },
-          ],
-        }),
-      ),
+      'header',
+      { className: 'docs-component__head' },
+      h(G.Heading, { level: 3, size: 'heading', id: `${c.id}-titulo` }, h('a', { href: `#${c.id}`, className: 'docs-anchor' }, c.name)),
+      h(G.Text, { tone: 'muted', className: 'docs-component__lede' }, rich(c.description)),
+    ),
+    h(
+      'div',
+      { className: 'docs-demo' },
+      h(G.Tabs, {
+        label: `Ejemplo de ${c.name}`,
+        items: [
+          { value: 'preview', label: 'Vista previa', content: preview },
+          { value: 'code', label: 'Código', content: h(FrameworkCode, { react: c.react, vue: c.vue }) },
+        ],
+      }),
+    ),
+    h(Guide, { id: c.id }),
+    h(
+      'div',
+      { className: 'docs-component__props' },
+      h(PropsTable, { name: c.name, rows: c.props }),
+      c.note ? h(G.Text, { size: 'small', tone: 'muted', className: 'docs-note' }, rich(c.note)) : null,
     ),
   )
 }
@@ -173,6 +166,7 @@ export default function Components() {
   return h(
     Page,
     {
+      eyebrow: 'Biblioteca',
       title: 'Componentes',
       subtitle:
         'Piezas pequeñas para construir algo consistente. Explora sus estados, pruébalas con tu tema y lleva el código a tu aplicación.',
@@ -219,11 +213,15 @@ export default function Components() {
         'section',
         { key: group.name, className: 'docs-family', id, 'aria-labelledby': `${id}-titulo` },
         h(
-          G.Heading,
-          { level: 2, size: 'heading', id: `${id}-titulo`, className: 'docs-family__title' },
+          'header',
+          { className: 'docs-family__head' },
           h('span', { className: 'docs-icon', 'aria-hidden': 'true' }, h(Icon)),
-          group.name,
-          h(G.Badge, null, String(group.items.length)),
+          h(G.Heading, { level: 2, size: 'title', id: `${id}-titulo`, className: 'docs-family__title' }, group.name),
+          h(
+            G.Text,
+            { as: 'span', tone: 'muted', className: 'docs-family__count' },
+            `${group.items.length} ${group.items.length === 1 ? 'componente' : 'componentes'}`,
+          ),
         ),
         group.items.map((c) => h(ComponentSection, { key: c.id, c, theme: preview.props })),
       )

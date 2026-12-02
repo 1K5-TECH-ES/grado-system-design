@@ -1,5 +1,5 @@
 // Pantalla de ejemplo de la portada: Sales Coach · Tickets, montada solo con componentes de Grado
-// (la escena de la propuesta «Precisión» de 0.9, con la piel de 0.10 «Calma»). Datos de ejemplo.
+// (la escena de la propuesta «Precisión» de 0.9, con la piel de 0.10 «Jornada»). Datos de ejemplo.
 import { createElement as h, useState } from 'react'
 import * as G from '@1k5-tech-es/grado-react'
 

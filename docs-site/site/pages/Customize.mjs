@@ -6,7 +6,7 @@ import { footer, NoteCard, Section } from '../ui.mjs'
 const notes = [
   [
     'Un solo diseño',
-    'Tu tema cambia el color de marca, el acento y la fuente. Los neutros casi blancos, el botón principal en tinta y los controles en píldora son siempre los de Grado.',
+    'Tu tema cambia el color de marca, el acento y la fuente. El lienzo gris claro, el botón principal en tinta, los filetes y los estados son siempre los de Grado.',
   ],
   [
     'Integración reversible',

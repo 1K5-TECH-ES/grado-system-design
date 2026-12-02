@@ -8,7 +8,7 @@
   min-width: 0;
   height: var(--_h);
   border: 1px solid transparent;
-  border-radius: var(--k5-radius-control);
+  border-radius: var(--k5-radius-field);
   background: var(--k5-field);
   box-shadow: 0 0 0 1px var(--_ring);
   overflow: hidden;
@@ -16,7 +16,7 @@
 }
 .k5-number--sm {
   --_h: var(--k5-control-h-sm);
-  border-radius: var(--k5-radius-control);
+  border-radius: var(--k5-radius-field);
 }
 .k5-number--lg {
   --_h: var(--k5-control-h-lg);
@@ -98,7 +98,7 @@
   border-left: 1px solid var(--k5-border);
 }
 .k5-number__step:hover:not(:disabled) {
-  background: var(--k5-muted);
+  background: var(--k5-state-hover);
   color: var(--k5-foreground);
 }
 .k5-number__step:focus-visible {
