@@ -2,7 +2,9 @@
 import { DEFAULT_LOCALE, MESSAGES, formatMessage } from './messages.js'
 import { collator, dateTimeFormat, numberFormat, relativeTimeFormat } from './intl.js'
 
-const ES = MESSAGES[DEFAULT_LOCALE]
+// Las tablas de este módulo se calculan dentro de una función marcada como pura: así un bundler
+// las quita si la app no las usa, e importar una sola utilidad no arrastra el resto del archivo.
+const ES = /* @__PURE__ */ (() => MESSAGES[DEFAULT_LOCALE])()
 // Acepta solo un objeto de textos: así selectionLabel funciona también en array.map().
 const textsOr = (messages) => (messages && typeof messages === 'object' ? messages : ES)
 export function normalizeSearch(value) {
@@ -793,11 +795,12 @@ const PHONE_RULES = {
 const phoneRule = (country) => PHONE_RULES[String(country ?? '').toUpperCase()] ?? PHONE_RULES.ES
 
 /** Países con prefijo, en el orden del selector, y un número de ejemplo ya formateado. */
-export const PHONE_COUNTRIES = Object.entries(PHONE_RULES).map(([code, rule]) => ({
-  code,
-  dial: `+${rule.dial}`,
-  example: formatPhone(rule.example, code),
-}))
+export const PHONE_COUNTRIES = /* @__PURE__ */ (() =>
+  Object.entries(PHONE_RULES).map(([code, rule]) => ({
+    code,
+    dial: `+${rule.dial}`,
+    example: formatPhone(rule.example, code),
+  })))()
 
 /** País de un número internacional («+351…» → «PT»), o null si no es de la lista. */
 export function phoneCountryOf(text) {
@@ -942,11 +945,12 @@ export function isValidNif(text) {
 // ---------- IBAN ----------
 
 /** Longitud del IBAN de cada país (registro SWIFT). */
-export const IBAN_LENGTHS = Object.fromEntries(
-  'AD24 AE23 AL28 AT20 AZ28 BA20 BE16 BG22 BH22 BR29 BY28 CH21 CR22 CY28 CZ24 DE22 DK18 DO28 EE20 EG29 ES24 FI18 FO18 FR27 GB22 GE22 GI23 GL18 GR27 GT28 HR21 HU28 IE22 IL23 IQ23 IS26 IT27 JO30 KW30 KZ20 LB28 LC32 LI21 LT20 LU20 LV21 MC27 MD24 ME22 MK19 MR27 MT31 MU30 NL18 NO15 PK24 PL28 PS29 PT25 QA29 RO24 RS22 SA24 SC31 SE24 SI19 SK24 SM27 ST25 SV28 TL23 TN24 TR26 UA29 VA22 VG24 XK20'
-    .split(' ')
-    .map((entry) => [entry.slice(0, 2), Number(entry.slice(2))]),
-)
+export const IBAN_LENGTHS = /* @__PURE__ */ (() =>
+  Object.fromEntries(
+    'AD24 AE23 AL28 AT20 AZ28 BA20 BE16 BG22 BH22 BR29 BY28 CH21 CR22 CY28 CZ24 DE22 DK18 DO28 EE20 EG29 ES24 FI18 FO18 FR27 GB22 GE22 GI23 GL18 GR27 GT28 HR21 HU28 IE22 IL23 IQ23 IS26 IT27 JO30 KW30 KZ20 LB28 LC32 LI21 LT20 LU20 LV21 MC27 MD24 ME22 MK19 MR27 MT31 MU30 NL18 NO15 PK24 PL28 PS29 PT25 QA29 RO24 RS22 SA24 SC31 SE24 SI19 SK24 SM27 ST25 SV28 TL23 TN24 TR26 UA29 VA22 VG24 XK20'
+      .split(' ')
+      .map((entry) => [entry.slice(0, 2), Number(entry.slice(2))]),
+  ))()
 
 /** Mayúsculas, solo letras y cifras: el valor que se guarda. */
 export function normalizeIban(text) {
