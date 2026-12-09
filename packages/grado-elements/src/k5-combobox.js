@@ -7,7 +7,7 @@
 // formulario en un campo oculto. Avisa con un evento change; el valor está en .value.
 import { controlClass, ICON_PATHS } from '@1k5-tech-es/grado/classes'
 import { comboboxReduce, comboboxState, comboboxView } from '@1k5-tech-es/grado/core'
-import { filterOptions } from '@1k5-tech-es/grado/patterns'
+import { filterOptions, followAnchor } from '@1k5-tech-es/grado/patterns'
 import { changed, define, el, icon, setAttrs, texts, uid } from './dom.js'
 
 export class K5Combobox extends HTMLElement {
@@ -38,6 +38,11 @@ export class K5Combobox extends HTMLElement {
     this.root.append(this.field, this.input)
     this.append(this.root)
     this.render()
+  }
+
+  disconnectedCallback() {
+    this.stopFloating?.()
+    this.stopFloating = null
   }
 
   attributeChangedCallback() {
@@ -95,6 +100,8 @@ export class K5Combobox extends HTMLElement {
     // El atributo, como en el HTML de React; la propiedad, la que se ve aunque se haya escrito.
     this.input.setAttribute('value', view.inputValue)
     if (this.input.value !== view.inputValue) this.input.value = view.inputValue
+    this.stopFloating?.()
+    this.stopFloating = null
     this.list?.remove()
     this.list = null
     if (!this.state.open) return
@@ -127,8 +134,17 @@ export class K5Combobox extends HTMLElement {
             item.addEventListener('click', () => this.send({ type: 'pick', option }))
             return item
           })
-    this.list = el('ul', { class: 'k5-combobox__list', id: view.listId, role: 'listbox', 'aria-label': label ?? m.options }, items)
+    this.list = el(
+      'ul',
+      { class: 'k5-combobox__list', id: view.listId, popover: 'manual', role: 'listbox', 'aria-label': label ?? m.options },
+      items,
+    )
     this.root.append(this.list)
+    // Como en React y Vue: en la capa superior, bajo el campo y con su ancho; encima si no cabe.
+    const list = this.list
+    this.stopFloating = followAnchor(this.root, list, { matchWidth: true }, (placement) =>
+      Object.assign(list.style, { top: `${placement.y}px`, left: `${placement.x}px`, width: `${placement.width}px` }),
+    )
     if (view.activeDescendant) this.list.querySelector(`#${CSS.escape(view.activeDescendant)}`)?.scrollIntoView({ block: 'nearest' })
   }
 }
