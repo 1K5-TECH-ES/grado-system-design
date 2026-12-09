@@ -41,7 +41,7 @@ export function gradoImports(text) {
 }
 
 /** Atributos de una etiqueta de apertura que empieza en text[start] («<Button …»). end apunta tras el «>». */
-function readTag(text, start) {
+export function readTag(text, start) {
   let i = start + 1
   while (i < text.length && /[\w$.:-]/.test(text[i])) i++
   const attrs = []
