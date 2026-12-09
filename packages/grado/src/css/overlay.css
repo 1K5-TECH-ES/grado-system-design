@@ -113,7 +113,9 @@
   padding: var(--k5-space-4) var(--_pad) 0;
   font-size: var(--k5-text-body);
 }
-.k5-dialog__body:last-child {
+/* Sin pie, el cuerpo lleva el margen de abajo. last-of-type y no last-child: la pregunta de descartar
+   (dirty) es un <dialog> que va detrás y no debe quitárselo mientras está abierta. */
+.k5-dialog__body:last-of-type {
   padding-bottom: var(--_pad);
 }
 .k5-dialog__footer {
