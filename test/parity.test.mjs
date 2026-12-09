@@ -665,3 +665,16 @@ test('cabeceras que se parten (0.11): wrapHeader en Table y DataTable, wrap en u
     assert.match(react, /<th scope="col">Id/)
   }
 })
+
+test('dialog-12 (0.11): Drawer a la izquierda con pie, mismo HTML en React y Vue', async () => {
+  const props = { title: 'Filtros', side: 'left', defaultOpen: true, description: 'Instalaciones' }
+  const react = normalize(renderToStaticMarkup(r(R.Drawer, { ...props, footer: r('button', null, 'Aplicar') }, 'Campos')))
+  const vue = normalize(
+    await renderToString(
+      createSSRApp({ render: () => h(V.Drawer, props, { default: text('Campos'), footer: () => h('button', 'Aplicar') }) }),
+    ),
+  )
+  assert.equal(vue, react)
+  assert.match(react, /class="k5-dialog k5-drawer k5-drawer--left"/)
+  assert.match(react, /<div class="k5-dialog__footer"><button>Aplicar<\/button><\/div>/)
+})
