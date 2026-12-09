@@ -1,7 +1,7 @@
 'use client'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type DialogHTMLAttributes, type ReactNode } from 'react'
 import { cx, ICON_PATHS } from '@1k5-tech-es/grado/classes'
-import { backdropGesture, lockScroll } from '@1k5-tech-es/grado/patterns'
+import { backdropGesture, dialogInitialFocus, lockScroll } from '@1k5-tech-es/grado/patterns'
 import { PathIcon } from './PathIcon.js'
 import { Button } from './Button.js'
 import { useGrado } from './Locale.js'
@@ -169,8 +169,11 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
       dialog.show()
       doc.addEventListener('focusin', track)
     } else dialog.showModal()
-    // Una confirmación abre con el foco en «Cancelar», la opción menos destructiva (APG).
-    cancel.current?.focus()
+    // Una confirmación abre con el foco en «Cancelar», la opción menos destructiva (APG). Un diálogo
+    // modal, en lo marcado con data-autofocus o en el primer control del cuerpo (dialog-5); sin velo,
+    // el foco se queda en la lista de detrás.
+    if (cancel.current) cancel.current.focus()
+    else if (modal && !alert) dialogInitialFocus(dialog)
     const unlock = modal ? lockScroll(doc) : undefined
     return () => {
       doc.removeEventListener('focusin', track)
@@ -180,7 +183,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
       if ((modal || inside) && previous?.isConnected) previous.focus()
       if (!latest.current) setRendered(false)
     }
-  }, [visible, modal])
+  }, [visible, modal, alert])
   const content = visible || rendered || keepMounted
   return (
     <dialog
@@ -217,6 +220,12 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
         if (event.target !== event.currentTarget) return
         event.preventDefault()
         if (closeOnEscape && !busy) requestClose()
+      }}
+      onClose={(event) => {
+        rest.onClose?.(event)
+        // Cerrado por la vía nativa (<form method="dialog">, ref.close()): el estado también se cierra,
+        // y con él vuelven el scroll y el foco (dialog-6). El cierre de Grado ya ha cambiado el estado.
+        if (event.target === event.currentTarget && latest.current) setVisible(false)
       }}
       onPointerDown={(event) => {
         rest.onPointerDown?.(event)

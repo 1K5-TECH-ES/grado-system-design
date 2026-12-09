@@ -7,7 +7,7 @@
 // Escape y clic fuera cierran, y el foco vuelve a quien lo abrió. Se abre con .show(), con el
 // atributo open o con cualquier botón data-k5-open="id". Avisa con un evento close.
 import { ICON_PATHS } from '@1k5-tech-es/grado/classes'
-import { backdropGesture } from '@1k5-tech-es/grado/patterns'
+import { backdropGesture, dialogInitialFocus } from '@1k5-tech-es/grado/patterns'
 import { define, el, icon, setAttrs, texts, uid } from './dom.js'
 
 export class K5Dialog extends HTMLElement {
@@ -44,6 +44,14 @@ export class K5Dialog extends HTMLElement {
     this.dialog.addEventListener('click', (event) => {
       if (backdrop.click(event) && !this.hasAttribute('keep-open')) this.close()
     })
+    // Cerrado por la vía nativa (<form method="dialog">, dialog.close()): el atributo open también se va,
+    // el foco vuelve y se avisa como en un cierre normal (dialog-6). El cierre propio ya quitó open.
+    this.dialog.addEventListener('close', () => {
+      if (!this.open) return
+      this.open = false
+      if (this.opener?.isConnected) this.opener.focus()
+      this.dispatchEvent(new Event('close', { bubbles: true }))
+    })
     this.replaceChildren(this.dialog)
     this.render()
   }
@@ -79,9 +87,9 @@ export class K5Dialog extends HTMLElement {
     if (this.open && !this.dialog.open) {
       this.opener = document.activeElement
       this.dialog.showModal()
-      // El foco va al primer campo o botón del contenido; si no hay, al de cerrar.
-      const first = this.dialog.querySelector('.k5-dialog__body :is(input, select, textarea, button, [href], [tabindex]):not([disabled])')
-      ;(first ?? this.dialog.querySelector('.k5-close'))?.focus()
+      // El foco va a lo marcado con data-autofocus o al primer control del contenido, como en React y
+      // Vue; si no hay, al de cerrar.
+      if (!dialogInitialFocus(this.dialog)) this.dialog.querySelector('.k5-close')?.focus()
     } else if (!this.open && this.dialog.open) {
       this.dialog.close()
       if (this.opener?.isConnected) this.opener.focus()

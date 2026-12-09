@@ -117,7 +117,14 @@ try {
     await page.keyboard.press('Escape')
     await expect(page.locator('#dialog dialog')).not.toBeVisible()
     await expect(page.locator('#dialog > button')).toBeFocused()
+    // Foco inicial (dialog-5): en el primer campo del cuerpo, no en el aspa.
+    await page.locator('#dialog > button').click()
+    await expect(page.locator('#dialog dialog input')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#dialog > button')).toBeFocused()
+    // AlertDialog sin acciones: en el aspa, que cancela.
     await page.locator('#alert > button').click()
+    await expect(page.locator('#alert .k5-close')).toBeFocused()
     await page.mouse.click(5, 5)
     await expect(page.locator('#alert dialog')).toBeVisible()
     await page.keyboard.press('Escape')
@@ -169,6 +176,8 @@ try {
     }
     await page.locator('#sizes > button').first().click()
     expect(await widthOf(page.locator('#sizes dialog').first())).toBe(672)
+    // data-autofocus manda sobre el primer control (dialog-5).
+    await expect(page.locator('#sizes dialog').first().getByRole('button', { name: 'Oferta recomendada' })).toBeFocused()
     await page.keyboard.press('Escape')
     await page.locator('#sizes > button').last().click()
     expect(await widthOf(page.locator('#sizes dialog').last())).toBe(896)
@@ -273,6 +282,19 @@ try {
     await openNote.click()
     await expect(note.locator('input')).toHaveValue('')
     await page.keyboard.press('Escape')
+    // Cierre nativo (dialog-6): el estado se cierra con el <dialog>, vuelven el scroll y el foco, y se
+    // puede volver a abrir.
+    await openNote.click()
+    await note.getByRole('button', { name: 'Cerrar sin Grado' }).click()
+    await expect(note).toBeHidden()
+    await expect(openNote).toBeFocused()
+    // El navegador devuelve el foco solo al cerrar; el scroll vuelve cuando Grado procesa el cierre.
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
+    await expect(note.locator('.k5-dialog__body')).toHaveCount(0)
+    await openNote.click()
+    await expect(note).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(note).toBeHidden()
     // Con keepMounted, el cuerpo está desde el principio y conserva lo escrito al cerrar.
     await expect(kept.locator('.k5-dialog__body')).toHaveCount(1)
     await openKept.click()
@@ -614,6 +636,14 @@ try {
     await page.close()
 
     // Armazón en móvil: el cajón se abre desde el menú, recibe el foco y Escape lo cierra.
+    // Pantalla táctil (dialog-8): el aspa de un diálogo sigue el alto de control, 44 px.
+    const touch = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true, reducedMotion: 'reduce' })
+    await touch.goto(`${base}/?framework=${framework}`)
+    expect(await touch.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
+    await touch.locator('#dialog > button').click()
+    const closeBox = await touch.locator('#dialog .k5-close').boundingBox()
+    expect([Math.round(closeBox.width), Math.round(closeBox.height)]).toEqual([44, 44])
+    await touch.close()
     const mobile = await browser.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })
     mobile.on('pageerror', (error) => errors.push(error.message))
     await mobile.goto(`${base}/?framework=${framework}&shell=1`)

@@ -81,6 +81,8 @@ export declare function fileError(
 export declare function rangeError(start?: string, end?: string, min?: string, max?: string, messages?: Messages): string
 export declare function lockScroll(doc: Document): () => void
 /** Clic en el fondo de un <dialog> modal: solo si el gesto empieza y acaba fuera de su caja. */
+/** Foco inicial de un diálogo: data-autofocus, si no el primer control del cuerpo. Devuelve el enfocado o null. */
+export declare function dialogInitialFocus(dialog: HTMLElement): HTMLElement | null
 export declare function backdropGesture(): {
   down(event: Pick<MouseEvent, 'target' | 'currentTarget' | 'clientX' | 'clientY'>): void
   click(event: Pick<MouseEvent, 'target' | 'currentTarget' | 'clientX' | 'clientY'>): boolean

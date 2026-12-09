@@ -12,7 +12,7 @@ import {
   type VNode,
 } from 'vue'
 import { cx, ICON_PATHS } from '@1k5-tech-es/grado/classes'
-import { backdropGesture, lockScroll } from '@1k5-tech-es/grado/patterns'
+import { backdropGesture, dialogInitialFocus, lockScroll } from '@1k5-tech-es/grado/patterns'
 import { pathIcon } from './PathIcon.js'
 import { Button } from './Button.js'
 import { useGrado } from './Locale.js'
@@ -171,8 +171,11 @@ function modalSetup(kind: string) {
               dialog.value.showModal()
               unlock = lockScroll(document)
             }
-            // Una confirmación abre con el foco en «Cancelar», la opción menos destructiva (APG).
+            // Una confirmación abre con el foco en «Cancelar», la opción menos destructiva (APG). Un diálogo
+            // modal, en lo marcado con data-autofocus o en el primer control del cuerpo (dialog-5); sin
+            // velo, el foco se queda en la lista de detrás.
             if (actions()) dialog.value.querySelector<HTMLElement>('.k5-dialog__footer > .k5-btn')?.focus()
+            else if (modal() && kind !== 'alert') dialogInitialFocus(dialog.value)
           } else {
             close()
             rendered.value = false
@@ -249,6 +252,11 @@ function modalSetup(kind: string) {
             if (event.target !== event.currentTarget) return
             event.preventDefault()
             if (props.closeOnEscape && !busy()) requestClose()
+          },
+          onClose: (event: Event) => {
+            // Cerrado por la vía nativa (<form method="dialog">, close()): el estado también se cierra,
+            // y con él vuelven el scroll y el foco (dialog-6). El cierre de Grado ya ha cambiado el estado.
+            if (event.target === event.currentTarget && visible.value) setVisible(false)
           },
           onPointerdown: (event: PointerEvent) => backdrop.down(event),
           onClick: (event: MouseEvent) => {

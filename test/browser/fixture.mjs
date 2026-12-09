@@ -271,7 +271,13 @@ function renderUI(framework, state, update) {
       'sizes',
       button('Abrir diálogo ancho', () => update({ wide: true })),
       button('Abrir panel ancho', () => update({ wideDrawer: true })),
-      C('Dialog', { title: 'Comparar ofertas', size: 'lg', open: state.wide, onOpenChange: set('wide') }, 'Dos columnas'),
+      C(
+        'Dialog',
+        { title: 'Comparar ofertas', size: 'lg', open: state.wide, onOpenChange: set('wide') },
+        // data-autofocus elige el foco inicial (dialog-5), aunque no sea el primer control.
+        make('button', { type: 'button' }, 'Primera oferta'),
+        make('button', { type: 'button', 'data-autofocus': true }, 'Oferta recomendada'),
+      ),
       C('Drawer', { title: 'Vista previa del correo', size: 'xl', open: state.wideDrawer, onOpenChange: set('wideDrawer') }, 'Correo'),
     ),
     // asForm (0.11): cuerpo y pie en un mismo <form>; el botón del pie envía sin form="id".
@@ -335,7 +341,13 @@ function renderUI(framework, state, update) {
       'dialog-mount',
       button('Abrir nota', () => update({ note: true })),
       button('Abrir nota conservada', () => update({ kept: true })),
-      C('Dialog', { title: 'Nota', open: state.note, onOpenChange: set('note') }, make('label', null, ['Texto ', make('input')])),
+      C(
+        'Dialog',
+        { title: 'Nota', open: state.note, onOpenChange: set('note') },
+        make('label', null, ['Texto ', make('input')]),
+        // Cierre nativo (dialog-6): un <form method="dialog"> cierra el <dialog> sin pasar por Grado.
+        make('form', { method: 'dialog' }, [make('button', null, 'Cerrar sin Grado')]),
+      ),
       C(
         'Dialog',
         { title: 'Nota conservada', keepMounted: true, open: state.kept, onOpenChange: set('kept') },

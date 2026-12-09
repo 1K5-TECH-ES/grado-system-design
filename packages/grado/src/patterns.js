@@ -103,6 +103,25 @@ export function lockScroll(doc) {
   }
 }
 
+// Controles del cuerpo de un diálogo que pueden recibir el foco al abrir.
+const BODY_CONTROLS =
+  '.k5-dialog__body :is(input:not([type="hidden"]), select, textarea, button, [href], [tabindex]:not([tabindex="-1"])):not([disabled])'
+
+/**
+ * Foco inicial de un diálogo recién abierto (0.11, dialog-5): lo marcado con data-autofocus; si no hay,
+ * el primer control del cuerpo que de verdad acepte el foco; si tampoco, se queda donde lo dejó el
+ * navegador (el aspa). Devuelve el elemento enfocado o null. React no pinta autofocus en el HTML y
+ * llama a focus() antes de que el diálogo se abra: por eso data-autofocus.
+ */
+export function dialogInitialFocus(dialog) {
+  const marked = dialog.querySelector('[data-autofocus]')
+  for (const element of marked ? [marked] : dialog.querySelectorAll(BODY_CONTROLS)) {
+    element.focus()
+    if (dialog.ownerDocument.activeElement === element) return element
+  }
+  return null
+}
+
 /**
  * Clic en el fondo de un <dialog> modal. Solo cuenta si el gesto empieza y acaba fuera de su
  * caja: si se pulsa en un campo y se suelta en el fondo (al seleccionar texto arrastrando), el
