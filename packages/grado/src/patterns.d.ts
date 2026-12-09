@@ -289,6 +289,42 @@ export declare function menuPosition(
   viewport: { width: number; height: number },
   margin?: number,
 ): { x: number; y: number }
+export type FloatingSide = 'top' | 'bottom' | 'left' | 'right'
+export type FloatingAlign = 'start' | 'center' | 'end'
+export interface FloatingOptions {
+  /** Lado del control por el que se abre. Si no cabe, el contrario. Por defecto, bottom. */
+  side?: FloatingSide
+  /** Borde del control con el que se alinea. Si no cabe, el otro. Por defecto, start. */
+  align?: FloatingAlign
+  /** Distancia al control, en px. Por defecto, 6. */
+  offset?: number
+  /** Distancia mínima al borde de la ventana, en px. Por defecto, 8. */
+  margin?: number
+}
+export interface FloatingPlacement {
+  x: number
+  y: number
+  /** Lado y alineación con los que ha quedado, tras darle la vuelta si no cabía. */
+  side: FloatingSide
+  align: FloatingAlign
+}
+export declare function floatingPosition(
+  anchor: { top: number; right: number; bottom: number; left: number },
+  size: { width: number; height: number },
+  viewport: { width: number; height: number },
+  options?: FloatingOptions,
+): FloatingPlacement
+/** Sube a la capa superior del navegador un panel con popover="manual", si el navegador lo sabe hacer. */
+export declare function raisePanel(panel: HTMLElement): void
+/** Sube el panel a la capa superior si lleva popover, lo coloca y lo sigue. Devuelve la función que para. */
+export declare function followAnchor(
+  anchor: Element,
+  panel: HTMLElement,
+  /** matchWidth: el panel mide lo mismo que el control (listas). */
+  options: FloatingOptions & { matchWidth?: boolean },
+  /** Con la posición y el ancho del control, en px. */
+  place: (placement: FloatingPlacement & { width: number }) => void,
+): () => void
 export declare function toggleValues(current: string[], value: string, type?: 'single' | 'multiple', order?: string[]): string[]
 
 // ---------- Avisos (0.4) ----------

@@ -954,6 +954,38 @@ export declare function menuPosition(point: {
     x: number;
     y: number;
 };
+export type FloatingSide = 'top' | 'bottom' | 'left' | 'right';
+export type FloatingAlign = 'start' | 'center' | 'end';
+export interface FloatingOptions {
+    side?: FloatingSide;
+    align?: FloatingAlign;
+    offset?: number;
+    margin?: number;
+}
+export interface FloatingPlacement {
+    x: number;
+    y: number;
+    side: FloatingSide;
+    align: FloatingAlign;
+}
+export declare function floatingPosition(anchor: {
+    top: number;
+    right: number;
+    bottom: number;
+    left: number;
+}, size: {
+    width: number;
+    height: number;
+}, viewport: {
+    width: number;
+    height: number;
+}, options?: FloatingOptions): FloatingPlacement;
+export declare function raisePanel(panel: HTMLElement): void;
+export declare function followAnchor(anchor: Element, panel: HTMLElement, options: FloatingOptions & {
+    matchWidth?: boolean;
+}, place: (placement: FloatingPlacement & {
+    width: number;
+}) => void): () => void;
 export declare function toggleValues(current: string[], value: string, type?: 'single' | 'multiple', order?: string[]): string[];
 export interface ToastAction {
     label: string;

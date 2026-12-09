@@ -1,7 +1,7 @@
 // Grupo «superposiciones y acciones»: lógica compartida de ActionBar, ContextMenu y ToggleGroup.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { menuPosition, selectedCount, toggleValues } from '@1k5-tech-es/grado/patterns'
+import { floatingPosition, menuPosition, selectedCount, toggleValues } from '@1k5-tech-es/grado/patterns'
 import { MESSAGES } from '@1k5-tech-es/grado/messages'
 
 test('selección de ActionBar con plural en los tres idiomas', () => {
@@ -24,6 +24,32 @@ test('el menú contextual se queda dentro de la ventana', () => {
   // Si tampoco cabe al otro lado, se pega al margen.
   assert.deepEqual(menuPosition({ x: 150, y: 120 }, { width: 900, height: 700 }, view), { x: 92, y: 92 })
   assert.deepEqual(menuPosition({ x: 0, y: 0 }, { width: 2000, height: 100 }, view, 16), { x: 16, y: 16 })
+})
+
+test('panel flotante: junto al control, y da la vuelta si no cabe', () => {
+  const view = { width: 1000, height: 800 },
+    size = { width: 240, height: 160 }
+  const button = { left: 100, right: 220, top: 100, bottom: 134 }
+  // Debajo, a 6 px, alineado con el borde izquierdo.
+  assert.deepEqual(floatingPosition(button, size, view), { x: 100, y: 140, side: 'bottom', align: 'start' })
+  // Alineado al final no cabe (saldría por la izquierda): se alinea con el principio.
+  assert.deepEqual(floatingPosition(button, size, view, { align: 'end' }), { x: 100, y: 140, side: 'bottom', align: 'start' })
+  assert.equal(floatingPosition(button, size, view, { align: 'center' }).x, 40)
+  // Al pie de la ventana: se abre hacia arriba.
+  const low = { left: 100, right: 220, top: 700, bottom: 734 }
+  assert.deepEqual(floatingPosition(low, size, view), { x: 100, y: 534, side: 'top', align: 'start' })
+  // Pegado a la derecha: se alinea con el otro borde.
+  const right = { left: 860, right: 980, top: 100, bottom: 134 }
+  assert.deepEqual(floatingPosition(right, size, view), { x: 740, y: 140, side: 'bottom', align: 'end' })
+  // Arriba, si cabe; si no, debajo.
+  assert.equal(floatingPosition(low, size, view, { side: 'top' }).side, 'top')
+  assert.deepEqual(floatingPosition(button, size, view, { side: 'top' }), { x: 100, y: 140, side: 'bottom', align: 'start' })
+  // A los lados, con el mismo criterio.
+  assert.deepEqual(floatingPosition(button, size, view, { side: 'right' }), { x: 226, y: 100, side: 'right', align: 'start' })
+  assert.deepEqual(floatingPosition(right, size, view, { side: 'right' }), { x: 614, y: 100, side: 'left', align: 'start' })
+  // Si no cabe por ningún lado, se queda dentro de la ventana.
+  const huge = floatingPosition(button, { width: 2000, height: 900 }, view, { margin: 16 })
+  assert.deepEqual([huge.x, huge.y], [16, 16])
 })
 
 test('ToggleGroup: una opción o ninguna, o varias en el orden de las opciones', () => {
