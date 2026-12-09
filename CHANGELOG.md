@@ -8,6 +8,12 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 
 ### Al actualizar desde 0.10
 
+- **Rompe: `Dialog`, `AlertDialog` y `Drawer` montan el cuerpo y el pie solo mientras están abiertos** (dialog-2). Al cerrarlos, lo de dentro se desmonta y pierde su estado: un formulario a medias, una pestaña elegida, lo que se cargó al montarse. Al abrir, empieza de cero. El HTML cerrado, también el que se genera en el servidor, ya no lleva `k5-dialog__body` ni `k5-dialog__footer`; la cabecera con el título sí.
+  - Si algo tiene que conservar su estado entre aperturas, añade `keepMounted` (Vue: `keep-mounted`).
+  - Si montabas el contenido a mano con `{open && …}` o `v-if="open"` para no cargarlo con el diálogo cerrado, ya puedes quitarlo.
+  - `npx @1k5-tech-es/grado migrate` avisa de cada `Dialog`, `AlertDialog`, `Drawer` y `Sheet` de Grado que no lleve `keepMounted`, con su archivo y su línea. No cambia nada solo: decidir si algo tiene que conservar su estado es cosa de la app.
+  - `k5-dialog` no cambia: su contenido es HTML de la página y se queda, como con `keepMounted`.
+
 - **Capa flotante:** no hay nada que cambiar. Si tu CSS colocaba a mano un panel (`top`, `bottom`, `margin` o `z-index` en `.k5-popover__content`, `.k5-menu__content`, `.k5-combobox__list` o `.k5-tooltip__content`), ya no hace falta y deja de tener efecto: ahora coloca el panel el componente. Si sacabas un `Popover` de una tarjeta con `overflow: hidden` para que no se recortara, ya puedes dejarlo dentro.
 - **Menu:** no hay nada que cambiar. `DropdownMenu` mantiene su API y su HTML, y `MenuItem` sigue sirviendo como tipo de sus `items`. Si tu app tiene un menú propio hecho con las clases `k5-menu__…` (como `AppMenu` en NeuroHelp), puedes cambiarlo por `Menu`:
   - `AppMenu` pasa a `Menu`, y `content-class` a `contentClass`.
@@ -40,6 +46,16 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - En el navegador, en React y en Vue: teclado, casilla, opciones únicas, `keepOpen`, puntero y foco.
   - axe con el menú abierto, en claro y en oscuro.
   - En la pasada de axe con el menú abierto no se aplica `scrollable-region-focusable`. Las opciones de un menú van fuera del orden de Tab a propósito y se llega a ellas con las flechas. En su lugar, la prueba comprueba que Fin lleva a la última opción y que el panel la muestra.
+
+### Dialog, AlertDialog y Drawer
+
+- Montan el cuerpo y el pie al abrir y los desmontan al cerrar (dialog-2). Lo pesado (un editor de planos, un formulario que pide datos al abrirse) ya no se carga con el diálogo cerrado. Es lo que las apps hacían a mano: Memorias con su editor de cubierta y NeuroHelp con `AppDialog` y `ConfirmDialog`.
+- Prop nueva `keepMounted` (Vue: `keep-mounted`), por defecto `false`, para que el cuerpo y el pie se queden montados con el diálogo cerrado y conserven su estado.
+- El contenido se desmonta justo después de cerrar, no en el mismo pintado. Así, con el foco dentro, el foco vuelve adonde estaba, también en un `Drawer` sin velo (`modal={false}`), donde vuelve a la fila de la lista.
+- Pruebas:
+  - Paridad del HTML de React y Vue cerrado, abierto y con `keepMounted`, en los tres componentes.
+  - En el navegador, en React y en Vue: lo escrito se pierde al cerrar y se conserva con `keepMounted`; el foco vuelve a la fila desde el cuerpo de un `Drawer` sin velo. Esta última prueba falla si el contenido se desmonta en el mismo pintado.
+  - `migrate`: avisa solo de los diálogos de Grado sin `keepMounted`, también en plantillas de Vue (`<alert-dialog>`), y no del `<dialog>` de HTML ni del de otra librería.
 
 ### Arreglos
 

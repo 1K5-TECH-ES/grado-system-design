@@ -15,6 +15,11 @@ const modalProps = [
   ['closeOnEscape', 'false: Escape no cierra y la app lo usa para lo suyo (cancelar una acción)', 'true'],
   ['fullscreen', 'La ventana menos 1 rem por lado: editores, visores de planos', 'false'],
   ['header', 'false: sin cabecera ni aspa; el título nombra el diálogo solo para lectores y el cuerpo va sin márgenes', 'true'],
+  [
+    'keepMounted',
+    'El cuerpo y el pie se montan al abrir y se desmontan al cerrar (0.11). true: se quedan montados y conservan su estado. Vue: keep-mounted',
+    'false',
+  ],
   ['Atributos', 'React: onKeyDown, onPaste, style… van al <dialog> · Vue: attrs', '—'],
 ]
 const items = list(
@@ -83,7 +88,7 @@ export const newComponents = [
       'const open = ref(false);',
     ),
     modalProps,
-    'Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado.',
+    'Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado. Desde 0.11, el contenido solo está montado mientras el diálogo está abierto: no hace falta `{open && …}` ni `v-if`, y lo que hay dentro empieza de cero cada vez. Para conservar un formulario a medias entre aperturas, `keepMounted`.',
   ),
   entry(
     'alert-dialog',

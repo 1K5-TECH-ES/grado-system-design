@@ -84,6 +84,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
   onOpenChange?: ((open: boolean) => void)
   open?: boolean
   title: ReactNode
@@ -527,6 +528,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
   onOpenChange?: ((open: boolean) => void)
   open?: boolean
   title: ReactNode
@@ -572,6 +574,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
   modal?: boolean
   onOpenChange?: ((open: boolean) => void)
   open?: boolean
@@ -1411,6 +1414,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
   modal?: boolean
   onOpenChange?: ((open: boolean) => void)
   open?: boolean

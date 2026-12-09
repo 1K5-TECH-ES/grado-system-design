@@ -12,6 +12,8 @@ Edita o consulta información manteniendo el contexto de la pantalla.
 
 - Úsalo para editar o consultar algo sin perder la pantalla, como cambiar la fecha de una visita.
 - Pon las acciones en footer, con la principal como Button primary.
+- Mete dentro lo pesado (un editor, un formulario que pide datos al abrirse) sin envolverlo en {open && …} ni v-if: desde 0.11 el contenido solo se monta con el diálogo abierto.
+- Usa keepMounted solo si lo de dentro tiene que conservar su estado al cerrar, como un formulario largo que la persona deja a medias.
 
 **Qué evitar**
 
@@ -25,7 +27,7 @@ Edita o consulta información manteniendo el contexto de la pantalla.
 - Escape y el botón «Cerrar» lo cierran, y el foco vuelve al control que lo abrió.
 - title es obligatorio y da nombre al diálogo.
 
-**Nota:** Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado.
+**Nota:** Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado. Desde 0.11, el contenido solo está montado mientras el diálogo está abierto: no hace falta `{open && …}` ni `v-if`, y lo que hay dentro empieza de cero cada vez. Para conservar un formulario a medias entre aperturas, `keepMounted`.
 
 ## AlertDialog
 

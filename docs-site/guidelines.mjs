@@ -195,6 +195,8 @@ export const guidelines = {
     use: [
       'Úsalo para editar o consultar algo sin perder la pantalla, como cambiar la fecha de una visita.',
       'Pon las acciones en footer, con la principal como Button primary.',
+      'Mete dentro lo pesado (un editor, un formulario que pide datos al abrirse) sin envolverlo en {open && …} ni v-if: desde 0.11 el contenido solo se monta con el diálogo abierto.',
+      'Usa keepMounted solo si lo de dentro tiene que conservar su estado al cerrar, como un formulario largo que la persona deja a medias.',
     ],
     avoid: [
       'Para confirmar acciones destructivas usa AlertDialog.',
