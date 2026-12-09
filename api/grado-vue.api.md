@@ -785,6 +785,79 @@ function
   underline: String
 ```
 
+## Menu
+
+```ts
+  align: String  // con valor por defecto
+  contentClass: String
+  defaultOpen: Boolean
+  disabled: Boolean
+  label: String  // obligatoria
+  open: Boolean  // con valor por defecto
+  side: String  // con valor por defecto
+```
+
+emits: update:open
+
+## MenuCheckboxItem
+
+```ts
+  disabled: Boolean
+  icon: Object | Function
+  keepOpen: Boolean
+  modelValue: Boolean  // obligatoria
+```
+
+emits: update:modelValue
+
+## MenuGroup
+
+```ts
+  label: String
+```
+
+## MenuItem
+
+```ts
+  danger: Boolean
+  disabled: Boolean
+  icon: Object | Function
+  keepOpen: Boolean
+  shortcut: Array
+```
+
+emits: select
+
+## MenuLabel
+
+```ts
+  id: String
+```
+
+## MenuRadioGroup
+
+```ts
+  label: String
+  modelValue: String
+```
+
+emits: update:modelValue
+
+## MenuRadioItem
+
+```ts
+  disabled: Boolean
+  icon: Object | Function
+  keepOpen: Boolean
+  value: String  // obligatoria
+```
+
+## MenuSeparator
+
+```ts
+  (sin props)
+```
+
 ## MESSAGES
 
 object

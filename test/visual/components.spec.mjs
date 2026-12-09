@@ -88,4 +88,16 @@ test('estados · claro', async ({ page }) => {
   const clip = { x: a.x, y: a.y, width: a.width, height: Math.max(a.y + a.height, b.y + b.height) - a.y + 8 }
   await expect.soft(page, 'combobox-abierto').toHaveScreenshot(['estados', 'combobox-abierto.png'], { clip })
   await page.keyboard.press('Escape')
+
+  // Menu por partes (0.11): títulos de grupo, la marca de la casilla y el punto de la opción única.
+  await isolate(page, 'menu')
+  await page.locator(`${PREVIEW} [aria-haspopup=menu]`).first().click()
+  const menu = page.locator(`${PREVIEW} [role=menu]`).first()
+  await expect(menu.getByRole('menuitem').first()).toBeFocused()
+  const [p, m] = [await page.locator(PREVIEW).boundingBox(), await menu.boundingBox()]
+  const left = Math.min(p.x, m.x),
+    bottom = Math.max(p.y + p.height, m.y + m.height) + 8
+  const menuClip = { x: left, y: p.y, width: Math.max(p.x + p.width, m.x + m.width) - left, height: bottom - p.y }
+  await expect.soft(page, 'menu-abierto').toHaveScreenshot(['estados', 'menu-abierto.png'], { clip: menuClip })
+  await page.keyboard.press('Escape')
 })
