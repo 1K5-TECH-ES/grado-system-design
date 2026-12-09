@@ -19,7 +19,8 @@ const LIMITS = {
   'grado.min.css': 19.5 * KB,
   'tokens.css': 4 * KB,
   // Web Components (0.6): el archivo para usar sin bundler, con todo dentro. 12,6 KB al crearlo.
-  'grado-elements.min.js': 14 * KB,
+  // 0.11: de 14 a 14,5 KB por la capa flotante de k5-menu y k5-combobox (13,4 KB antes de empezar).
+  'grado-elements.min.js': 14.5 * KB,
   // Los adaptadores, con los componentes que usan; sin la librería de formularios.
   // 0.9: de 24 a 25 KB: DatePicker natural lleva Combobox y el analizador de fechas escritas.
   '@1k5-tech-es/grado-react/react-hook-form': 25 * KB,
@@ -45,13 +46,20 @@ const IMPORTS = {
   Dialog: { names: ['Dialog'], limit: 9 * KB },
   // 0.6: de 14 a 14,5 KB. El núcleo común (core.js) deja el de Vue justo en 14 KB y el gzip del CI lo pasa.
   // 0.9: de 14,5 a 15,5 KB por groupBy (grupos plegables); Vue queda en 14,8.
-  DataTable: { names: ['DataTable'], limit: 15.5 * KB },
+  // 0.11: de 15,5 a 16 KB por la capa flotante del selector de columnas (Vue, 15,1 KB antes).
+  DataTable: { names: ['DataTable'], limit: 16 * KB },
   'AppShell, Nav, NavItem': { names: ['AppShell', 'Nav', 'NavItem'], limit: 9.5 * KB },
   LineChart: { names: ['LineChart'], limit: 10 * KB },
   // 0.10: Toaster de 9,5 a 10 KB y Combobox de 10,5 a 11 KB. En el CI, la versión de Vue pesa 0,1 KB
   // más que en local y pasaba justo del límite (9,6 y 10,5 KB).
   'Toaster, toast': { names: ['Toaster', 'toast'], limit: 10 * KB },
-  Combobox: { names: ['Combobox'], limit: 11 * KB },
+  // 0.11: de 11 a 11,5 KB por la capa flotante (Vue, 10,5 KB antes de empezar).
+  Combobox: { names: ['Combobox'], limit: 11.5 * KB },
+  // 0.11: la capa flotante común, fijada antes de escribirla. Antes de empezar (Vue, el mayor):
+  // Popover 9,2 KB, DropdownMenu 9,6 KB y Tooltip 7,9 KB. Margen de unos 0,8 KB.
+  Popover: { names: ['Popover'], limit: 10 * KB },
+  DropdownMenu: { names: ['DropdownMenu'], limit: 10.5 * KB },
+  Tooltip: { names: ['Tooltip'], limit: 8.5 * KB },
   PriceChart: { names: ['PriceChart'], limit: 10.5 * KB },
 }
 
