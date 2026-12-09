@@ -598,3 +598,22 @@ test('size (0.11): mismo HTML y una clase por ancho; sin size, como antes', asyn
     assert.doesNotMatch(renderToStaticMarkup(r(R1, { title: 'Ficha' })), /k5-dialog--(sm|md|lg|xl)/)
   }
 })
+
+test('asForm (0.11): cuerpo y pie en un mismo form; cerrado o sin asForm, sin form', async () => {
+  const props = { title: 'Nueva visita', asForm: true, defaultOpen: true }
+  const react = normalize(renderToStaticMarkup(r(R.Dialog, { ...props, footer: r('button', { type: 'submit' }, 'Guardar') }, 'Campos')))
+  const vue = normalize(
+    await renderToString(
+      createSSRApp({
+        render: () => h(V.Dialog, props, { default: text('Campos'), footer: () => h('button', { type: 'submit' }, 'Guardar') }),
+      }),
+    ),
+  )
+  assert.equal(vue, react)
+  assert.match(
+    react,
+    /<form class="k5-dialog__form"><div class="k5-dialog__body">Campos<\/div><div class="k5-dialog__footer"><button type="submit">Guardar<\/button><\/div><\/form><\/dialog>/,
+  )
+  assert.doesNotMatch(renderToStaticMarkup(r(R.Dialog, { title: 'X', asForm: true }, 'Campos')), /<form/)
+  assert.doesNotMatch(renderToStaticMarkup(r(R.Dialog, { title: 'X', defaultOpen: true }, 'Campos')), /<form/)
+})

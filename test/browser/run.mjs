@@ -174,6 +174,20 @@ try {
     expect(await widthOf(page.locator('#sizes dialog').last())).toBe(896)
     await page.keyboard.press('Escape')
     await expect(page.locator('#sizes dialog').last()).toBeHidden()
+    // asForm (0.11): la validación del navegador frena el envío vacío; Intro envía, la app recibe el
+    // formulario en onSubmit y la página no se recarga.
+    const visit = page.locator('#form-dialog dialog')
+    await page.evaluate(() => (window.k5SamePage = true))
+    await page.locator('#form-dialog > button').click()
+    await expect(visit).toBeVisible()
+    await visit.getByRole('button', { name: 'Guardar visita' }).click()
+    await expect(visit).toBeVisible()
+    expect(await visit.locator('input').evaluate((el) => el.validity.valueMissing)).toBe(true)
+    await visit.locator('input').fill('Lucía Fernández')
+    await page.keyboard.press('Enter')
+    await expect(visit).toBeHidden()
+    await expect(page.locator('#form-dialog output')).toHaveText('Lucía Fernández')
+    expect(await page.evaluate(() => window.k5SamePage)).toBe(true)
     // dirty (0.11): sin cambios, Escape cierra sin preguntar.
     const client = page.locator('#dirty > dialog'),
       openClient = page.locator('#dirty > button'),

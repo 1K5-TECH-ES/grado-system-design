@@ -34,6 +34,8 @@ const initial = () => ({
   deleted: 0,
   editing: false,
   wide: false,
+  visit: false,
+  visitSaved: '',
   wideDrawer: false,
   editingDirty: false,
   editingSaved: 0,
@@ -271,6 +273,24 @@ function renderUI(framework, state, update) {
       button('Abrir panel ancho', () => update({ wideDrawer: true })),
       C('Dialog', { title: 'Comparar ofertas', size: 'lg', open: state.wide, onOpenChange: set('wide') }, 'Dos columnas'),
       C('Drawer', { title: 'Vista previa del correo', size: 'xl', open: state.wideDrawer, onOpenChange: set('wideDrawer') }, 'Correo'),
+    ),
+    // asForm (0.11): cuerpo y pie en un mismo <form>; el botón del pie envía sin form="id".
+    section(
+      'form-dialog',
+      button('Nueva visita', () => update({ visit: true })),
+      C(
+        'Dialog',
+        {
+          title: 'Nueva visita',
+          asForm: true,
+          open: state.visit,
+          onOpenChange: set('visit'),
+          onSubmit: (event) => update({ visit: false, visitSaved: String(new FormData(event.target).get('cliente')) }),
+          footer: make('button', { type: 'submit' }, 'Guardar visita'),
+        },
+        make('label', null, ['Cliente ', make('input', { name: 'cliente', required: true })]),
+      ),
+      make('output', null, state.visitSaved),
     ),
     section(
       'editor',

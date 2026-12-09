@@ -137,6 +137,12 @@
   color: var(--k5-muted-foreground);
 }
 
+/* asForm (0.11): cuerpo y pie dentro de un mismo <form> que no ocupa caja: la maquetación del
+   diálogo no cambia. */
+.k5-dialog__form {
+  display: contents;
+}
+
 /* Anchos (size, 0.11). Siempre caben en la ventana con 1 rem por lado. Sin size, el ancho de antes
    (md en Dialog, sm en Drawer). Para un ancho a medida, cambia width con className: max-width no
    sirve, porque manda width. Van antes de fullscreen, que gana si se piden los dos. */

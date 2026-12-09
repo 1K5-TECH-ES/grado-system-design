@@ -86,6 +86,12 @@ const MODAL_PROPS = {
    * lg 42 rem, xl 56 rem. Sin size, el de antes (md en Dialog, sm en Drawer). Siempre cabe en la ventana.
    */
   size: String as PropType<DialogSize>,
+  /**
+   * El cuerpo y el pie van en un mismo <form> (0.11): un botón type="submit" del pie envía sin form="id",
+   * Intro en un campo también y la validación del navegador funciona. El envío llega a @submit del
+   * diálogo (event.target es el formulario) y la página no se recarga.
+   */
+  asForm: Boolean,
 }
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl'
 type ModalProps = ExtractPropTypes<typeof MODAL_PROPS> & AlertOptions
@@ -181,6 +187,33 @@ function modalSetup(kind: string) {
       h('h2', { class: 'k5-sr-only', id: `${id}-title` }, slots.title?.() ?? props.title),
       props.description ? h('p', { class: 'k5-sr-only', id: `${id}-description` }, props.description) : null,
     ]
+    const body = () => (slots.default ? h('div', { class: 'k5-dialog__body' }, slots.default()) : null)
+    const footer = () =>
+      actions()
+        ? h('div', { class: 'k5-dialog__footer' }, [
+            h(
+              Button,
+              { variant: 'secondary', disabled: busy(), onClick: () => setVisible(false) },
+              () => alert.cancelLabel ?? t.value.messages.cancel,
+            ),
+            h(
+              Button,
+              {
+                variant: tone() === 'danger' ? 'destructive' : 'primary',
+                loading: busy(),
+                disabled: alert.confirmDisabled,
+                onClick: confirm,
+              },
+              () => alert.confirmLabel,
+            ),
+          ])
+        : slots.footer
+          ? h('div', { class: 'k5-dialog__footer' }, slots.footer())
+          : null
+    // Cuerpo y pie dentro de un <form> con display: contents (la maquetación no cambia). El envío se queda
+    // en la página y sube al <dialog>, donde lo recoge @submit.
+    const inForm = (parts: (VNode | null)[]) =>
+      props.asForm ? [h('form', { class: 'k5-dialog__form', onSubmit: (event: Event) => event.preventDefault() }, parts)] : parts
     // Tipo explícito: el pintado usa AlertDialog (la pregunta de descartar), que sale de este mismo montaje.
     return (): VNode => {
       const content = visible.value || rendered.value || props.keepMounted
@@ -248,28 +281,7 @@ function modalSetup(kind: string) {
                 ),
               ])
             : null,
-          content && slots.default ? h('div', { class: 'k5-dialog__body' }, slots.default()) : null,
-          content && actions()
-            ? h('div', { class: 'k5-dialog__footer' }, [
-                h(
-                  Button,
-                  { variant: 'secondary', disabled: busy(), onClick: () => setVisible(false) },
-                  () => alert.cancelLabel ?? t.value.messages.cancel,
-                ),
-                h(
-                  Button,
-                  {
-                    variant: tone() === 'danger' ? 'destructive' : 'primary',
-                    loading: busy(),
-                    disabled: alert.confirmDisabled,
-                    onClick: confirm,
-                  },
-                  () => alert.confirmLabel,
-                ),
-              ])
-            : content && slots.footer
-              ? h('div', { class: 'k5-dialog__footer' }, slots.footer())
-              : null,
+          ...(content ? inForm([body(), footer()]) : []),
           // Dentro del <dialog>: se abre encima, en la capa superior, y al seguir editando el foco vuelve
           // adonde estaba. Descartar cierra los dos.
           asking.value && visible.value

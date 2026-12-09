@@ -61,6 +61,7 @@ emits: dismiss
 ## AlertDialog
 
 ```ts
+  asForm: Boolean
   cancelLabel: String
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
@@ -432,6 +433,7 @@ string
 ## Dialog
 
 ```ts
+  asForm: Boolean
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto
@@ -474,6 +476,7 @@ function
 ## Drawer
 
 ```ts
+  asForm: Boolean
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto
@@ -1190,6 +1193,7 @@ emits: update:modelValue
 ## Sheet
 
 ```ts
+  asForm: Boolean
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto

@@ -40,6 +40,12 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    * lg 42 rem, xl 56 rem. Sin size, el de antes (md en Dialog, sm en Drawer). Siempre cabe en la ventana.
    */
   size?: DialogSize
+  /**
+   * El cuerpo y el pie van en un mismo <form> (0.11): un botón type="submit" del pie envía sin form="id",
+   * Intro en un campo también y la validación del navegador funciona. El envío llega a onSubmit del
+   * diálogo (event.target es el formulario) y la página no se recarga.
+   */
+  asForm?: boolean
 }
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl'
 
@@ -67,6 +73,17 @@ export type AlertTone = 'danger' | 'warning' | 'primary'
 type ModalProps = AlertDialogProps & { alert?: boolean; side?: 'left' | 'right'; modal?: boolean }
 const toneIcon = { danger: ICON_PATHS.circleAlert, warning: ICON_PATHS.triangleAlert }
 
+// Cuerpo y pie dentro de un <form> con display: contents (la maquetación no cambia). El envío se queda
+// en la página y sube al <dialog>, donde lo recoge onSubmit.
+function Form({ asForm, children }: { asForm: boolean; children: ReactNode }) {
+  if (!asForm) return <>{children}</>
+  return (
+    <form className="k5-dialog__form" onSubmit={(event) => event.preventDefault()}>
+      {children}
+    </form>
+  )
+}
+
 const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
   {
     title,
@@ -84,6 +101,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
     keepMounted = false,
     dirty = false,
     size,
+    asForm = false,
     className,
     alert = false,
     side,
@@ -242,18 +260,22 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
           )}
         </>
       )}
-      {content && children != null && children !== false && <div className="k5-dialog__body">{children}</div>}
-      {content && actions ? (
-        <div className="k5-dialog__footer">
-          <Button ref={cancel} variant="secondary" disabled={busy} onClick={() => setVisible(false)}>
-            {cancelLabel ?? m.cancel}
-          </Button>
-          <Button variant={tone === 'danger' ? 'destructive' : 'primary'} loading={busy} disabled={confirmDisabled} onClick={confirm}>
-            {confirmLabel}
-          </Button>
-        </div>
-      ) : (
-        content && footer && <div className="k5-dialog__footer">{footer}</div>
+      {content && (
+        <Form asForm={asForm}>
+          {children != null && children !== false && <div className="k5-dialog__body">{children}</div>}
+          {actions ? (
+            <div className="k5-dialog__footer">
+              <Button ref={cancel} variant="secondary" disabled={busy} onClick={() => setVisible(false)}>
+                {cancelLabel ?? m.cancel}
+              </Button>
+              <Button variant={tone === 'danger' ? 'destructive' : 'primary'} loading={busy} disabled={confirmDisabled} onClick={confirm}>
+                {confirmLabel}
+              </Button>
+            </div>
+          ) : (
+            footer && <div className="k5-dialog__footer">{footer}</div>
+          )}
+        </Form>
       )}
       {asking && (
         // Dentro del <dialog>: se abre encima, en la capa superior, y al seguir editando el foco vuelve

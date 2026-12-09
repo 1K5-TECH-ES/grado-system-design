@@ -75,6 +75,7 @@ ref: HTMLDivElement
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
   cancelLabel?: string
   children?: ReactNode
   closeLabel?: string
@@ -527,6 +528,7 @@ ref: HTMLDListElement · admite además los atributos HTML de ese elemento
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
   children?: ReactNode
   closeLabel?: string
   closeOnEscape?: boolean
@@ -575,6 +577,7 @@ ref: HTMLDivElement
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
   children?: ReactNode
   closeLabel?: string
   closeOnEscape?: boolean
@@ -1417,6 +1420,7 @@ ref: HTMLDivElement · admite además los atributos HTML de ese elemento
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
   children?: ReactNode
   closeLabel?: string
   closeOnEscape?: boolean
