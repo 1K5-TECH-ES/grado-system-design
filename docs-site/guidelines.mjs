@@ -197,11 +197,13 @@ export const guidelines = {
       'Pon las acciones en footer, con la principal como Button primary.',
       'Mete dentro lo pesado (un editor, un formulario que pide datos al abrirse) sin envolverlo en {open && …} ni v-if: desde 0.11 el contenido solo se monta con el diálogo abierto.',
       'Usa keepMounted solo si lo de dentro tiene que conservar su estado al cerrar, como un formulario largo que la persona deja a medias.',
+      'En un formulario, pasa dirty en cuanto haya cambios sin guardar: si la persona cierra con Escape, el aspa o el fondo, Grado pregunta antes de descartar. Al guardar, cierra desde la app (open a false): eso no pregunta.',
+      'Si quieres avisar antes de que cierre, pon en el pie un Status tone="warning" con «Cambios sin guardar».',
     ],
     avoid: [
       'Para confirmar acciones destructivas usa AlertDialog.',
       'Para fichas largas o paneles de detalle usa Drawer.',
-      'No abras un Dialog desde otro Dialog.',
+      'No abras un Dialog desde otro Dialog. La excepción es la pregunta de descartar cambios, y esa ya la abre Grado con dirty.',
     ],
     a11y: [
       'Usa el dialog nativo con showModal(), que mantiene el foco dentro.',

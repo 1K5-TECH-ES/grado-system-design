@@ -152,6 +152,8 @@ function CoreDemo({ id }) {
   const [number, setNumber] = useState(8.4),
     [many, setMany] = useState(['md', 'vc']),
     [span, setSpan] = useState({ start: '2026-11-03', end: '2026-11-10' })
+  // Dialog: cambios sin guardar (dirty, 0.11). Escribir en el campo y cerrar con Escape pregunta antes.
+  const [edited, setEdited] = useState(false)
   const timers = useRef([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const upload = (id) => {
@@ -183,7 +185,17 @@ function CoreDemo({ id }) {
   if (['dialog', 'drawer'].includes(id)) {
     const Component = id === 'dialog' ? G.Dialog : G.Drawer
     return trigger(
-      h(G.Button, { variant: 'secondary', onClick: () => setOpen(true) }, id === 'dialog' ? 'Editar instalación' : 'Abrir detalle'),
+      h(
+        G.Button,
+        {
+          variant: 'secondary',
+          onClick: () => {
+            setEdited(false)
+            setOpen(true)
+          },
+        },
+        id === 'dialog' ? 'Editar instalación' : 'Abrir detalle',
+      ),
       h(
         Component,
         {
@@ -191,6 +203,7 @@ function CoreDemo({ id }) {
           description: 'Autoconsumo residencial · Valencia',
           open,
           onOpenChange: setOpen,
+          dirty: id === 'dialog' && edited,
           footer: row(
             h(G.Button, { variant: 'secondary', onClick: () => setOpen(false) }, 'Cancelar'),
             h(
@@ -206,7 +219,7 @@ function CoreDemo({ id }) {
             ),
           ),
         },
-        h(G.Field, { label: 'Nombre de la instalación' }, h(G.Input, { defaultValue: 'Casa de Lucía' })),
+        h(G.Field, { label: 'Nombre de la instalación' }, h(G.Input, { defaultValue: 'Casa de Lucía', onInput: () => setEdited(true) })),
       ),
       message && status(message),
     )

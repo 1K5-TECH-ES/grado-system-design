@@ -27,6 +27,7 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - `:destructive="false"` pasa a `tone="primary"`. Con `destructive`, que era lo de serie, no hay que poner nada: `danger` es el tono por defecto.
   - `keep-open` desaparece: si la acción espera al servidor, devuelve su promesa desde `@confirm` y el diálogo se cierra al acabar.
   - El botón de cancelar pasa de `ghost` a `secondary`, y al abrir el foco va a «Cancelar».
+- **Cambios sin guardar:** no hay nada que cambiar. Si tu app pregunta a mano antes de cerrar un diálogo con cambios (`AppDialog` en NeuroHelp, que ya usa `dirty` con el mismo sentido), pasa `dirty` a `Dialog` o `Drawer` y quita la pregunta propia y sus textos.
 - **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
 
 ### Menu por partes
@@ -56,10 +57,12 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 
 - Montan el cuerpo y el pie al abrir y los desmontan al cerrar (dialog-2). Lo pesado (un editor de planos, un formulario que pide datos al abrirse) ya no se carga con el diálogo cerrado. Es lo que las apps hacían a mano: Memorias con su editor de cubierta y NeuroHelp con `AppDialog` y `ConfirmDialog`.
 - Prop nueva `keepMounted` (Vue: `keep-mounted`), por defecto `false`, para que el cuerpo y el pie se queden montados con el diálogo cerrado y conserven su estado.
+- Prop nueva `dirty` (dialog-3): hay cambios sin guardar. Cerrar desde el propio diálogo (Escape, el aspa o el fondo) abre encima la pregunta «¿Descartar los cambios?», un `AlertDialog` con las acciones de 0.11. «Seguir editando» devuelve el foco adonde estaba, con lo escrito intacto; «Descartar» cierra los dos. Cerrar desde la app (`open` a `false`, el botón «Guardar») no pregunta, y si la app cierra el diálogo mientras pregunta, la pregunta se va con él. Cuatro textos nuevos en español, alemán e inglés: `discardTitle`, `discardDescription`, `keepEditing` y `discard`. La pregunta va dentro del `<dialog>` y el de fuera no atiende el Escape que viene de ella: Escape sobre la pregunta nunca pregunta dos veces.
 - El contenido se desmonta justo después de cerrar, no en el mismo pintado. Así, con el foco dentro, el foco vuelve adonde estaba, también en un `Drawer` sin velo (`modal={false}`), donde vuelve a la fila de la lista.
 - Pruebas:
   - Paridad del HTML de React y Vue cerrado, abierto y con `keepMounted`, en los tres componentes.
   - En el navegador, en React y en Vue: lo escrito se pierde al cerrar y se conserva con `keepMounted`; el foco vuelve a la fila desde el cuerpo de un `Drawer` sin velo. Esta última prueba falla si el contenido se desmonta en el mismo pintado.
+  - Con `dirty`, en el navegador, en React y en Vue: sin cambios cierra sin preguntar; con cambios preguntan Escape, el fondo y el aspa; «Seguir editando» devuelve el foco al campo; Escape sobre la pregunta solo la cierra a ella; «Descartar» cierra los dos y lo descartado no vuelve; «Guardar» desde la app no pregunta.
   - `migrate`: avisa solo de los diálogos de Grado sin `keepMounted`, también en plantillas de Vue (`<alert-dialog>`), y no del `<dialog>` de HTML ni del de otra librería.
 
 ### AlertDialog con acciones
@@ -100,7 +103,7 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - `@1k5-tech-es/grado/patterns` ya se puede podar entero. Las tablas de teléfonos, IBAN y textos se calculan en funciones marcadas como puras, así que importar una sola función ya no arrastra el resto del archivo. Esto compensa casi todo lo que pesa la capa flotante: `Popover` pasa de 9,2 a 9,1 KB, `DropdownMenu` se queda en 9,6 KB, `DataTable` baja de 15,1 a 15,0 KB y `grado-elements` se queda en 13,4 KB (gzip, Vue).
 - Hay dos excepciones. `Tooltip` no comparte la capa con nada más: pasa de 7,9 a 9,0 KB y su límite sube a 9,5 KB. Las entradas de formularios (`react-hook-form` 24,3 → 25,3 KB, `vee-validate` 14,0 → 14,9 KB) llevan cuatro listas: sus límites suben a 26 y 15,5 KB.
 - `Menu` con todas sus partes pesa 10,4 KB y su límite, fijado antes de escribirlo, es de 11 KB. `DropdownMenu` pasa de 9,6 a 10,2 KB porque recibe de `Menu` el disparador propio, `open` controlado y Espacio, y se queda dentro de su límite de 10,5 KB. Cada parte de `Menu` va marcada como pura: `DropdownMenu` no carga las casillas ni las opciones únicas que no usa.
-- `Dialog` pasa a 9,0 KB (Vue 9,3) porque el pie de `AlertDialog` usa `Button`, y su límite sube de 9 a 10 KB. Casi toda app que usa `Dialog` ya importa `Button`.
+- `Dialog` pasa a 9,3 KB (Vue 9,6) porque el pie de `AlertDialog` usa `Button` y por los textos de `dirty` en tres idiomas, y su límite sube de 9 a 10 KB. Casi toda app que usa `Dialog` ya importa `Button`.
 
 ## 0.10.0 · 2 de diciembre de 2026
 

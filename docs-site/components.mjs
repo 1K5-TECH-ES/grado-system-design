@@ -16,6 +16,11 @@ const modalProps = [
   ['fullscreen', 'La ventana menos 1 rem por lado: editores, visores de planos', 'false'],
   ['header', 'false: sin cabecera ni aspa; el título nombra el diálogo solo para lectores y el cuerpo va sin márgenes', 'true'],
   [
+    'dirty',
+    'Hay cambios sin guardar: cerrar con Escape, el aspa o el fondo pregunta antes de descartar. Cerrar desde la app no pregunta (0.11)',
+    'false',
+  ],
+  [
     'keepMounted',
     'El cuerpo y el pie se montan al abrir y se desmontan al cerrar (0.11). true: se quedan montados y conservan su estado. Vue: keep-mounted',
     'false',
