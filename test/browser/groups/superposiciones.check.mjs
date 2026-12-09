@@ -43,8 +43,15 @@ export async function check(page, { expect }) {
   await expect(help.locator('[role=dialog]')).toHaveAccessibleName('Ayuda')
   const box = await settled(help.locator('[role=dialog]'))
   expect(box.x).toBeGreaterThanOrEqual(0)
-  await page.keyboard.press('Escape')
+  await page.keyboard.press('Tab')
   await expect(help.locator('[role=dialog]')).toHaveCount(0)
+  await expect(help.locator('[aria-haspopup=dialog]')).toHaveAttribute('aria-expanded', 'false')
+  // Desde el último control del panel, Tab también sale del panel y lo cierra.
+  await trigger.click()
+  await expect(panel.locator('button')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(panel).toHaveCount(0)
+  await expect(help.locator('[aria-haspopup=dialog]')).toBeFocused()
 
   // Banner: se cierra con su botón; danger se anuncia como alerta.
   await expect(page.locator('#sp-banner .k5-banner--danger')).toHaveAttribute('role', 'alert')
