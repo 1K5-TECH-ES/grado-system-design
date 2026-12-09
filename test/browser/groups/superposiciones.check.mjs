@@ -201,6 +201,22 @@ export async function check(page, { expect }) {
   await expect(partsTrigger).toBeFocused()
   await expect(partsOut).toHaveText('eliminar|1|true|importe')
 
+  // ContextMenu con focusable={false}: la zona no es parada de Tab; Mayúsculas + F10 desde el hijo
+  // enfocado abre el menú y Escape devuelve el foco al hijo (context-menu-4).
+  const innerZone = page.locator('#sp-context-inner .k5-context-menu')
+  const canvas = page.locator('#sp-canvas')
+  await expect(innerZone).not.toHaveAttribute('tabindex')
+  await canvas.focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(innerZone).not.toBeFocused()
+  await canvas.focus()
+  await page.keyboard.press('Shift+F10')
+  await expect(innerZone.locator('[role=menu]')).toBeVisible()
+  await expect(innerZone.locator('[role=menuitem]').first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(innerZone.locator('[role=menu]')).toHaveCount(0)
+  await expect(canvas).toBeFocused()
+
   // Banner: se cierra con su botón; danger se anuncia como alerta.
   await expect(page.locator('#sp-banner .k5-banner--danger')).toHaveAttribute('role', 'alert')
   await page.locator('#sp-banner .k5-banner--warning .k5-close').click()

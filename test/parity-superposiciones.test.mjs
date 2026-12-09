@@ -345,3 +345,19 @@ test('menú: disparador y panel enlazados, partes con su rol y su estado', () =>
   const disabled = html['menú desactivado, abierto hacia arriba']
   assert.match(disabled, /aria-expanded="false" aria-haspopup="menu" class="[^"]*" disabled/)
 })
+
+test('popover-3 y context-menu-4 (0.11): clase del panel y zona sin parada de Tab', async () => {
+  const popover = [
+    r(R.Popover, { label: 'Filtros', defaultOpen: true, contentClassName: 'sin-relleno' }, 'Lista'),
+    () => h(V.Popover, { label: 'Filtros', defaultOpen: true, contentClass: 'sin-relleno' }, text('Lista')),
+  ]
+  const react = same(renderToStaticMarkup(popover[0]))
+  assert.equal(same(await renderToString(createSSRApp({ render: popover[1] }))), react)
+  assert.match(react, /class="k5-popover__content k5-popover__content--start sin-relleno"/)
+  for (const props of [{ focusable: false }, { disabled: true }]) {
+    const zone = same(renderToStaticMarkup(r(R.ContextMenu, { items, ...props }, 'Zona')))
+    assert.equal(same(await renderToString(createSSRApp({ render: () => h(V.ContextMenu, { items, ...props }, text('Zona')) }))), zone)
+    assert.doesNotMatch(zone, /tabindex/)
+  }
+  assert.match(same(renderToStaticMarkup(r(R.ContextMenu, { items }, 'Zona'))), /tabindex="0"/)
+})

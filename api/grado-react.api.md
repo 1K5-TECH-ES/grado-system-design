@@ -419,6 +419,7 @@ ref: HTMLDivElement
   children?: ReactNode
   className?: string
   disabled?: boolean
+  focusable?: boolean
   items: MenuItem[]
   label?: string
   onAction?: ((id: string) => void)
@@ -1277,6 +1278,7 @@ ref: HTMLDivElement
   align?: PopoverAlign
   children?: ReactNode
   className?: string
+  contentClassName?: string
   defaultOpen?: boolean
   id?: string
   label?: string

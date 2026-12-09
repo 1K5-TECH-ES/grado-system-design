@@ -1,5 +1,5 @@
 import { cloneVNode, defineComponent, h, isVNode, onBeforeUnmount, onMounted, ref, watch, type PropType, type VNode } from 'vue'
-import { popoverClass, type PopoverAlign, type PopoverSide } from '@1k5-tech-es/grado/classes'
+import { cx, popoverClass, type PopoverAlign, type PopoverSide } from '@1k5-tech-es/grado/classes'
 import { Button } from './Button.js'
 import { autoId, booleanOptional, model, useFloating } from './helpers.js'
 
@@ -25,6 +25,8 @@ export const Popover = defineComponent({
     /** Lado por el que se abre. Si no cabe, se abre por el otro. */
     side: { type: String as PropType<PopoverSide>, default: 'bottom' },
     id: String,
+    /** Clases del panel, que se suman a k5-popover__content: un ancho, sin relleno para una lista (0.11). */
+    contentClass: String,
   },
   emits: ['update:open'],
   setup(props, { emit, slots }) {
@@ -132,10 +134,13 @@ export const Popover = defineComponent({
                   tabindex: -1,
                   'aria-labelledby': hasTitle ? `${id()}-title` : undefined,
                   'aria-label': hasTitle ? undefined : props.label,
-                  class: popoverClass({
-                    align: placement.value?.align ?? props.align,
-                    side: (placement.value?.side as PopoverSide | undefined) ?? props.side,
-                  }),
+                  class: cx(
+                    popoverClass({
+                      align: placement.value?.align ?? props.align,
+                      side: (placement.value?.side as PopoverSide | undefined) ?? props.side,
+                    }),
+                    props.contentClass,
+                  ),
                   ...panelProps.value,
                   onFocusin: () => (focusInside = true),
                   onFocusout: (event: FocusEvent) => {

@@ -124,6 +124,15 @@ export function render({ C, make, section, button, set, state, update, isVue }) 
       ),
       make('output', null, state.spContext),
     ),
+    // focusable (0.11): lo de dentro ya recibe el foco, como el lienzo de Memorias: la zona no es parada de Tab.
+    section(
+      'sp-context-inner',
+      C(
+        'ContextMenu',
+        { items: menu, label: 'Plano de cubierta', focusable: false, onAction: set('spContext') },
+        make('button', { type: 'button', id: 'sp-canvas' }, 'Lienzo del plano'),
+      ),
+    ),
     section(
       'sp-action',
       button('Elegir tres', () => update({ spCount: 3 })),

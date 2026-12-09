@@ -342,6 +342,7 @@ function
 
 ```ts
   disabled: Boolean
+  focusable: Boolean  // con valor por defecto
   items: Array  // obligatoria
   label: String
 ```
@@ -1063,6 +1064,7 @@ emits: error-change, update:country, update:modelValue
 
 ```ts
   align: String  // con valor por defecto
+  contentClass: String
   defaultOpen: Boolean
   id: String
   label: String

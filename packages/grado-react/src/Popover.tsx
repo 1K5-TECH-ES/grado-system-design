@@ -34,6 +34,8 @@ export interface PopoverProps {
   side?: PopoverSide
   id?: string
   className?: string
+  /** Clases del panel, que se suman a k5-popover__content: un ancho, sin relleno para una lista (0.11). */
+  contentClassName?: string
 }
 
 /** Contenido libre anclado a un control, sin bloquear la página. Escape y clic fuera lo cierran. */
@@ -50,6 +52,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     side = 'bottom',
     id: idProp,
     className,
+    contentClassName,
   },
   ref,
 ) {
@@ -148,7 +151,10 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
           tabIndex={-1}
           aria-labelledby={hasTitle ? titleId : undefined}
           aria-label={hasTitle ? undefined : label}
-          className={popoverClass({ align: placement?.align ?? align, side: (placement?.side as PopoverSide) ?? side })}
+          className={cx(
+            popoverClass({ align: placement?.align ?? align, side: (placement?.side as PopoverSide) ?? side }),
+            contentClassName,
+          )}
           {...panelProps}
           onFocus={() => (focusInside.current = true)}
           onBlur={(event) => {
