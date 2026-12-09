@@ -181,6 +181,66 @@ const SCENARIOS = {
         },
       ),
   ],
+  // Menu por partes (0.11): abierto desde el principio para que el SSR pinte el panel.
+  'menú cerrado con el botón por defecto': [r(R.Menu, { label: 'Acciones' }), () => h(V.Menu, { label: 'Acciones' })],
+  'menú abierto con todas sus partes y disparador propio': [
+    r(
+      R.Menu,
+      {
+        label: 'Más acciones',
+        trigger: r(R.IconButton, { icon: IconR, label: 'Más acciones' }),
+        defaultOpen: true,
+        align: 'start',
+        contentClassName: 'ancho',
+      },
+      r(
+        R.MenuGroup,
+        { label: 'Oferta' },
+        r(R.MenuItem, { icon: IconR, shortcut: ['⌘', 'E'] }, 'Editar'),
+        r(R.MenuItem, { disabled: true }, 'Duplicar'),
+      ),
+      r(R.MenuSeparator),
+      r(R.MenuLabel, null, 'Vista'),
+      r(R.MenuCheckboxItem, { checked: true }, 'Mostrar archivadas'),
+      r(R.MenuCheckboxItem, { checked: false, icon: IconR }, 'Mostrar borradores'),
+      r(
+        R.MenuRadioGroup,
+        { label: 'Ordenar por', value: 'fecha' },
+        r(R.MenuRadioItem, { value: 'fecha' }, 'Más recientes'),
+        r(R.MenuRadioItem, { value: 'importe', icon: IconR }, 'Importe'),
+      ),
+      r(R.MenuRadioGroup, null, r(R.MenuRadioItem, { value: 'a' }, 'Sin título')),
+      r(R.MenuItem, { danger: true }, 'Eliminar'),
+    ),
+    () =>
+      h(
+        V.Menu,
+        { label: 'Más acciones', defaultOpen: true, align: 'start', contentClass: 'ancho' },
+        {
+          trigger: () => h(V.IconButton, { icon: IconV, label: 'Más acciones' }),
+          default: () => [
+            h(V.MenuGroup, { label: 'Oferta' }, () => [
+              h(V.MenuItem, { icon: IconV, shortcut: ['⌘', 'E'] }, text('Editar')),
+              h(V.MenuItem, { disabled: true }, text('Duplicar')),
+            ]),
+            h(V.MenuSeparator),
+            h(V.MenuLabel, null, text('Vista')),
+            h(V.MenuCheckboxItem, { modelValue: true }, text('Mostrar archivadas')),
+            h(V.MenuCheckboxItem, { modelValue: false, icon: IconV }, text('Mostrar borradores')),
+            h(V.MenuRadioGroup, { label: 'Ordenar por', modelValue: 'fecha' }, () => [
+              h(V.MenuRadioItem, { value: 'fecha' }, text('Más recientes')),
+              h(V.MenuRadioItem, { value: 'importe', icon: IconV }, text('Importe')),
+            ]),
+            h(V.MenuRadioGroup, null, () => h(V.MenuRadioItem, { value: 'a' }, text('Sin título'))),
+            h(V.MenuItem, { danger: true }, text('Eliminar')),
+          ],
+        },
+      ),
+  ],
+  'menú desactivado, abierto hacia arriba': [
+    r(R.Menu, { label: 'Exportar', disabled: true, side: 'top' }),
+    () => h(V.Menu, { label: 'Exportar', disabled: true, side: 'top' }),
+  ],
 }
 
 const html = {}
@@ -243,4 +303,45 @@ test('botones de icono y grupo conmutable: aria-pressed y foco itinerante', () =
   assert.match(multi, /aria-label="Negrita" aria-pressed="true"/)
   assert.doesNotMatch(multi, /<span>/)
   assert.doesNotMatch(html['grupo conmutable desactivado y grande, sin selección'], /tabindex="0"/)
+})
+
+test('menú: disparador y panel enlazados, partes con su rol y su estado', () => {
+  const closed = html['menú cerrado con el botón por defecto']
+  assert.match(closed, /aria-expanded="false" aria-haspopup="menu"/)
+  assert.match(closed, /k5-menu__chevron/)
+  assert.doesNotMatch(closed, /role="menu"/)
+  const open = html['menú abierto con todas sus partes y disparador propio']
+  assert.match(open, /aria-controls="k5-menu-AUTO" aria-expanded="true" aria-haspopup="menu" aria-label="Más acciones"/)
+  assert.match(
+    open,
+    /aria-label="Más acciones" class="ancho k5-menu__content k5-menu__content--start" id="k5-menu-AUTO" popover="manual" role="menu"/,
+  )
+  // Grupo con título: el título le da nombre; sin título, grupo sin nombre.
+  assert.match(
+    open,
+    /<div aria-labelledby="k5-menu-group-AUTO" role="group"><div class="k5-menu__label" id="k5-menu-group-AUTO" role="presentation">Oferta<\/div>/,
+  )
+  assert.match(open, /<div role="group"><button/)
+  assert.match(
+    open,
+    /aria-keyshortcuts="Meta\+E" class="k5-menu__item" role="menuitem" tabindex="-1" type="button"><svg aria-hidden="true"/,
+  )
+  assert.match(open, /<button class="k5-menu__item" disabled role="menuitem"/)
+  assert.match(open, /<div class="k5-menu__label" role="presentation">Vista<\/div>/)
+  assert.match(
+    open,
+    /aria-checked="true" class="k5-menu__item" role="menuitemcheckbox"[^>]*><span aria-hidden="true" class="k5-menu__indicator"><svg/,
+  )
+  assert.match(
+    open,
+    /aria-checked="false" class="k5-menu__item" role="menuitemcheckbox"[^>]*><span aria-hidden="true" class="k5-menu__indicator"><\/span><svg/,
+  )
+  assert.match(
+    open,
+    /aria-checked="true" class="k5-menu__item" role="menuitemradio"[^>]*><span aria-hidden="true" class="k5-menu__indicator"><span class="k5-menu__dot"><\/span><\/span>Más recientes/,
+  )
+  assert.match(open, /aria-checked="false" class="k5-menu__item" role="menuitemradio"/)
+  assert.match(open, /class="k5-menu__item k5-menu__item--danger" role="menuitem"/)
+  const disabled = html['menú desactivado, abierto hacia arriba']
+  assert.match(disabled, /aria-expanded="false" aria-haspopup="menu" class="[^"]*" disabled/)
 })

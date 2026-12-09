@@ -21,9 +21,17 @@ import { checkElements, page as elementsPage } from './elements.check.mjs'
 // Análisis de accesibilidad: axe-core con las reglas de WCAG 2.2 A y AA.
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-async function axe(page, label) {
+// skip: reglas que no se aplican a esa pasada, cada una con su motivo escrito donde se llama.
+async function axe(page, label, { skip = [] } = {}) {
   if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ content: axeSource })
-  const result = await page.evaluate((tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), AXE_TAGS)
+  const result = await page.evaluate(
+    ([tags, off]) =>
+      window.axe.run(document, {
+        runOnly: { type: 'tag', values: tags },
+        rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
+      }),
+    [AXE_TAGS, skip],
+  )
   const detail = (n) => {
     const d = n.any?.[0]?.data
     return d?.contrastRatio ? ` [${d.fgColor} sobre ${d.bgColor} = ${d.contrastRatio}]` : ''
@@ -412,6 +420,32 @@ try {
       await axe(page, `${framework} · ${mode}`)
     }
     await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    // Menu con todas sus partes (grupos con título, casilla, opciones únicas), en claro y en oscuro:
+    // el título del grupo va en el gris secundario y hay que medir su contraste.
+    await page.locator('#sp-menu [aria-haspopup=menu]').click()
+    await expect(page.locator('#sp-menu [role=menu]')).toBeVisible()
+    // Con tantas opciones el panel llega a su alto máximo y se desplaza. axe pide entonces una parada
+    // de Tab dentro (scrollable-region-focusable), pero en un menú de la APG las opciones van fuera del
+    // orden de Tab y se llega a ellas con las flechas; axe ya exime por eso a las listas de un combobox.
+    // Lo que la regla protege se prueba aquí: Fin lleva a la última opción y el panel la muestra.
+    const scrolling = page.locator('#sp-menu [role=menu]')
+    expect(await scrolling.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    await page.keyboard.press('End')
+    await expect(scrolling.getByRole('menuitem', { name: 'Eliminar' })).toBeFocused()
+    await expect(scrolling.getByRole('menuitem', { name: 'Eliminar' })).toBeInViewport({ ratio: 1 })
+    expect(
+      await scrolling.evaluate((el) => {
+        const item = el.querySelector('.k5-menu__item--danger').getBoundingClientRect()
+        const box = el.getBoundingClientRect()
+        return item.top >= box.top && item.bottom <= box.bottom
+      }),
+    ).toBe(true)
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.classList.toggle('dark', m === 'dark'), mode)
+      await axe(page, `${framework} · Menu abierto (${mode})`, { skip: ['scrollable-region-focusable'] })
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    await page.keyboard.press('Escape')
     await page.locator('#multi input[role=combobox]').click()
     await axe(page, `${framework} · MultiSelect abierto`)
     await page.locator('#combo input[role=combobox]').click()

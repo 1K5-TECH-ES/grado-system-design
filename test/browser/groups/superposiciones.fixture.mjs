@@ -13,6 +13,10 @@ export const initial = {
   spFormat: '',
   spFilters: [],
   spBanner: true,
+  spMenu: '',
+  spMenuCount: 0,
+  spArchived: false,
+  spOrder: 'fecha',
 }
 
 const power = [{ id: 'copiar-potencia', label: 'Copiar potencia' }]
@@ -58,6 +62,33 @@ export function render({ C, make, section, button, set, state, update, isVue }) 
         ),
         C('DropdownMenu', { label: 'Acciones de la factura', items: menu }),
       ),
+    ),
+    // Menu por partes (0.11): disparador propio, grupo con título, una opción desactivada, otra que
+    // no cierra (keepOpen), una casilla, opciones únicas y una acción destructiva.
+    section(
+      'sp-menu',
+      C(
+        'Menu',
+        { label: 'Más acciones', trigger: C('IconButton', { icon: Pin, label: 'Más acciones' }) },
+        C(
+          'MenuGroup',
+          { label: 'Oferta' },
+          C('MenuItem', { icon: Pin, shortcut: ['⌘', 'E'], onSelect: () => update({ spMenu: 'editar' }) }, 'Editar'),
+          C('MenuItem', { disabled: true }, 'Duplicar'),
+          C('MenuItem', { keepOpen: true, onSelect: () => update({ spMenuCount: state.spMenuCount + 1 }) }, 'Sumar uno'),
+        ),
+        C('MenuSeparator'),
+        C('MenuCheckboxItem', { checked: state.spArchived, onCheckedChange: set('spArchived') }, 'Mostrar archivadas'),
+        C(
+          'MenuRadioGroup',
+          { label: 'Ordenar por', value: state.spOrder, onValueChange: set('spOrder') },
+          C('MenuRadioItem', { value: 'fecha' }, 'Más recientes'),
+          C('MenuRadioItem', { value: 'importe' }, 'Importe'),
+        ),
+        C('MenuSeparator'),
+        C('MenuItem', { danger: true, onSelect: () => update({ spMenu: 'eliminar' }) }, 'Eliminar'),
+      ),
+      make('output', null, `${state.spMenu}|${state.spMenuCount}|${state.spArchived}|${state.spOrder}`),
     ),
     section(
       'sp-banner',

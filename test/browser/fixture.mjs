@@ -74,7 +74,8 @@ function renderUI(framework, state, update) {
           mapped[to] = mapped[from]
           delete mapped[from]
         }
-      if ('value' in mapped) {
+      // MenuRadioItem lleva value también en Vue: es su valor, no un v-model.
+      if ('value' in mapped && name !== 'MenuRadioItem') {
         mapped.modelValue = mapped.value
         delete mapped.value
       }
@@ -95,6 +96,7 @@ function renderUI(framework, state, update) {
         action: 'action',
         search: 'search',
         brand: 'brand',
+        trigger: 'trigger',
       }))
         if (mapped[prop] != null && typeof mapped[prop] === 'object') {
           const content = mapped[prop]

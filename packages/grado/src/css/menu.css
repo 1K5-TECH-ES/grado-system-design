@@ -114,6 +114,35 @@
   border-top: 1px solid var(--k5-border);
 }
 
+/* Menu por partes (0.11): título de un grupo (MenuLabel o el label de MenuRadioGroup) y la marca
+   de las casillas y las opciones únicas, en una columna del ancho de un icono. La marca no se
+   atenúa como los iconos: es el estado de la opción. */
+.k5-menu__label {
+  padding: var(--k5-space-1-5) var(--k5-space-2-5) var(--k5-space-1);
+  color: var(--k5-muted-foreground);
+  font-size: var(--k5-text-caption);
+  font-weight: var(--k5-weight-medium);
+  line-height: var(--k5-leading-caption);
+}
+.k5-menu__indicator {
+  display: inline-grid;
+  width: var(--k5-icon-md);
+  height: var(--k5-icon-md);
+  flex-shrink: 0;
+  place-items: center;
+}
+.k5-menu__item .k5-menu__indicator svg {
+  opacity: 1;
+}
+/* Punto de 6 px hecho con el borde, no con el fondo: en alto contraste el sistema conserva el borde
+   en el color del texto y el punto no desaparece. */
+.k5-menu__dot {
+  width: 0;
+  height: 0;
+  border: 0.1875rem solid currentColor;
+  border-radius: var(--k5-radius-full);
+}
+
 /* Combobox: un Input con la flecha del Select. */
 .k5-combobox {
   position: relative;
