@@ -30,8 +30,20 @@
   border-radius: var(--k5-radius-full);
   background: var(--_c);
 }
+/* 0.11: lo neutro se lee en gris; lo que pide atención (aviso y error) gana por peso y por un punto
+   de 8 px, no por más color: el texto sigue en tinta. */
 .k5-status--neutral {
   --_c: var(--k5-muted-foreground);
+  color: var(--k5-muted-foreground);
+}
+.k5-status--warning,
+.k5-status--danger {
+  font-weight: var(--k5-weight-medium);
+}
+.k5-status--warning .k5-status__dot,
+.k5-status--danger .k5-status__dot {
+  width: 0.5rem;
+  height: 0.5rem;
 }
 .k5-status--brand {
   --_c: var(--k5-brand);

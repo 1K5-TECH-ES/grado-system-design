@@ -27,6 +27,8 @@ test('cada clase que puede generar classes.js existe en grado.css', () => {
   add(k5.emptyClass({ compact: true }))
   add(k5.kpiClass({ tone: 'danger' }))
   for (const size of k5.SIZES) add(k5.avatarClass({ size }))
+  for (const tone of k5.AVATAR_TONES) add(k5.avatarClass({ tone }))
+  add(k5.tableClass({ wrapHeader: true }))
   add(k5.appShellClass({ collapsed: true, navOpen: true }))
   for (const status of k5.AVATAR_STATUSES) add(`k5-avatar__status--${status}`)
   for (const cls of produced) assert.match(css, new RegExp(`\\.${cls}[\\s{:,.\\[]`), `falta .${cls} en grado.css`)
@@ -77,4 +79,31 @@ test('iniciales para el avatar', () => {
   assert.equal(k5.initials('  marta  '), 'M')
   assert.equal(k5.initials('ángel núñez garcía'), 'ÁN')
   assert.equal(k5.initials(''), '?')
+})
+
+test('avatarTone: el mismo nombre da siempre el mismo tono, repartido entre los siete', () => {
+  assert.equal(k5.avatarTone('Lucía Fernández'), k5.avatarTone('  lucía fernández '))
+  assert.equal(k5.avatarTone(''), null)
+  assert.equal(k5.avatarTone(undefined), null)
+  const names = [
+    'Javi O.',
+    'Rosa Martín',
+    'Lucía Fernández',
+    'Tomás Navarro',
+    'Pedro',
+    'Carmen Ruiz',
+    'Andrés Gil',
+    'Marta López',
+    'Iván Soler',
+    'Candela Aznar',
+    'Admin',
+    'Sofía',
+  ]
+  const tones = new Set(names.map(k5.avatarTone))
+  assert.ok(tones.size >= 5, `solo ${tones.size} tonos para ${names.length} nombres`)
+  for (const tone of tones) assert.ok(k5.AVATAR_TONES.includes(tone))
+  assert.equal(k5.avatarClass({ tone: 'auto', name: 'Pedro' }), `k5-avatar k5-avatar--${k5.avatarTone('Pedro')}`)
+  // Ni berenjena, ni rojo, ni naranja: no compiten con el acento ni con los estados.
+  for (const banned of ['aubergine', 'brand', 'red', 'danger', 'orange', 'warning']) assert.ok(!k5.AVATAR_TONES.includes(banned))
+  assert.equal(k5.avatarClass({ tone: 'morado' }), 'k5-avatar')
 })

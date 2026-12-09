@@ -678,3 +678,13 @@ test('dialog-12 (0.11): Drawer a la izquierda con pie, mismo HTML en React y Vue
   assert.match(react, /class="k5-dialog k5-drawer k5-drawer--left"/)
   assert.match(react, /<div class="k5-dialog__footer"><button>Aplicar<\/button><\/div>/)
 })
+
+test('Avatar con tone (0.11): mismo HTML en React y Vue, y auto elige el mismo tono', async () => {
+  for (const props of [{ name: 'Javi O.', tone: 'auto' }, { name: 'Rosa Martín', tone: 'fuchsia', size: 'sm' }, { name: 'Sin tono' }]) {
+    const react = normalize(renderToStaticMarkup(r(R.Avatar, props)))
+    const vue = normalize(await renderToString(createSSRApp({ render: () => h(V.Avatar, props) })))
+    assert.equal(vue, react, JSON.stringify(props))
+  }
+  assert.match(renderToStaticMarkup(r(R.Avatar, { name: 'Rosa Martín', tone: 'fuchsia' })), /class="k5-avatar k5-avatar--fuchsia"/)
+  assert.match(renderToStaticMarkup(r(R.Avatar, { name: 'Sin tono' })), /class="k5-avatar"/)
+})

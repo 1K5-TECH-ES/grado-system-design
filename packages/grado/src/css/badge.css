@@ -33,6 +33,13 @@
   background: var(--_c);
 }
 
+/* Neutro (0.11): un velo de la tinta en vez del gris sólido, para que la píldora se vea en cualquier
+   fila (también en la elegida y en la actual), y el texto en gris secundario para que la etiqueta no
+   pese más que el nombre de la fila. */
+.k5-badge--neutral {
+  --_bg: color-mix(in srgb, var(--k5-foreground) 6%, transparent);
+  --_text: var(--k5-muted-foreground);
+}
 .k5-badge--brand {
   --_c: var(--k5-brand);
   --_bg: var(--k5-brand-subtle);

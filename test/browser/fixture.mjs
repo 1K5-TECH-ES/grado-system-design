@@ -177,6 +177,25 @@ function renderUI(framework, state, update) {
       C('Button', { variant: 'danger', loading: true }, 'Eliminando'),
       C('Badge', { tone: 'success' }, 'Firmada'),
       C('Avatar', { name: 'Lucía Fernández', status: 'online' }),
+      // 0.11: un avatar de cada tono, para que axe mida las iniciales en claro y en oscuro.
+      ...['mint', 'teal', 'blue', 'cyan', 'green', 'ochre', 'fuchsia'].map((tone) =>
+        C('Avatar', { name: `Tono ${tone}`, tone, key: tone }),
+      ),
+      C('Avatar', { name: 'Javi O.', tone: 'auto' }),
+      // Fila actual (aria-current) con texto secundario, terciario y una etiqueta, para axe.
+      C(
+        'Table',
+        { caption: 'Conversaciones' },
+        make('tbody', null, [
+          make('tr', { 'aria-current': 'true', key: 'a' }, [
+            make('td', { key: 1 }, 'Javi O.'),
+            make('td', { key: 2, style: { color: 'var(--k5-muted-foreground)' } }, 'Vista previa'),
+            make('td', { key: 3, style: { color: 'var(--k5-tertiary-foreground)' } }, '22 oct'),
+            make('td', { key: 4 }, C('Badge', null, 'datos-de-prueba')),
+            make('td', { key: 5 }, C('Status', { tone: 'danger' }, 'Vencido hace 48 d')),
+          ]),
+        ]),
+      ),
       C('Spinner', { label: 'Cargando instalaciones' }),
       C('Switch', { label: 'Respuesta automática', description: 'Fuera del horario', checked: state.auto, onCheckedChange: set('auto') }),
       make('output', null, String(state.auto)),
