@@ -30,6 +30,11 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    * cada vez. true: se quedan montados con el diálogo cerrado y conservan su estado (un formulario a medias).
    */
   keepMounted?: boolean
+  /**
+   * Hay cambios sin guardar (0.11). Cerrar con Escape, el aspa o el fondo pregunta antes si se
+   * descartan; cerrar desde la app (open a false, el botón «Guardar») no pregunta.
+   */
+  dirty?: boolean
 }
 
 export interface AlertDialogProps extends DialogProps {
@@ -71,6 +76,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
     fullscreen = false,
     header = true,
     keepMounted = false,
+    dirty = false,
     className,
     alert = false,
     side,
@@ -103,6 +109,11 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
   const [pending, setPending] = useState(false)
   const busy = loading || pending
   const cancel = useRef<HTMLButtonElement>(null)
+  // Cerrar desde el propio diálogo (Escape, aspa, fondo). Con cambios sin guardar, antes pregunta.
+  const [asking, setAsking] = useState(false)
+  // Si la app cierra el diálogo mientras pregunta, la pregunta se va con él.
+  if (asking && !visible) setAsking(false)
+  const requestClose = () => (dirty ? setAsking(true) : setVisible(false))
   const confirm = () => {
     const result = onConfirm?.()
     if (typeof (result as PromiseLike<unknown> | undefined)?.then === 'function') {
@@ -167,16 +178,19 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
       )}
       onKeyDown={(event) => {
         rest.onKeyDown?.(event)
-        // Un <dialog> abierto con show() no recibe cancel: Escape se atiende aquí.
-        if (!modal && event.key === 'Escape' && !event.defaultPrevented && closeOnEscape) {
+        // Un <dialog> abierto con show() no recibe cancel: Escape se atiende aquí. El de la pregunta
+        // de descartar, que va dentro, se atiende solo.
+        const own = (event.target as Element).closest('dialog') === event.currentTarget
+        if (own && !modal && event.key === 'Escape' && !event.defaultPrevented && closeOnEscape) {
           event.preventDefault()
-          setVisible(false)
+          requestClose()
         }
       }}
       onCancel={(event) => {
         rest.onCancel?.(event)
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
-        if (closeOnEscape && !busy) setVisible(false)
+        if (closeOnEscape && !busy) requestClose()
       }}
       onPointerDown={(event) => {
         rest.onPointerDown?.(event)
@@ -184,7 +198,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
       }}
       onClick={(event) => {
         rest.onClick?.(event)
-        if (modal && backdrop.click(event) && closeOnOutside && !alert) setVisible(false)
+        if (modal && backdrop.click(event) && closeOnOutside && !alert) requestClose()
       }}
     >
       {header ? (
@@ -204,7 +218,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
               </p>
             )}
           </div>
-          <button type="button" className="k5-close" aria-label={closeLabel ?? m.close} disabled={busy} onClick={() => setVisible(false)}>
+          <button type="button" className="k5-close" aria-label={closeLabel ?? m.close} disabled={busy} onClick={requestClose}>
             {closeIcon}
           </button>
         </div>
@@ -232,6 +246,21 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
         </div>
       ) : (
         content && footer && <div className="k5-dialog__footer">{footer}</div>
+      )}
+      {asking && (
+        // Dentro del <dialog>: se abre encima, en la capa superior, y al seguir editando el foco vuelve
+        // adonde estaba. Descartar cierra los dos.
+        <AlertDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setAsking(false)
+          }}
+          title={m.discardTitle}
+          description={m.discardDescription}
+          confirmLabel={m.discard}
+          cancelLabel={m.keepEditing}
+          onConfirm={() => setVisible(false)}
+        />
       )}
     </dialog>
   )

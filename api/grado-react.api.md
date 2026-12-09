@@ -84,6 +84,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   confirmLabel?: string
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
@@ -531,6 +532,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   closeOnOutside?: boolean
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
@@ -577,6 +579,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   closeOnOutside?: boolean
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
@@ -1417,6 +1420,7 @@ ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
   closeOnOutside?: boolean
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean

@@ -160,6 +160,53 @@ try {
     await cancelButton.click()
     await expect(confirmDialog).toBeHidden()
     await expect(page.locator('#confirm output')).toHaveText('1')
+    // dirty (0.11): sin cambios, Escape cierra sin preguntar.
+    const client = page.locator('#dirty > dialog'),
+      openClient = page.locator('#dirty > button'),
+      discard = page.getByRole('alertdialog', { name: '¿Descartar los cambios?' }),
+      nameInput = client.locator('input').first()
+    await openClient.click()
+    await expect(client).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(client).toBeHidden()
+    await expect(discard).toHaveCount(0)
+    // Con cambios, Escape pregunta encima del diálogo, con el foco en «Seguir editando».
+    await openClient.click()
+    await nameInput.fill('Lucía Fernández')
+    await page.keyboard.press('Escape')
+    await expect(discard).toBeVisible()
+    await expect(discard).toHaveAccessibleDescription('Lo que has cambiado en este diálogo se perderá.')
+    await expect(discard.getByRole('button', { name: 'Seguir editando' })).toBeFocused()
+    await expect(client).toBeVisible()
+    // Seguir editando: la pregunta se va, el diálogo sigue con lo escrito y el foco vuelve al campo.
+    await page.keyboard.press('Enter')
+    await expect(discard).toHaveCount(0)
+    await expect(client).toBeVisible()
+    await expect(nameInput).toBeFocused()
+    await expect(nameInput).toHaveValue('Lucía Fernández')
+    // El fondo también pregunta; Escape sobre la pregunta solo la cierra a ella, sin volver a preguntar.
+    const clientBox = await client.boundingBox()
+    await page.mouse.click(clientBox.x + clientBox.width / 2, Math.max(4, clientBox.y - 20))
+    await expect(discard).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(discard).toHaveCount(0)
+    await expect(client).toBeVisible()
+    // El aspa pregunta; Descartar cierra los dos y el foco vuelve al disparador.
+    await client.locator('.k5-close').first().click()
+    await expect(discard).toBeVisible()
+    await discard.getByRole('button', { name: 'Descartar' }).click()
+    await expect(discard).toHaveCount(0)
+    await expect(client).toBeHidden()
+    await expect(openClient).toBeFocused()
+    await expect(page.locator('#dirty output')).toHaveText('0')
+    // Guardar cierra desde la app: no pregunta. Y lo descartado no vuelve (dialog-2).
+    await openClient.click()
+    await expect(nameInput).toHaveValue('Lucía')
+    await nameInput.fill('Lucía F.')
+    await client.getByRole('button', { name: 'Guardar' }).click()
+    await expect(client).toBeHidden()
+    await expect(discard).toHaveCount(0)
+    await expect(page.locator('#dirty output')).toHaveText('1')
     await page.locator('#drawer > button').click()
     await expect(page.locator('#drawer dialog')).toBeVisible()
     await page.locator('#drawer .k5-close').click()

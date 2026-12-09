@@ -69,6 +69,7 @@ emits: dismiss
   confirmLabel: String
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
   keepMounted: Boolean
@@ -435,6 +436,7 @@ string
   closeOnOutside: Boolean  // con valor por defecto
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
   keepMounted: Boolean
@@ -475,6 +477,7 @@ function
   closeOnOutside: Boolean  // con valor por defecto
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
   keepMounted: Boolean
@@ -1189,6 +1192,7 @@ emits: update:modelValue
   closeOnOutside: Boolean  // con valor por defecto
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
   keepMounted: Boolean

@@ -9,6 +9,7 @@ import {
   type ExtractPropTypes,
   type PropType,
   type SetupContext,
+  type VNode,
 } from 'vue'
 import { cx, ICON_PATHS } from '@1k5-tech-es/grado/classes'
 import { backdropGesture, lockScroll } from '@1k5-tech-es/grado/patterns'
@@ -75,6 +76,11 @@ const MODAL_PROPS = {
    * cada vez. true: se quedan montados con el diálogo cerrado y conservan su estado (un formulario a medias).
    */
   keepMounted: Boolean,
+  /**
+   * Hay cambios sin guardar (0.11). Cerrar con Escape, el aspa o el fondo pregunta antes si se
+   * descartan; cerrar desde la app (open a false, el botón «Guardar») no pregunta.
+   */
+  dirty: Boolean,
 }
 type ModalProps = ExtractPropTypes<typeof MODAL_PROPS> & AlertOptions
 
@@ -100,6 +106,13 @@ function modalSetup(kind: string) {
     const actions = () => kind === 'alert' && alert.confirmLabel != null
     const tone = () => alert.tone ?? (actions() ? 'danger' : undefined)
     const pending = ref(false)
+    // Cerrar desde el propio diálogo (Escape, aspa, fondo). Con cambios sin guardar, antes pregunta.
+    // Si la app cierra el diálogo mientras pregunta, la pregunta se va con él.
+    const asking = ref(false)
+    const requestClose = () => (props.dirty ? (asking.value = true) : setVisible(false))
+    watch(visible, (open) => {
+      if (!open) asking.value = false
+    })
     const busy = () => !!alert.loading || pending.value
     const confirm = () => {
       const result = alert.onConfirm?.()
@@ -162,7 +175,8 @@ function modalSetup(kind: string) {
       h('h2', { class: 'k5-sr-only', id: `${id}-title` }, slots.title?.() ?? props.title),
       props.description ? h('p', { class: 'k5-sr-only', id: `${id}-description` }, props.description) : null,
     ]
-    return () => {
+    // Tipo explícito: el pintado usa AlertDialog (la pregunta de descartar), que sale de este mismo montaje.
+    return (): VNode => {
       const content = visible.value || rendered.value || props.keepMounted
       return h(
         'dialog',
@@ -183,19 +197,22 @@ function modalSetup(kind: string) {
             !modal() && 'k5-drawer--modeless',
           ),
           onKeydown: (event: KeyboardEvent) => {
-            // Un <dialog> abierto con show() no recibe cancel: Escape se atiende aquí.
-            if (!modal() && event.key === 'Escape' && !event.defaultPrevented && props.closeOnEscape) {
+            // Un <dialog> abierto con show() no recibe cancel: Escape se atiende aquí. El de la pregunta
+            // de descartar, que va dentro, se atiende solo.
+            const own = (event.target as Element).closest('dialog') === event.currentTarget
+            if (own && !modal() && event.key === 'Escape' && !event.defaultPrevented && props.closeOnEscape) {
               event.preventDefault()
-              setVisible(false)
+              requestClose()
             }
           },
           onCancel: (event: Event) => {
+            if (event.target !== event.currentTarget) return
             event.preventDefault()
-            if (props.closeOnEscape && !busy()) setVisible(false)
+            if (props.closeOnEscape && !busy()) requestClose()
           },
           onPointerdown: (event: PointerEvent) => backdrop.down(event),
           onClick: (event: MouseEvent) => {
-            if (modal() && backdrop.click(event) && props.closeOnOutside && kind !== 'alert') setVisible(false)
+            if (modal() && backdrop.click(event) && props.closeOnOutside && kind !== 'alert') requestClose()
           },
         }),
         [
@@ -218,7 +235,7 @@ function modalSetup(kind: string) {
                     class: 'k5-close',
                     'aria-label': props.closeLabel ?? t.value.messages.close,
                     disabled: busy(),
-                    onClick: () => setVisible(false),
+                    onClick: requestClose,
                   },
                   [closeIcon()],
                 ),
@@ -246,6 +263,21 @@ function modalSetup(kind: string) {
             : content && slots.footer
               ? h('div', { class: 'k5-dialog__footer' }, slots.footer())
               : null,
+          // Dentro del <dialog>: se abre encima, en la capa superior, y al seguir editando el foco vuelve
+          // adonde estaba. Descartar cierra los dos.
+          asking.value && visible.value
+            ? h(AlertDialog, {
+                open: true,
+                'onUpdate:open': (next: boolean) => {
+                  if (!next) asking.value = false
+                },
+                title: t.value.messages.discardTitle,
+                description: t.value.messages.discardDescription,
+                confirmLabel: t.value.messages.discard,
+                cancelLabel: t.value.messages.keepEditing,
+                onConfirm: () => setVisible(false),
+              })
+            : null,
         ],
       )
     }

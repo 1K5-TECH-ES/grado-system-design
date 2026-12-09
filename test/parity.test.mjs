@@ -570,3 +570,15 @@ test('AlertDialog con acciones (0.11): mismo HTML, «Cancelar» primero, tono co
   // Sin tono ni acciones, como en 0.10: sin icono.
   assert.doesNotMatch(renderToStaticMarkup(r(R.AlertDialog, { title: 'X', defaultOpen: true })), /k5-dialog__icon/)
 })
+
+test('dirty (0.11): no cambia el HTML; la pregunta de descartar solo aparece al cerrar desde el diálogo', async () => {
+  for (const open of [false, true]) {
+    const props = { title: 'Editar cliente', defaultOpen: open }
+    const plain = normalize(renderToStaticMarkup(r(R.Dialog, props, 'Formulario')))
+    const react = normalize(renderToStaticMarkup(r(R.Dialog, { ...props, dirty: true }, 'Formulario')))
+    const vue = normalize(await renderToString(createSSRApp({ render: () => h(V.Dialog, { ...props, dirty: true }, text('Formulario')) })))
+    assert.equal(react, plain)
+    assert.equal(vue, react)
+    assert.doesNotMatch(react, /alertdialog/)
+  }
+})

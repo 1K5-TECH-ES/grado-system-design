@@ -6,6 +6,10 @@
 export const en = {
   close: 'Close',
   cancel: 'Cancel',
+  discardTitle: 'Discard changes?',
+  discardDescription: 'What you changed in this dialog will be lost.',
+  keepEditing: 'Keep editing',
+  discard: 'Discard',
   dismiss: 'Dismiss',
   notifications: 'Notifications',
   fieldRequired: 'This field is required',

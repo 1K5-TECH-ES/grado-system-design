@@ -32,6 +32,9 @@ const initial = () => ({
   kept: false,
   confirm: false,
   deleted: 0,
+  editing: false,
+  editingDirty: false,
+  editingSaved: 0,
   checked: false,
   choice: 'a',
   client: '',
@@ -241,6 +244,23 @@ function renderUI(framework, state, update) {
           }).then(() => update({ deleted: state.deleted + 1 })),
       }),
       make('output', null, String(state.deleted)),
+    ),
+    // dirty (0.11): con cambios sin guardar, cerrar desde el diálogo pregunta; guardar desde la app no.
+    section(
+      'dirty',
+      button('Editar cliente', () => update({ editing: true, editingDirty: false })),
+      C(
+        'Dialog',
+        {
+          title: 'Editar cliente',
+          open: state.editing,
+          onOpenChange: set('editing'),
+          dirty: state.editingDirty,
+          footer: button('Guardar', () => update({ editing: false, editingSaved: state.editingSaved + 1 })),
+        },
+        make('label', null, ['Nombre ', make('input', { defaultValue: 'Lucía', onInput: () => update({ editingDirty: true }) })]),
+      ),
+      make('output', null, String(state.editingSaved)),
     ),
     section(
       'editor',
