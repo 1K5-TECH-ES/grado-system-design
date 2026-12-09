@@ -199,6 +199,7 @@ export const guidelines = {
       'Usa keepMounted solo si lo de dentro tiene que conservar su estado al cerrar, como un formulario largo que la persona deja a medias.',
       'En un formulario, pasa dirty en cuanto haya cambios sin guardar: si la persona cierra con Escape, el aspa o el fondo, Grado pregunta antes de descartar. Al guardar, cierra desde la app (open a false): eso no pregunta.',
       'Si quieres avisar antes de que cierre, pon en el pie un Status tone="warning" con «Cambios sin guardar».',
+      'Elige el ancho con size: sm para uno a tres campos, md (el de siempre) para un formulario, lg para dos columnas y xl para tablas o una vista previa al lado.',
     ],
     avoid: [
       'Para confirmar acciones destructivas usa AlertDialog.',

@@ -16,6 +16,11 @@ const modalProps = [
   ['fullscreen', 'La ventana menos 1 rem por lado: editores, visores de planos', 'false'],
   ['header', 'false: sin cabecera ni aspa; el título nombra el diálogo solo para lectores y el cuerpo va sin márgenes', 'true'],
   [
+    'size',
+    'Ancho (0.11). Dialog: sm 28 · md 32 · lg 42 · xl 58 rem. Drawer: sm 26,25 · md 32 · lg 42 · xl 56 rem. Para un ancho a medida, width con className (max-width no sirve)',
+    'md en Dialog, sm en Drawer',
+  ],
+  [
     'dirty',
     'Hay cambios sin guardar: cerrar con Escape, el aspa o el fondo pregunta antes de descartar. Cerrar desde la app no pregunta (0.11)',
     'false',
