@@ -31,6 +31,7 @@ Datos comparables en una tabla semántica con desplazamiento horizontal.
 
 - Úsala para datos comparables sin interacción, como el desglose de una oferta.
 - Alinea las cifras con k5-num y pon la unidad en la cabecera, entre paréntesis: «Potencia (kW)».
+- Marca la fila abierta al lado (el detalle de un registro) con aria-current="true": lleva el tinte berenjena de --k5-state-current. La fila marcada para una acción en lote sigue en gris.
 - Si las cabeceras son largas y la tabla se sale de su caja, usa wrapHeader: se parten en dos líneas y las filas no cambian.
 
 **Qué evitar**
@@ -75,9 +76,11 @@ Iniciales y disponibilidad para identificar a las personas de tu equipo.
 
 - Úsalo para identificar a personas del equipo, como el técnico asignado a un ticket.
 - Añade status para mostrar la disponibilidad en herramientas internas.
+- En una lista de personas (una bandeja, los clientes, el equipo), usa tone="auto": cada persona tiene siempre su color y se reconoce de un vistazo.
 
 **Qué evitar**
 
+- No uses el tono del avatar para decir nada más que quién es: ni estados ni prioridades.
 - Para fotos u otras imágenes usa img con texto alternativo. Avatar solo muestra iniciales.
 - No uses status para otros estados, como el de un ticket. Usa Badge.
 

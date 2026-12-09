@@ -4,7 +4,7 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 
 ## 0.11.0 · sin publicar
 
-0.11 es la primera fase del plan hacia la 1.0: arreglar lo que piden las apps sin tocar el aspecto. «Jornada» se queda como está.
+0.11 es la primera fase del plan hacia la 1.0: arreglar lo que piden las apps. El plan dejaba «Jornada» como estaba, salvo ante un fallo concreto, y lo hubo: aplicado a NeuroHelp, Grado se veía apagado y confuso. Por eso la 0.11 trae también «más vida» (decidido el 9 de diciembre): el color con una sola función cada vez.
 
 ### Al actualizar desde 0.10
 
@@ -36,7 +36,33 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - **Foco al abrir un diálogo:** ahora va al primer campo del cuerpo (antes, al aspa). Es un arreglo de accesibilidad y no rompe, pero si una prueba de tu app esperaba el foco en el aspa, cámbiala. Si querías otro elemento con `autoFocus` en React, que nunca funcionó dentro del diálogo, ponle `data-autofocus`.
 - **`Popover`:** el `content-class` de `AppPopover` en NeuroHelp pasa a `contentClass` (React: `contentClassName`).
 - **Pestañas:** no hay nada que cambiar. Si pintabas el número junto al nombre con tus clases (`InboxSectionTabs` en NeuroHelp), pásalo en `count` y quita las clases.
+- **Más vida:** no hay que cambiar nada, pero se nota.
+  - La sección activa del menú pasa de un gris a un tinte berenjena con el texto en berenjena. `--k5-sidebar-accent` y `--k5-sidebar-accent-foreground` cambian de valor: si tu app los usa para otra cosa, revísala.
+  - Las etiquetas neutras (`Badge` y `Tag`) pasan a texto gris sobre un velo.
+  - El `Status` neutro pasa a gris, y el de aviso y el de error, a peso 500 con un punto de 8 px.
+  - Las capturas de las pantallas con menú, etiquetas o estados van a cambiar.
+  - Para la fila abierta de una lista, usa `aria-current="true"` (en `Table`) o `--k5-state-current`; para los avatares de una lista, `tone="auto"`.
 - **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
+
+### Más vida: un color, una función
+
+Aplicado a NeuroHelp, Grado se veía apagado: la fila abierta (1,16 : 1 sobre blanco) y la sección activa (1,10 : 1) casi no se distinguían, las etiquetas pesaban más que los nombres y no había ningún acento. La propuesta está en el lienzo «Grado con más vida» (variante D). Cada color tiene una sola función: así no se repite lo que le pasó a NeuroHelp con «Pulso», que tiñó el menú y coloreó los avatares por nombre y lo quitó el 7 de diciembre porque confundía.
+
+- **Dónde estás:**
+  - La sección activa del menú lleva el tinte berenjena (`--k5-sidebar-accent`: `#EFE6F4`, en oscuro `#2F2B31`) y su texto, berenjena (`--k5-sidebar-accent-foreground`: `#5C068C`, en oscuro `#C39BDB`). El icono la sigue.
+  - Token nuevo, `--k5-state-current`, para la fila abierta de una lista. `Table` lo pinta en las filas con `aria-current`. La fila marcada para una acción en lote sigue en gris (`--k5-state-selected`): «actual» y «marcada» dejan de parecerse.
+  - El hover del menú, el de los botones de la cabecera y el del calendario vuelven al velo de siempre (`--k5-state-hover`), para que el tinte sea solo la sección activa.
+- **Quién es quién:** `Avatar` acepta `tone`. Con `auto`, el tono sale del nombre y es siempre el mismo (`avatarTone()` en `@1k5-tech-es/grado/classes`). También se puede fijar uno de los siete: `mint`, `teal`, `blue`, `cyan`, `green`, `ochre` y `fuchsia`, con tokens nuevos `--k5-avatar-<tono>` y `-foreground`. No hay berenjena, rojo ni naranja, para no competir con el acento ni con los estados. Sin `tone`, el menta de siempre.
+- **Qué pesa:**
+  - `Badge` neutro y `Tag` llevan un velo de la tinta al 6 % y el texto en gris secundario. Se ven en cualquier fila (antes desaparecían sobre la fila elegida) y ya no pesan más que lo que etiquetan.
+  - En `Status`, el neutro va en gris. El de aviso y el de error ganan por peso (500) y por un punto de 8 px, no por más color.
+- **Contraste:** cada par está medido en claro y en oscuro, y los nuevos están en las pruebas de contraste de los tokens.
+  - Sobre la fila actual: texto 13,7 : 1, secundario 5,5 : 1, terciario 4,6 : 1 y berenjena 9,3 : 1.
+  - Iniciales de los avatares: de 6,1 a 6,4 : 1.
+  - axe pasa en claro y en oscuro con los avatares, la fila actual, las etiquetas y la sección activa.
+- **La web:** la regla de Fundamentos pasa a decir que la berenjena marca también dónde estás. El configurador de marca saca la sección activa y la fila actual del tinte de la marca elegida.
+- **Lo que es de cada app no lo hace Grado:** en NeuroHelp, el hilo, las burbujas, la única acción llena, las filas más densas y los filtros. La guía de integración y la skill lo explican en «Color con una sola función».
+- **Capturas:** las del menú, `Badge`, `Tag` y `Status` cambian. Además se ponen al día las del calendario, `Banner`, el gráfico de anillo y `AlertDialog`, que seguían con colores o textos anteriores a «Jornada» porque el comparador de las capturas da por iguales dos tonos oscuros distintos.
 
 ### Menu por partes
 

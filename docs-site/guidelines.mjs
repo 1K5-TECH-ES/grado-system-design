@@ -109,6 +109,7 @@ export const guidelines = {
     use: [
       'Úsala para datos comparables sin interacción, como el desglose de una oferta.',
       'Alinea las cifras con k5-num y pon la unidad en la cabecera, entre paréntesis: «Potencia (kW)».',
+      'Marca la fila abierta al lado (el detalle de un registro) con aria-current="true": lleva el tinte berenjena de --k5-state-current. La fila marcada para una acción en lote sigue en gris.',
       'Si las cabeceras son largas y la tabla se sale de su caja, usa wrapHeader: se parten en dos líneas y las filas no cambian.',
     ],
     avoid: ['Si necesitas ordenar, seleccionar o paginar, usa DataTable.', 'No la uses para maquetar contenido que no es tabular.'],
@@ -166,8 +167,10 @@ export const guidelines = {
     use: [
       'Úsalo para identificar a personas del equipo, como el técnico asignado a un ticket.',
       'Añade status para mostrar la disponibilidad en herramientas internas.',
+      'En una lista de personas (una bandeja, los clientes, el equipo), usa tone="auto": cada persona tiene siempre su color y se reconoce de un vistazo.',
     ],
     avoid: [
+      'No uses el tono del avatar para decir nada más que quién es: ni estados ni prioridades.',
       'Para fotos u otras imágenes usa img con texto alternativo. Avatar solo muestra iniciales.',
       'No uses status para otros estados, como el de un ticket. Usa Badge.',
     ],
@@ -181,6 +184,7 @@ export const guidelines = {
       'Úsalo como armazón de cada aplicación interna, con cabecera, navegación lateral y contenido.',
       'Pasa NavLink o RouterLink en la prop as de NavItem para integrar tu router.',
       'Pon AppSearch en search para abrir el buscador o CommandPalette.',
+      'La sección activa lleva el tinte berenjena (0.11): es el «estás aquí» de la vista. No tiñas otras secciones ni los iconos.',
     ],
     avoid: [
       'No añadas otro main dentro. AppShell ya lo incluye.',

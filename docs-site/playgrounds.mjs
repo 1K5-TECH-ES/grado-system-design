@@ -120,9 +120,10 @@ export const playgrounds = {
       { name: 'name', label: 'Nombre', type: 'text', default: 'Lucía Fernández' },
       { name: 'size', type: 'select', options: SIZES, default: 'md' },
       { name: 'status', type: 'select', options: ['', 'online', 'away', 'busy'], default: 'online' },
+      { name: 'tone', type: 'select', options: ['', 'auto', 'mint', 'teal', 'blue', 'cyan', 'green', 'ochre', 'fuchsia'], default: '' },
     ],
-    render: ({ status, ...props }) => h(G.Avatar, { ...props, status: status || undefined }),
-    code: (p, framework) => wrap('Avatar', `<Avatar${attrs(p, { size: 'md' }, framework)} />`, framework),
+    render: ({ status, tone, ...props }) => h(G.Avatar, { ...props, status: status || undefined, tone: tone || undefined }),
+    code: (p, framework) => wrap('Avatar', `<Avatar${attrs(p, { size: 'md', tone: '' }, framework)} />`, framework),
   },
   tabs: {
     controls: [{ name: 'variant', type: 'select', options: ['line', 'pill', 'view'], default: 'line' }],

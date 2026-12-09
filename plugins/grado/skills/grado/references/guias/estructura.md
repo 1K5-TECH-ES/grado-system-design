@@ -51,6 +51,7 @@ Un punto de partida compartido para la cabecera, la navegación y el contenido.
 - Úsalo como armazón de cada aplicación interna, con cabecera, navegación lateral y contenido.
 - Pasa NavLink o RouterLink en la prop as de NavItem para integrar tu router.
 - Pon AppSearch en search para abrir el buscador o CommandPalette.
+- La sección activa lleva el tinte berenjena (0.11): es el «estás aquí» de la vista. No tiñas otras secciones ni los iconos.
 
 **Qué evitar**
 
