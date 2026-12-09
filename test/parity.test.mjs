@@ -523,3 +523,50 @@ test('dialog-2 (0.11): el cuerpo y el pie solo con el diálogo abierto, o con ke
     }
   }
 })
+
+test('AlertDialog con acciones (0.11): mismo HTML, «Cancelar» primero, tono con icono y espera', async () => {
+  const cases = {
+    danger: { title: '¿Eliminar esta oferta?', description: 'No se puede deshacer.', defaultOpen: true, confirmLabel: 'Eliminar oferta' },
+    warning: {
+      title: '¿Enviar sin firma?',
+      defaultOpen: true,
+      tone: 'warning',
+      confirmLabel: 'Enviar',
+      cancelLabel: 'Volver',
+      confirmDisabled: true,
+    },
+    primary: { title: '¿Publicar la tarifa?', defaultOpen: true, tone: 'primary', confirmLabel: 'Publicar', loading: true },
+    'tono sin acciones': { title: 'Aviso', defaultOpen: true, tone: 'warning' },
+  }
+  const html = {}
+  for (const [name, props] of Object.entries(cases)) {
+    const react = normalize(renderToStaticMarkup(r(R.AlertDialog, { ...props, onConfirm: () => {} }, 'Texto')))
+    const vue = normalize(
+      await renderToString(createSSRApp({ render: () => h(V.AlertDialog, { ...props, onConfirm: () => {} }, text('Texto')) })),
+    )
+    assert.equal(vue, react, name)
+    html[name] = react
+  }
+  const footer = (name) => html[name].slice(html[name].indexOf('k5-dialog__footer'))
+  assert.match(html.danger, /<span aria-hidden="true" class="k5-dialog__icon k5-dialog__icon--danger"><svg/)
+  assert.match(
+    footer('danger'),
+    /class="k5-btn k5-btn--secondary[^"]*" type="button">Cancelar<\/button><button class="k5-btn k5-btn--destructive[^"]*" type="button">Eliminar oferta/,
+  )
+  assert.doesNotMatch(html.danger, /aria-busy/)
+  assert.match(html.warning, /k5-dialog__icon--warning/)
+  assert.match(footer('warning'), />Volver<\/button><button class="k5-btn k5-btn--primary[^"]*" disabled type="button">Enviar/)
+  // primary: sin icono. Esperando: el diálogo lo anuncia y ni «Cancelar» ni el aspa cierran.
+  assert.doesNotMatch(html.primary, /k5-dialog__icon/)
+  assert.match(html.primary, /<dialog aria-busy="true"/)
+  assert.match(html.primary, /aria-label="Cerrar" class="k5-close" disabled/)
+  assert.match(footer('primary'), /disabled type="button">Cancelar/)
+  assert.match(footer('primary'), /aria-busy="true" class="k5-btn k5-btn--primary[^"]*" disabled/)
+  // Sin confirmLabel, el tono solo pone el icono y el pie sigue libre (aquí, sin pie).
+  assert.match(html['tono sin acciones'], /k5-dialog__icon--warning/)
+  assert.doesNotMatch(html['tono sin acciones'], /k5-dialog__footer/)
+  // Cerrado, tampoco hay pie (dialog-2).
+  assert.doesNotMatch(renderToStaticMarkup(r(R.AlertDialog, { title: 'X', confirmLabel: 'Sí' })), /k5-dialog__footer/)
+  // Sin tono ni acciones, como en 0.10: sin icono.
+  assert.doesNotMatch(renderToStaticMarkup(r(R.AlertDialog, { title: 'X', defaultOpen: true })), /k5-dialog__icon/)
+})

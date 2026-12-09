@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type Dial
 import { cx, ICON_PATHS } from '@1k5-tech-es/grado/classes'
 import { backdropGesture, lockScroll } from '@1k5-tech-es/grado/patterns'
 import { PathIcon } from './PathIcon.js'
+import { Button } from './Button.js'
 import { useGrado } from './Locale.js'
 import { useAutoId, useValue } from './hooks.js'
 
@@ -30,7 +31,32 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    */
   keepMounted?: boolean
 }
-const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; side?: 'left' | 'right'; modal?: boolean }>(function Modal(
+
+export interface AlertDialogProps extends DialogProps {
+  /**
+   * Texto del botón que confirma (0.11). Con él, AlertDialog pinta su pie: «Cancelar» y la acción, en
+   * ese orden, y footer no se usa. Al abrir, el foco va a «Cancelar», la opción menos destructiva.
+   */
+  confirmLabel?: string
+  /** Texto del botón que cancela. Por defecto, «Cancelar» en el idioma de GradoProvider. */
+  cancelLabel?: string
+  /**
+   * Al confirmar. El diálogo se cierra al volver; si devuelve una promesa, muestra la espera (sin
+   * dejar cerrar) y se cierra cuando se cumple. Si falla, se queda abierto y el error sigue su camino.
+   */
+  onConfirm?: () => unknown
+  /** danger (por defecto con confirmLabel): icono y botón destructive. warning: triángulo y botón primary. primary: sin icono. */
+  tone?: AlertTone
+  /** Espera de la app: spinner en la acción y ni «Cancelar», ni el aspa, ni Escape cierran. */
+  loading?: boolean
+  /** Desactiva la acción, por ejemplo hasta escribir el nombre de lo que se borra. */
+  confirmDisabled?: boolean
+}
+export type AlertTone = 'danger' | 'warning' | 'primary'
+type ModalProps = AlertDialogProps & { alert?: boolean; side?: 'left' | 'right'; modal?: boolean }
+const toneIcon = { danger: ICON_PATHS.circleAlert, warning: ICON_PATHS.triangleAlert }
+
+const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
   {
     title,
     description,
@@ -49,6 +75,12 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
     alert = false,
     side,
     modal = true,
+    confirmLabel,
+    cancelLabel,
+    onConfirm,
+    tone: toneProp,
+    loading = false,
+    confirmDisabled = false,
     ...rest
   },
   forwarded,
@@ -65,6 +97,28 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
   if (visible && !rendered) setRendered(true)
   const latest = useRef(visible)
   latest.current = visible
+  // AlertDialog con acciones: la espera es la de la app (loading) o la de la promesa de onConfirm.
+  const actions = alert && confirmLabel != null
+  const tone = toneProp ?? (actions ? 'danger' : undefined)
+  const [pending, setPending] = useState(false)
+  const busy = loading || pending
+  const cancel = useRef<HTMLButtonElement>(null)
+  const confirm = () => {
+    const result = onConfirm?.()
+    if (typeof (result as PromiseLike<unknown> | undefined)?.then === 'function') {
+      setPending(true)
+      ;(result as PromiseLike<unknown>).then(
+        () => {
+          setPending(false)
+          if (latest.current) setVisible(false)
+        },
+        (error) => {
+          setPending(false)
+          throw error
+        },
+      )
+    } else setVisible(false)
+  }
   useEffect(() => {
     const dialog = ref.current
     if (!dialog || !visible) return
@@ -79,6 +133,8 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
       dialog.show()
       doc.addEventListener('focusin', track)
     } else dialog.showModal()
+    // Una confirmación abre con el foco en «Cancelar», la opción menos destructiva (APG).
+    cancel.current?.focus()
     const unlock = modal ? lockScroll(doc) : undefined
     return () => {
       doc.removeEventListener('focusin', track)
@@ -98,6 +154,7 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
       aria-modal={modal ? 'true' : undefined}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
+      aria-busy={busy || undefined}
       className={cx(
         'k5-dialog',
         alert && 'k5-dialog--alert',
@@ -119,7 +176,7 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
       onCancel={(event) => {
         rest.onCancel?.(event)
         event.preventDefault()
-        if (closeOnEscape) setVisible(false)
+        if (closeOnEscape && !busy) setVisible(false)
       }}
       onPointerDown={(event) => {
         rest.onPointerDown?.(event)
@@ -133,6 +190,11 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
       {header ? (
         <div className="k5-dialog__header">
           <div className="k5-dialog__heading">
+            {tone === 'danger' || tone === 'warning' ? (
+              <span className={`k5-dialog__icon k5-dialog__icon--${tone}`} aria-hidden="true">
+                <PathIcon paths={toneIcon[tone]} />
+              </span>
+            ) : null}
             <h2 className="k5-dialog__title" id={`${id}-title`}>
               {title}
             </h2>
@@ -142,7 +204,7 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
               </p>
             )}
           </div>
-          <button type="button" className="k5-close" aria-label={closeLabel ?? m.close} onClick={() => setVisible(false)}>
+          <button type="button" className="k5-close" aria-label={closeLabel ?? m.close} disabled={busy} onClick={() => setVisible(false)}>
             {closeIcon}
           </button>
         </div>
@@ -159,14 +221,25 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
         </>
       )}
       {content && children != null && children !== false && <div className="k5-dialog__body">{children}</div>}
-      {content && footer && <div className="k5-dialog__footer">{footer}</div>}
+      {content && actions ? (
+        <div className="k5-dialog__footer">
+          <Button ref={cancel} variant="secondary" disabled={busy} onClick={() => setVisible(false)}>
+            {cancelLabel ?? m.cancel}
+          </Button>
+          <Button variant={tone === 'danger' ? 'destructive' : 'primary'} loading={busy} disabled={confirmDisabled} onClick={confirm}>
+            {confirmLabel}
+          </Button>
+        </div>
+      ) : (
+        content && footer && <div className="k5-dialog__footer">{footer}</div>
+      )}
     </dialog>
   )
 })
 export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog(props, ref) {
   return <Modal {...props} ref={ref} />
 })
-export const AlertDialog = forwardRef<HTMLDialogElement, DialogProps>(function AlertDialog(props, ref) {
+export const AlertDialog = forwardRef<HTMLDialogElement, AlertDialogProps>(function AlertDialog(props, ref) {
   return <Modal {...props} ref={ref} alert />
 })
 export interface DrawerProps extends DialogProps {

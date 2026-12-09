@@ -30,6 +30,8 @@ const initial = () => ({
   preview: null,
   note: false,
   kept: false,
+  confirm: false,
+  deleted: 0,
   checked: false,
   choice: 'a',
   client: '',
@@ -221,6 +223,24 @@ function renderUI(framework, state, update) {
         },
         'Confirma la acción',
       ),
+    ),
+    // AlertDialog con acciones (0.11): «Cancelar» y la acción. onConfirm devuelve una promesa que la
+    // prueba cumple o rechaza desde fuera (window.k5Confirm): mientras, el diálogo espera.
+    section(
+      'confirm',
+      button('Eliminar oferta', () => update({ confirm: true })),
+      C('AlertDialog', {
+        title: '¿Eliminar esta oferta?',
+        description: 'Se borran también sus documentos.',
+        confirmLabel: 'Eliminar oferta',
+        open: state.confirm,
+        onOpenChange: set('confirm'),
+        onConfirm: () =>
+          new Promise((resolve, reject) => {
+            window.k5Confirm = { resolve, reject }
+          }).then(() => update({ deleted: state.deleted + 1 })),
+      }),
+      make('output', null, String(state.deleted)),
     ),
     section(
       'editor',

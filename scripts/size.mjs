@@ -46,7 +46,10 @@ const IMPORTS = {
   // 0.9: de 7 a 7,5 KB por los textos nuevos (fechas escritas, «Crear», grupos) en tres idiomas.
   Button: { names: ['Button'], limit: 7.5 * KB },
   'Field, Input': { names: ['Field', 'Input'], limit: 2.5 * KB },
-  Dialog: { names: ['Dialog'], limit: 9 * KB },
+  // 0.11: de 9 a 10 KB. El pie de AlertDialog con acciones usa Button (y su Spinner), y Dialog comparte
+  // el módulo: 7,9 → 9,0 KB (Vue 8,1 → 9,3; en 0.10 eran 8,7 y 8,9). Casi toda app que usa Dialog ya
+  // importa Button, así que en la app real apenas suma.
+  Dialog: { names: ['Dialog'], limit: 10 * KB },
   // 0.6: de 14 a 14,5 KB. El núcleo común (core.js) deja el de Vue justo en 14 KB y el gzip del CI lo pasa.
   // 0.9: de 14,5 a 15,5 KB por groupBy (grupos plegables); Vue queda en 14,8.
   // 0.11: de 15,5 a 16 KB por la capa flotante del selector de columnas (Vue, 15,1 KB antes).

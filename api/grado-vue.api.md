@@ -61,18 +61,24 @@ emits: dismiss
 ## AlertDialog
 
 ```ts
+  cancelLabel: String
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto
+  confirmDisabled: Boolean
+  confirmLabel: String
   defaultOpen: Boolean
   description: String
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
   keepMounted: Boolean
+  loading: Boolean
   modal: Boolean  // con valor por defecto
+  onConfirm: Function
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
   title: String  // obligatoria
+  tone: String
 ```
 
 emits: update:open

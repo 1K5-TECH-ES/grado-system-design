@@ -5,6 +5,7 @@
 
 export const en = {
   close: 'Close',
+  cancel: 'Cancel',
   dismiss: 'Dismiss',
   notifications: 'Notifications',
   fieldRequired: 'This field is required',

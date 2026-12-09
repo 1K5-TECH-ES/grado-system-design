@@ -122,6 +122,44 @@ try {
     await expect(page.locator('#alert dialog')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.locator('#alert output')).toHaveCount(0)
+    // AlertDialog con acciones (0.11): abre con el foco en «Cancelar» (APG), que cierra sin confirmar.
+    const confirmDialog = page.locator('#confirm dialog'),
+      openConfirm = page.locator('#confirm > button'),
+      cancelButton = confirmDialog.getByRole('button', { name: 'Cancelar' }),
+      confirmButton = confirmDialog.getByRole('button', { name: 'Eliminar oferta' })
+    await openConfirm.click()
+    await expect(confirmDialog).toBeVisible()
+    await expect(confirmDialog).toHaveAttribute('role', 'alertdialog')
+    await expect(cancelButton).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(confirmDialog).toBeHidden()
+    await expect(openConfirm).toBeFocused()
+    // Confirmar con una promesa: espera sin dejar cerrar (ni «Cancelar», ni el aspa, ni Escape).
+    await openConfirm.click()
+    await confirmButton.click()
+    await expect(confirmDialog).toHaveAttribute('aria-busy', 'true')
+    await expect(confirmButton).toHaveAttribute('aria-busy', 'true')
+    await expect(cancelButton).toBeDisabled()
+    await expect(confirmDialog.locator('.k5-close')).toBeDisabled()
+    await page.keyboard.press('Escape')
+    await expect(confirmDialog).toBeVisible()
+    // Se cumple: se cierra, la app ha hecho lo suyo y el foco vuelve al disparador.
+    await page.evaluate(() => window.k5Confirm.resolve())
+    await expect(confirmDialog).toBeHidden()
+    await expect(page.locator('#confirm output')).toHaveText('1')
+    await expect(openConfirm).toBeFocused()
+    // Falla: se queda abierto, deja volver a intentarlo y el error llega a la página, no se pierde.
+    await openConfirm.click()
+    await confirmButton.click()
+    await page.evaluate(() => window.k5Confirm.reject(new Error('Sin conexión con el servidor')))
+    await expect(confirmButton).not.toHaveAttribute('aria-busy', 'true')
+    await expect(confirmDialog).toBeVisible()
+    await expect(cancelButton).toBeEnabled()
+    await expect.poll(() => errors.includes('Sin conexión con el servidor')).toBe(true)
+    errors.splice(errors.indexOf('Sin conexión con el servidor'), 1)
+    await cancelButton.click()
+    await expect(confirmDialog).toBeHidden()
+    await expect(page.locator('#confirm output')).toHaveText('1')
     await page.locator('#drawer > button').click()
     await expect(page.locator('#drawer dialog')).toBeVisible()
     await page.locator('#drawer .k5-close').click()
@@ -481,6 +519,16 @@ try {
     }
     await page.evaluate(() => document.documentElement.classList.remove('dark'))
     await page.keyboard.press('Escape')
+    // AlertDialog con acciones y el icono del tono sobre su tinte, en claro y en oscuro.
+    await page.locator('#confirm > button').click()
+    await expect(page.locator('#confirm dialog')).toBeVisible()
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.classList.toggle('dark', m === 'dark'), mode)
+      await axe(page, `${framework} · AlertDialog con acciones (${mode})`)
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#confirm dialog')).toBeHidden()
     await page.locator('#multi input[role=combobox]').click()
     await axe(page, `${framework} · MultiSelect abierto`)
     await page.locator('#combo input[role=combobox]').click()

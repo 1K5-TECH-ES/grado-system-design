@@ -5,6 +5,7 @@
 
 export const de = {
   close: 'Schließen',
+  cancel: 'Abbrechen',
   dismiss: 'Hinweis schließen',
   notifications: 'Benachrichtigungen',
   fieldRequired: 'Dieses Feld ist erforderlich',

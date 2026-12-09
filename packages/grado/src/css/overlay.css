@@ -67,6 +67,28 @@
   gap: var(--k5-space-2);
   min-width: 0;
 }
+/* AlertDialog con tono (0.11): el icono del aviso encima del título, en un círculo con el tinte del
+   tono. Forma distinta para cada tono (círculo con exclamación en danger, triángulo en warning): el
+   tono no depende solo del color. */
+.k5-dialog__icon {
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: var(--k5-radius-full);
+}
+.k5-dialog__icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.k5-dialog__icon--danger {
+  background: var(--k5-destructive-subtle);
+  color: var(--k5-destructive-text);
+}
+.k5-dialog__icon--warning {
+  background: var(--k5-warning-subtle);
+  color: var(--k5-warning-text);
+}
 .k5-dialog__title {
   margin: 0;
   color: var(--k5-foreground);

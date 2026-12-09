@@ -11,6 +11,8 @@ export const DEFAULT_LOCALE = 'es-ES'
 
 const es = {
   close: 'Cerrar',
+  // AlertDialog con confirmLabel (0.11): el botón que cancela la confirmación.
+  cancel: 'Cancelar',
   dismiss: 'Cerrar aviso',
   notifications: 'Notificaciones',
   fieldRequired: 'Este campo es obligatorio',
