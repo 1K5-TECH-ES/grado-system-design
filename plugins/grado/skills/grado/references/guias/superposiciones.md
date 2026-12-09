@@ -87,7 +87,7 @@ Contenido libre anclado a un control: datos de un CUPS, una ayuda con un enlace,
 
 - Para un texto de ayuda de una línea usa Tooltip.
 - Para formularios largos o decisiones que bloquean la pantalla usa Dialog o Drawer.
-- Para una lista de acciones usa DropdownMenu.
+- Para una lista de acciones usa DropdownMenu, o Menu si lleva iconos, grupos o casillas.
 
 **Accesibilidad**
 

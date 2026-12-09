@@ -9,6 +9,41 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 ### Al actualizar desde 0.10
 
 - **Capa flotante:** no hay nada que cambiar. Si tu CSS colocaba a mano un panel (`top`, `bottom`, `margin` o `z-index` en `.k5-popover__content`, `.k5-menu__content`, `.k5-combobox__list` o `.k5-tooltip__content`), ya no hace falta y deja de tener efecto: ahora coloca el panel el componente. Si sacabas un `Popover` de una tarjeta con `overflow: hidden` para que no se recortara, ya puedes dejarlo dentro.
+- **Menu:** no hay nada que cambiar. `DropdownMenu` mantiene su API y su HTML, y `MenuItem` sigue sirviendo como tipo de sus `items`. Si tu app tiene un menú propio hecho con las clases `k5-menu__…` (como `AppMenu` en NeuroHelp), puedes cambiarlo por `Menu`:
+  - `AppMenu` pasa a `Menu`, y `content-class` a `contentClass`.
+  - `AppMenuItem` pasa a `MenuItem`, con el mismo `@select`.
+  - `AppMenuLabel` pasa a `MenuGroup` con `label`, para que el título se anuncie, o a `MenuLabel`.
+  - Las `AppMenuRadioItem` con `:checked` pasan a un `MenuRadioGroup` con `v-model` y una `MenuRadioItem` con `value` cada una.
+  - `AppMenuSeparator` pasa a `MenuSeparator`.
+  - `AppMenuSegmented` no tiene equivalente.
+- **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
+
+### Menu por partes
+
+`Menu` es nuevo. Es un menú de acciones con el disparador que quieras (en React `trigger`, en Vue el slot `#trigger`) y hecho de partes. Lo que NeuroHelp hacía con su propio `AppMenu` (40 menús) ya está en Grado:
+
+- `MenuItem`: una acción, con `icon`, `danger`, `disabled`, `shortcut` y `keepOpen`. En React, `onSelect`; en Vue, `@select`.
+- `MenuCheckboxItem`: una casilla (`menuitemcheckbox`). En React, `checked` y `onCheckedChange`; en Vue, `v-model`.
+- `MenuRadioGroup` y `MenuRadioItem`: opciones de las que solo una está marcada (`menuitemradio`). En React, `value` y `onValueChange`; en Vue, `v-model`.
+- `MenuGroup`: opciones con un título (`label`) que se ve y que un lector de pantalla anuncia al entrar en el grupo. `MenuLabel` es un título suelto, solo visual. `MenuSeparator` es la línea entre grupos.
+- `Menu` tiene además `open`, que en React se controla con `onOpenChange` y en Vue con `v-model:open`, y `defaultOpen`, `align`, `side`, `disabled` y `contentClassName`, que en Vue se llama `contentClass`.
+- Sigue el patrón Menu Button de la APG:
+  - Flecha abajo o arriba sobre el disparador abre el menú en la primera o en la última opción.
+  - Las flechas, Inicio, Fin y la inicial mueven el foco y saltan las opciones desactivadas.
+  - Enter elige y cierra. En una casilla o una opción única, Espacio la marca sin cerrar el menú.
+  - Escape cierra y devuelve el foco al disparador. Tab sale y lo cierra.
+- Sale en la capa superior, como el resto de paneles.
+- `DropdownMenu` es ahora un atajo de `Menu` para una lista de `items`, con la misma API y el mismo HTML.
+- Clases nuevas, solo con tokens: `k5-menu__label`, `k5-menu__indicator` y `k5-menu__dot`. El punto de la opción única se dibuja con el borde para que no desaparezca en alto contraste.
+- Pruebas:
+  - Paridad de HTML entre React y Vue con todas las partes.
+  - En el navegador, en React y en Vue: teclado, casilla, opciones únicas, `keepOpen`, puntero y foco.
+  - axe con el menú abierto, en claro y en oscuro.
+  - En la pasada de axe con el menú abierto no se aplica `scrollable-region-focusable`. Las opciones de un menú van fuera del orden de Tab a propósito y se llega a ellas con las flechas. En su lugar, la prueba comprueba que Fin lleva a la última opción y que el panel la muestra.
+
+### Arreglos
+
+- **Espacio en un menú** (`DropdownMenu`, `ContextMenu`, `k5-menu`) saltaba a la opción siguiente en vez de elegir la que tenía el foco: `moveFocus` lo tomaba por la inicial de una opción. Ahora elige la opción, como pide la APG.
 
 ### Capa flotante
 
@@ -31,6 +66,7 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 
 - `@1k5-tech-es/grado/patterns` ya se puede podar entero. Las tablas de teléfonos, IBAN y textos se calculan en funciones marcadas como puras, así que importar una sola función ya no arrastra el resto del archivo. Esto compensa casi todo lo que pesa la capa flotante: `Popover` pasa de 9,2 a 9,1 KB, `DropdownMenu` se queda en 9,6 KB, `DataTable` baja de 15,1 a 15,0 KB y `grado-elements` se queda en 13,4 KB (gzip, Vue).
 - Hay dos excepciones. `Tooltip` no comparte la capa con nada más: pasa de 7,9 a 9,0 KB y su límite sube a 9,5 KB. Las entradas de formularios (`react-hook-form` 24,3 → 25,3 KB, `vee-validate` 14,0 → 14,9 KB) llevan cuatro listas: sus límites suben a 26 y 15,5 KB.
+- `Menu` con todas sus partes pesa 10,4 KB y su límite, fijado antes de escribirlo, es de 11 KB. `DropdownMenu` pasa de 9,6 a 10,2 KB porque recibe de `Menu` el disparador propio, `open` controlado y Espacio, y se queda dentro de su límite de 10,5 KB. Cada parte de `Menu` va marcada como pura: `DropdownMenu` no carga las casillas ni las opciones únicas que no usa.
 
 ## 0.10.0 · 2 de diciembre de 2026
 

@@ -278,7 +278,11 @@ export const guidelines = {
       'Úsalo para acciones secundarias de un registro, como editar, duplicar o eliminar.',
       'Marca con danger las acciones destructivas y sepáralas con separator.',
     ],
-    avoid: ['Si una acción es frecuente, muéstrala como Button.', 'Para elegir un valor de formulario usa Select o Combobox.'],
+    avoid: [
+      'Si una acción es frecuente, muéstrala como Button.',
+      'Para elegir un valor de formulario usa Select o Combobox.',
+      'Si necesitas iconos, grupos con título, casillas, opciones únicas o un disparador propio, usa Menu.',
+    ],
     a11y: [
       'Flecha abajo o arriba sobre el botón abre el menú en la primera o en la última acción.',
       'Flechas, Home, End y la inicial mueven el foco. Las acciones desactivadas se omiten.',

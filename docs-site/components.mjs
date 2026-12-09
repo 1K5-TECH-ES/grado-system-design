@@ -235,7 +235,7 @@ export const newComponents = [
       ['disabled', 'Desactiva el botón', 'false'],
       ['align', 'start · end: borde del botón con el que se alinea; si no cabe, se abre hacia el otro lado', 'end'],
     ],
-    'Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten. Desde 0.11 el menú sale en la capa superior: no lo recorta un contenedor con `overflow` ni lo tapa un diálogo.',
+    'Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten. Desde 0.11 el menú sale en la capa superior: no lo recorta un contenedor con `overflow` ni lo tapa un diálogo. Es un atajo de Menu: para iconos, grupos con título, casillas, opciones únicas o un disparador propio, usa Menu.',
   ),
   entry(
     'toast',

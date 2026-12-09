@@ -266,7 +266,7 @@ Ante la duda, mira `api/grado-vue.api.md`: lista props y `emits` de cada compone
 - **Armazón:** `AppShell`, `Nav`, `NavSection`, `NavGroup`, `NavItem`, `AppSearch`, `AppLogo`, `Avatar`, `AvatarGroup`, `PageHeader`
 - **Maquetación y texto:** `Container`, `Stack`, `Grid`, `Separator`, `Heading`, `Text`, `Link`, `Kbd`
 - **Tarjetas:** `Card` (`variant`: `panel`, `alert` o `plain`), `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`
-- **Acciones:** `Button`, `IconButton`, `CopyButton`, `DropdownMenu`, `ContextMenu`, `CommandPalette`, `ActionBar`
+- **Acciones:** `Button`, `IconButton`, `CopyButton`, `DropdownMenu`, `Menu` y sus partes (desde 0.11), `ContextMenu`, `CommandPalette`, `ActionBar`
 - **Formularios:** `Field`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `NumberInput`, `PasswordInput`, `SearchInput`, `Combobox`, `MultiSelect`, `SegmentedControl`, `ToggleGroup`, `DatePicker`, `DateRangePicker`, `TimePicker`, `Calendar`, `FileUpload`
 - **Campos españoles:** `NifInput`, `IbanInput`, `PhoneInput`, `AddressInput`
 - **Datos:** `Table`, `DataTable` (orden, selección, paginación, datos del servidor con `manual`, selector de columnas, cabecera fija con `maxHeight`, filas virtuales automáticas a partir de 200 filas, CSV), `Pagination`, `FilterBar`, `FilterChip`, `DescriptionList`, `Timeline`, `Stepper`, `Kpi`, `KpiGroup`, `Badge`, `Tag`, `Status`, `Meter`, `Progress`
@@ -427,7 +427,7 @@ Si algo de la app no tiene equivalente en Grado, constrúyelo sobre las clases `
 ## 8. Cosas que hay que saber (0.10.0)
 
 - **`Dialog` deja su contenido montado aunque esté cerrado.** Si dentro hay algo pesado (un editor, un formulario con peticiones), móntalo solo cuando esté abierto: `{open && <Contenido />}` / `v-if="open"`.
-- **`DropdownMenu` solo acepta `items` (`id`, `label`, `disabled`, `danger`, `separator`) y `onAction(id)`:** no hay disparador propio, iconos, opciones marcadas ni contenido libre. Para eso, construye un menú propio con las clases `k5-menu__…`.
+- **`DropdownMenu` solo acepta `items` (`id`, `label`, `disabled`, `danger`, `separator`, `shortcut`) y `onAction(id)`:** no hay disparador propio, iconos ni opciones marcadas. Hasta la 0.10, para eso había que construir un menú propio con las clases `k5-menu__…`; desde la 0.11, usa `Menu` y sus partes (`MenuItem`, `MenuGroup`, `MenuCheckboxItem`, `MenuRadioGroup`…). Contenido libre (campos, texto) sigue siendo cosa de `Popover`.
 - **`ContextMenu` puede cambiar sus opciones según lo que haya bajo el puntero.** El `onContextMenu` (`@contextmenu`) de un hijo se ejecuta antes de que se abra el menú: prepara `items` ahí. Si el hijo llama a `event.stopPropagation()`, el menú no se abre. No hace falta un menú propio para un lienzo o un plano.
 - **Hasta la 0.10, `Popover` no se abre en la capa superior** (*top layer*): dentro de un contenedor con `overflow: hidden` puede quedar recortado. Desde la 0.11, Popover, DropdownMenu, ContextMenu, Tooltip y las listas de los campos (Combobox, MultiSelect, TimePicker, AddressInput) salen en la capa superior y siguen a su control; no hace falta sacarlos del contenedor.
 - **Botón destructivo:** existen `variant="danger"` y `variant="destructive"`; las dos se mantienen.

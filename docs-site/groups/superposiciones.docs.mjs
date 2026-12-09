@@ -161,6 +161,66 @@ export const entries = [
     'Se abre en la posición del puntero o, con Mayúsculas + F10 o la tecla de menú, bajo el elemento con el foco. Siempre queda dentro de la ventana. Mismo teclado que DropdownMenu; Escape devuelve el foco. Las opciones pueden depender de lo que hay bajo el puntero: el `onContextMenu` (`@contextmenu`) de un hijo se ejecuta antes de abrir, así que puede preparar `items` ahí. Si el hijo llama a `event.stopPropagation()`, el menú no se abre.',
   ),
   entry(
+    'menu',
+    'Menu',
+    'Acciones',
+    'Un menú de acciones por partes: iconos, grupos con título, casillas y opciones únicas, con el disparador que quieras.',
+    react(
+      'Menu, MenuGroup, MenuItem, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, IconButton',
+      `<Menu label="Acciones de la oferta" trigger={<IconButton icon={Ellipsis} label="Acciones de la oferta" />}>
+  <MenuGroup label="Oferta">
+    <MenuItem icon={Pencil} shortcut={['E']} onSelect={() => console.log('editar')}>Editar</MenuItem>
+    <MenuItem icon={Copy} onSelect={() => console.log('duplicar')}>Duplicar</MenuItem>
+  </MenuGroup>
+  <MenuSeparator />
+  <MenuCheckboxItem checked={archived} onCheckedChange={setArchived}>Mostrar archivadas</MenuCheckboxItem>
+  <MenuRadioGroup label="Ordenar por" value={order} onValueChange={setOrder}>
+    <MenuRadioItem value="fecha">Más recientes</MenuRadioItem>
+    <MenuRadioItem value="importe">Importe</MenuRadioItem>
+  </MenuRadioGroup>
+  <MenuSeparator />
+  <MenuItem icon={Trash2} danger onSelect={() => console.log('eliminar')}>Eliminar</MenuItem>
+</Menu>`,
+      "const [archived, setArchived] = useState(false);\nconst [order, setOrder] = useState('fecha');\n// Ellipsis, Pencil, Copy y Trash2: iconos de lucide-react u otro componente SVG.",
+    ),
+    vue(
+      'Menu, MenuGroup, MenuItem, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, IconButton',
+      `<Menu label="Acciones de la oferta">
+  <template #trigger><IconButton :icon="Ellipsis" label="Acciones de la oferta" /></template>
+  <MenuGroup label="Oferta">
+    <MenuItem :icon="Pencil" :shortcut="['E']" @select="console.log('editar')">Editar</MenuItem>
+    <MenuItem :icon="Copy" @select="console.log('duplicar')">Duplicar</MenuItem>
+  </MenuGroup>
+  <MenuSeparator />
+  <MenuCheckboxItem v-model="archived">Mostrar archivadas</MenuCheckboxItem>
+  <MenuRadioGroup v-model="order" label="Ordenar por">
+    <MenuRadioItem value="fecha">Más recientes</MenuRadioItem>
+    <MenuRadioItem value="importe">Importe</MenuRadioItem>
+  </MenuRadioGroup>
+  <MenuSeparator />
+  <MenuItem :icon="Trash2" danger @select="console.log('eliminar')">Eliminar</MenuItem>
+</Menu>`,
+      "const archived = ref(false);\nconst order = ref('fecha');\n// Ellipsis, Pencil, Copy y Trash2: iconos de lucide-vue-next u otro componente SVG.",
+    ),
+    [
+      ['label', 'Nombre del menú; sin trigger, también el texto del botón', 'Obligatorio'],
+      ['trigger', 'Control que lo abre. React: elemento · Vue: slot #trigger', 'Button secondary con label y flecha'],
+      ['open', 'React: onOpenChange · Vue: v-model:open. defaultOpen sin controlar', 'false'],
+      ['align · side', 'start · end y bottom · top; si no cabe, se abre por el otro lado', 'end · bottom'],
+      ['contentClassName / contentClass', 'Clases del panel: un ancho, un alto máximo', '—'],
+      ['disabled', 'Desactiva el disparador', 'false'],
+      ['MenuItem', 'icon, danger, disabled, shortcut, keepOpen. React: onSelect · Vue: @select', '—'],
+      ['MenuCheckboxItem', 'React: checked y onCheckedChange · Vue: v-model. icon, disabled, keepOpen', '—'],
+      [
+        'MenuRadioGroup · MenuRadioItem',
+        'El grupo: label, y React: value y onValueChange · Vue: v-model. Cada opción: value, icon, disabled, keepOpen',
+        '—',
+      ],
+      ['MenuGroup · MenuLabel · MenuSeparator', 'Grupo con título (label), título suelto y línea', '—'],
+    ],
+    'Sigue el patrón Menu Button de la APG. Flecha abajo o arriba sobre el disparador abre en la primera o en la última opción; las flechas, Inicio, Fin y la inicial mueven el foco y saltan las desactivadas. Enter elige y cierra; en una casilla o una opción única, Espacio la marca sin cerrar el menú. Escape cierra y devuelve el foco al disparador; Tab sale y lo cierra. Elegir cierra el menú salvo con keepOpen. Sale en la capa superior, junto al disparador. DropdownMenu es un atajo de Menu para una lista de items.',
+  ),
+  entry(
     'icon-button',
     'IconButton',
     'Acciones',
@@ -231,7 +291,7 @@ export const guidelines = {
     avoid: [
       'Para un texto de ayuda de una línea usa Tooltip.',
       'Para formularios largos o decisiones que bloquean la pantalla usa Dialog o Drawer.',
-      'Para una lista de acciones usa DropdownMenu.',
+      'Para una lista de acciones usa DropdownMenu, o Menu si lleva iconos, grupos o casillas.',
     ],
     a11y: [
       'El disparador lleva aria-haspopup="dialog", aria-expanded y aria-controls.',
@@ -271,6 +331,25 @@ export const guidelines = {
       'Es un role="toolbar" con el texto de la selección como nombre, por ejemplo «3 seleccionadas».',
       'Flechas izquierda y derecha, Home y End mueven el foco entre los botones.',
       'Escape dentro de la barra quita la selección y el foco vuelve a donde estaba antes de entrar.',
+    ],
+  },
+  menu: {
+    use: [
+      'Úsalo para las acciones de un registro cuando necesitas más que una lista: iconos, grupos con título, una casilla para mostrar u ocultar algo o una opción única para ordenar.',
+      'Agrupa con MenuGroup y dale label: el título se ve y un lector de pantalla lo anuncia al entrar en el grupo.',
+      'Marca con danger las acciones destructivas, sepáralas con MenuSeparator y ponlas al final.',
+      'Usa keepOpen cuando la persona va a elegir varias cosas seguidas, como columnas visibles.',
+      'Para una lista de acciones sin más, DropdownMenu es más corto.',
+    ],
+    avoid: [
+      'Para elegir un valor de un formulario usa Select, Combobox o RadioGroup.',
+      'No metas campos de texto ni otros controles: para contenido libre usa Popover.',
+      'Con un IconButton como disparador, no dejes la acción principal escondida en el menú: muéstrala como Button.',
+    ],
+    a11y: [
+      'El disparador lleva aria-haspopup="menu", aria-expanded y aria-controls. Con un IconButton, su label es el nombre del botón; pon el mismo en el label del menú.',
+      'Las casillas son menuitemcheckbox y las opciones únicas menuitemradio, con aria-checked: se anuncia si están marcadas.',
+      'MenuLabel suelto es solo visual. Para que el título se oiga con sus opciones, usa el label de MenuGroup o de MenuRadioGroup.',
     ],
   },
   'context-menu': {

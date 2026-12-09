@@ -39,6 +39,16 @@ const Sun = icon(
 )
 const Chart = icon('M3 3v18h18', 'M18 17V9', 'M13 17V5', 'M8 17v-3')
 const Info = icon('M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0', 'M12 16v-4', 'M12 8h.01')
+const Ellipsis = icon('M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0', 'M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0', 'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0')
+const Pencil = icon(
+  'M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z',
+  'm15 5 4 4',
+)
+const Copy = icon(
+  'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2',
+  'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2',
+)
+const Trash = icon('M3 6h18', 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6', 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2')
 
 const stack = (...children) => h('div', { className: 'live-stack' }, ...children)
 const start = (...children) => h('div', { className: 'live-stack live-stack--start' }, ...children)
@@ -161,6 +171,38 @@ function ContextMenuDemo() {
   )
 }
 
+function MenuDemo() {
+  const [message, setMessage] = useState('')
+  const [archived, setArchived] = useState(false)
+  const [order, setOrder] = useState('fecha')
+  return start(
+    row(
+      h('span', { className: 'demo-status' }, 'Oferta 2024-118'),
+      h(
+        G.Menu,
+        { label: 'Acciones de la oferta', trigger: h(G.IconButton, { icon: Ellipsis, label: 'Acciones de la oferta' }) },
+        h(
+          G.MenuGroup,
+          { label: 'Oferta' },
+          h(G.MenuItem, { icon: Pencil, shortcut: ['E'], onSelect: () => setMessage('Editar (demostración).') }, 'Editar'),
+          h(G.MenuItem, { icon: Copy, onSelect: () => setMessage('Duplicar (demostración).') }, 'Duplicar'),
+        ),
+        h(G.MenuSeparator),
+        h(G.MenuCheckboxItem, { checked: archived, onCheckedChange: setArchived }, 'Mostrar archivadas'),
+        h(
+          G.MenuRadioGroup,
+          { label: 'Ordenar por', value: order, onValueChange: setOrder },
+          h(G.MenuRadioItem, { value: 'fecha' }, 'Más recientes'),
+          h(G.MenuRadioItem, { value: 'importe' }, 'Importe'),
+        ),
+        h(G.MenuSeparator),
+        h(G.MenuItem, { icon: Trash, danger: true, onSelect: () => setMessage('Eliminar (demostración).') }, 'Eliminar'),
+      ),
+    ),
+    status(message || `${archived ? 'Con' : 'Sin'} archivadas · ordenadas por ${order === 'fecha' ? 'más recientes' : 'importe'}`),
+  )
+}
+
 function IconButtonDemo() {
   const [pinned, setPinned] = useState(true)
   const [alerts, setAlerts] = useState(false)
@@ -216,6 +258,7 @@ export const demos = {
   banner: BannerDemo,
   'action-bar': ActionBarDemo,
   'context-menu': ContextMenuDemo,
+  menu: MenuDemo,
   'icon-button': IconButtonDemo,
   'toggle-group': ToggleGroupDemo,
 }

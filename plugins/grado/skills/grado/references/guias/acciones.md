@@ -2,7 +2,7 @@
 
 Generado por `npm run skill` desde las guías de la web de documentación. Cuándo usar cada componente, qué evitar y qué cuidar de accesibilidad. Las props exactas están en los tipos instalados.
 
-Componentes: Button · DropdownMenu · CopyButton · ActionBar · IconButton · ToggleGroup
+Componentes: Button · DropdownMenu · CopyButton · ActionBar · Menu · IconButton · ToggleGroup
 
 ## Button
 
@@ -45,6 +45,7 @@ Acciones secundarias en un menú compacto con navegación por teclado.
 
 - Si una acción es frecuente, muéstrala como Button.
 - Para elegir un valor de formulario usa Select o Combobox.
+- Si necesitas iconos, grupos con título, casillas, opciones únicas o un disparador propio, usa Menu.
 
 **Accesibilidad**
 
@@ -52,7 +53,7 @@ Acciones secundarias en un menú compacto con navegación por teclado.
 - Flechas, Home, End y la inicial mueven el foco. Las acciones desactivadas se omiten.
 - Escape cierra y devuelve el foco al botón. Tab sale del menú.
 
-**Nota:** Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten. Desde 0.11 el menú sale en la capa superior: no lo recorta un contenedor con `overflow` ni lo tapa un diálogo.
+**Nota:** Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten. Desde 0.11 el menú sale en la capa superior: no lo recorta un contenedor con `overflow` ni lo tapa un diálogo. Es un atajo de Menu: para iconos, grupos con título, casillas, opciones únicas o un disparador propio, usa Menu.
 
 ## CopyButton
 
@@ -99,6 +100,32 @@ Acciones en lote sobre las filas elegidas de una tabla, en una barra que flota a
 - Escape dentro de la barra quita la selección y el foco vuelve a donde estaba antes de entrar.
 
 **Nota:** Superficie invertida: oscura en modo claro y clara en oscuro. Por debajo de 600 px ocupa el ancho con margen. Los botones fantasma, secundarios y danger toman el color de la barra.
+
+## Menu
+
+Un menú de acciones por partes: iconos, grupos con título, casillas y opciones únicas, con el disparador que quieras.
+
+**Cuándo usarlo**
+
+- Úsalo para las acciones de un registro cuando necesitas más que una lista: iconos, grupos con título, una casilla para mostrar u ocultar algo o una opción única para ordenar.
+- Agrupa con MenuGroup y dale label: el título se ve y un lector de pantalla lo anuncia al entrar en el grupo.
+- Marca con danger las acciones destructivas, sepáralas con MenuSeparator y ponlas al final.
+- Usa keepOpen cuando la persona va a elegir varias cosas seguidas, como columnas visibles.
+- Para una lista de acciones sin más, DropdownMenu es más corto.
+
+**Qué evitar**
+
+- Para elegir un valor de un formulario usa Select, Combobox o RadioGroup.
+- No metas campos de texto ni otros controles: para contenido libre usa Popover.
+- Con un IconButton como disparador, no dejes la acción principal escondida en el menú: muéstrala como Button.
+
+**Accesibilidad**
+
+- El disparador lleva aria-haspopup="menu", aria-expanded y aria-controls. Con un IconButton, su label es el nombre del botón; pon el mismo en el label del menú.
+- Las casillas son menuitemcheckbox y las opciones únicas menuitemradio, con aria-checked: se anuncia si están marcadas.
+- MenuLabel suelto es solo visual. Para que el título se oiga con sus opciones, usa el label de MenuGroup o de MenuRadioGroup.
+
+**Nota:** Sigue el patrón Menu Button de la APG. Flecha abajo o arriba sobre el disparador abre en la primera o en la última opción; las flechas, Inicio, Fin y la inicial mueven el foco y saltan las desactivadas. Enter elige y cierra; en una casilla o una opción única, Espacio la marca sin cerrar el menú. Escape cierra y devuelve el foco al disparador; Tab sale y lo cierra. Elegir cierra el menú salvo con keepOpen. Sale en la capa superior, junto al disparador. DropdownMenu es un atajo de Menu para una lista de items.
 
 ## IconButton
 

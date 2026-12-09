@@ -56,7 +56,7 @@ En React, todos los componentes aceptan `ref`.
 - **Armazón:** `AppShell`, `Nav`, `NavSection`, `NavGroup`, `NavItem`, `AppSearch`, `AppLogo`, `Avatar`, `AvatarGroup`, `PageHeader`
 - **Maquetación y texto:** `Container`, `Stack`, `Grid`, `Separator`, `Heading`, `Text`, `Link`, `Kbd`
 - **Tarjetas:** `Card` (`variant`: `panel`, `alert` o `plain`), `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`
-- **Acciones:** `Button`, `IconButton`, `CopyButton`, `DropdownMenu`, `ContextMenu`, `CommandPalette`, `ActionBar`
+- **Acciones:** `Button`, `IconButton`, `CopyButton`, `DropdownMenu`, `Menu` (con `MenuItem`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuGroup`, `MenuLabel` y `MenuSeparator`, desde 0.11), `ContextMenu`, `CommandPalette`, `ActionBar`
 - **Formularios:** `Field`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `NumberInput`, `PasswordInput`, `SearchInput`, `Combobox`, `MultiSelect`, `SegmentedControl`, `ToggleGroup`, `DatePicker`, `DateRangePicker`, `TimePicker`, `Calendar`, `FileUpload`
 - **Campos españoles:** `NifInput`, `IbanInput`, `PhoneInput`, `AddressInput`
 - **Datos:** `Table`, `DataTable` (orden, selección, paginación, datos del servidor con `manual`, selector de columnas, cabecera fija con `maxHeight`, filas virtuales automáticas a partir de 200 filas, CSV), `Pagination`, `FilterBar`, `FilterChip`, `DescriptionList`, `Timeline`, `Stepper`, `Kpi`, `KpiGroup`, `Badge`, `Tag`, `Status`, `Meter`, `Progress`
@@ -134,7 +134,7 @@ La sintaxis completa y los eventos están en `node_modules/@1k5-tech-es/grado-el
 
 Úsalas en lugar de montarlas a mano:
 
-- **Atajos:** `shortcut={['⌘', 'K']}` en `Button`, `Tooltip`, las opciones de `DropdownMenu` y `ContextMenu` y la acción de `toast()`. Pinta las teclas y pone `aria-keyshortcuts`; la tecla la escucha la app.
+- **Atajos:** `shortcut={['⌘', 'K']}` en `Button`, `Tooltip`, las opciones de `DropdownMenu` y `ContextMenu`, `MenuItem` y la acción de `toast()`. Pinta las teclas y pone `aria-keyshortcuts`; la tecla la escucha la app.
 - **Listados:** `PageHeader variant="bar"` (fila de 44 px con un `SegmentedControl` para las vistas), `KpiGroup variant="strip"`, `FilterBar` con filtros en partes (`{ id, field, operator, value }` y `onEditFilter`), `DataTable groupBy` (con `groupLabel` y grupos plegables) y `Status progress` (`backlog`, `todo`, `started`, `waiting`, `done`, `canceled`) para flujos con orden.
 - **Fichas:** `Select variant="property"` para estado, responsable o prioridad; `Drawer modal={false}` para una vista previa sin velo; `Timeline` con `progress`, `author` y `comment` para la actividad.
 - **Formularios:** `DatePicker natural` («mañana», «viernes», «en 2 semanas», «20/11»; el valor sigue siendo ISO), `Combobox onCreate` (Vue: `creatable` y `@create`) y `RadioGroup variant="card"` para tarifas o planes.
@@ -145,7 +145,7 @@ Al actualizar desde 0.9: un único diseño («Jornada»), sin temas; `Tabs` vuel
 ## 10. Trampas conocidas (0.10.0)
 
 - **`Dialog` deja su contenido montado aunque esté cerrado.** Si dentro hay algo pesado (un editor, un formulario con peticiones), móntalo solo cuando esté abierto: `{open && <Contenido />}` o `v-if="open"`.
-- **`DropdownMenu` solo acepta `items` (`id`, `label`, `disabled`, `danger`, `separator`, `shortcut`) y `onAction(id)`.** No tiene disparador propio, iconos, opciones marcadas ni contenido libre. Para eso, haz un menú propio con las clases `k5-menu__…`.
+- **`DropdownMenu` solo acepta `items` (`id`, `label`, `disabled`, `danger`, `separator`, `shortcut`) y `onAction(id)`.** No tiene disparador propio, iconos ni opciones marcadas. Hasta la 0.10, para eso había que hacer un menú propio con las clases `k5-menu__…`; desde la 0.11, usa `Menu` y sus partes: disparador propio (`trigger`, en Vue `#trigger`), `MenuItem` con `icon`, `danger`, `shortcut` y `keepOpen`, `MenuGroup` con título, `MenuCheckboxItem` y `MenuRadioGroup`. Contenido libre (campos, texto) sigue siendo cosa de `Popover`.
 - **`ContextMenu` puede cambiar sus opciones según lo que haya bajo el puntero.** El `onContextMenu` (`@contextmenu`) de un hijo se ejecuta antes de que se abra el menú: prepara `items` ahí. Si el hijo llama a `event.stopPropagation()`, el menú no se abre. No hace falta un menú propio para un lienzo o un plano.
 - **Hasta la 0.10, `Popover` no se abre en la capa superior** (*top layer*): dentro de un contenedor con `overflow: hidden` puede quedar recortado. Desde la 0.11, Popover, DropdownMenu, ContextMenu, Tooltip y las listas de los campos (Combobox, MultiSelect, TimePicker, AddressInput) salen en la capa superior y siguen a su control; no hace falta sacarlos del contenedor.
 - **Botón destructivo:** existen `variant="danger"` y `variant="destructive"`; las dos se mantienen.
