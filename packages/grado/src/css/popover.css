@@ -63,6 +63,17 @@
   margin-bottom: var(--k5-space-1-5);
   animation-name: k5-popover-in-top;
 }
+/* 0.11: el panel se abre en la capa superior del navegador (popover="manual") con position: fixed,
+   y React y Vue le ponen top y left. Así no lo recorta un contenedor con overflow (Card, Dialog) ni
+   queda debajo de un diálogo. Aquí se anula el centrado que el navegador da a [popover] y la
+   colocación de arriba, que sigue valiendo para el HTML sin el atributo. */
+.k5-popover__content[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  translate: none;
+}
 .k5-popover__title {
   margin: 0 0 var(--k5-space-1-5);
   font-size: var(--k5-text-ui);

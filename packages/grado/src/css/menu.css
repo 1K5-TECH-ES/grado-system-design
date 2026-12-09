@@ -48,6 +48,15 @@
   left: 0;
 }
 
+/* 0.11: menús y listas en la capa superior del navegador (popover="manual"), como el Popover:
+   position: fixed, y React y Vue ponen top, left y, en las listas, el ancho del campo. */
+.k5-menu__content[popover],
+.k5-combobox__list[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+
 .k5-menu__item,
 .k5-combobox__option {
   display: flex;
@@ -170,6 +179,15 @@
   transform: translateX(-50%);
   animation: k5-fade-in var(--k5-duration-fast) var(--k5-ease-out);
   pointer-events: none;
+}
+
+/* 0.11: el tooltip también va en la capa superior, encima del control y centrado con él. */
+.k5-tooltip__content[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  transform: none;
 }
 
 /* Atajo de una opción de menú (shortcut), a la derecha. */

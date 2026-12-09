@@ -1,10 +1,10 @@
 import { defineComponent, h, onBeforeUnmount, ref, watch, type PropType } from 'vue'
 import { cx, ICON_PATHS, keyShortcuts } from '@1k5-tech-es/grado/classes'
-import { moveFocus, overflowsSide, type MenuItem } from '@1k5-tech-es/grado/patterns'
+import { moveFocus, type MenuItem } from '@1k5-tech-es/grado/patterns'
 import { Button } from './Button.js'
 import { shortcutKeys } from './ShortcutKeys.js'
 import { pathIcon } from './PathIcon.js'
-import { autoId } from './helpers.js'
+import { autoId, useFloating } from './helpers.js'
 
 export const DropdownMenu = defineComponent({
   name: 'K5DropdownMenu',
@@ -20,18 +20,16 @@ export const DropdownMenu = defineComponent({
       root = ref<HTMLElement>(),
       menu = ref<HTMLElement>(),
       id = autoId('k5-menu')
-    // Si el menú no cabe por el lado pedido (ventana o contenedor con scroll), se abre hacia el otro.
-    const flipped = ref(false)
-    watch(
-      open,
-      (value) => {
-        flipped.value = false
-        if (value && menu.value && overflowsSide(menu.value, props.align === 'end' ? 'left' : 'right')) flipped.value = true
-      },
-      { flush: 'post' },
-    )
     let first = 'first'
     const trigger = () => root.value?.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')
+    // El menú va en la capa superior, bajo el botón: no lo recorta ningún contenedor. Si no cabe
+    // por abajo o con su borde, se abre por el otro lado.
+    const { placement, panelProps } = useFloating(
+      () => open.value,
+      trigger,
+      menu,
+      () => ({ align: props.align }),
+    )
     const outside = (event: PointerEvent) => {
       if (!root.value?.contains(event.target as Node)) open.value = false
     }
@@ -40,7 +38,7 @@ export const DropdownMenu = defineComponent({
       (value) => {
         if (value) {
           const buttons = menu.value?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
-          if (buttons?.length) buttons[first === 'last' ? buttons.length - 1 : 0].focus()
+          if (buttons?.length) buttons[first === 'last' ? buttons.length - 1 : 0].focus({ preventScroll: true })
           document.addEventListener('pointerdown', outside)
         } else document.removeEventListener('pointerdown', outside)
       },
@@ -85,7 +83,8 @@ export const DropdownMenu = defineComponent({
                 'div',
                 {
                   ref: menu,
-                  class: cx('k5-menu__content', (props.align === 'start') !== flipped.value && 'k5-menu__content--start'),
+                  class: cx('k5-menu__content', (placement.value?.align ?? props.align) === 'start' && 'k5-menu__content--start'),
+                  ...panelProps.value,
                   role: 'menu',
                   'aria-label': props.label,
                   id,

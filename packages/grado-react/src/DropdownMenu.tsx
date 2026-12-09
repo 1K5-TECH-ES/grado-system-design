@@ -1,11 +1,11 @@
 'use client'
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { cx, ICON_PATHS, keyShortcuts } from '@1k5-tech-es/grado/classes'
-import { moveFocus, overflowsSide, type MenuItem } from '@1k5-tech-es/grado/patterns'
+import { moveFocus, type MenuItem } from '@1k5-tech-es/grado/patterns'
 import { Button } from './Button.js'
 import { ShortcutKeys } from './ShortcutKeys.js'
 import { PathIcon } from './PathIcon.js'
-import { useAutoId } from './hooks.js'
+import { useAutoId, useFloating } from './hooks.js'
 
 export interface DropdownMenuProps {
   label: string
@@ -26,19 +26,13 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(functi
   useImperativeHandle(ref, () => root.current as HTMLDivElement, [])
   const first = useRef<'first' | 'last'>('first'),
     id = useAutoId('k5-menu')
-  // Si el menú no cabe por el lado pedido (ventana o contenedor con scroll), se abre hacia el otro.
-  const [flipped, setFlipped] = useState(false)
-  useLayoutEffect(() => {
-    if (!open) {
-      setFlipped(false)
-      return
-    }
-    if (menu.current && overflowsSide(menu.current, align === 'end' ? 'left' : 'right')) setFlipped(true)
-  }, [open, align])
+  // El menú va en la capa superior, bajo el botón: no lo recorta ningún contenedor. Si no cabe
+  // por abajo o con su borde, se abre por el otro lado.
+  const { placement, panelProps } = useFloating(open, () => trigger.current, menu, { align })
   useEffect(() => {
     if (!open) return
     const buttons = menu.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
-    if (buttons?.length) buttons[first.current === 'last' ? buttons.length - 1 : 0].focus()
+    if (buttons?.length) buttons[first.current === 'last' ? buttons.length - 1 : 0].focus({ preventScroll: true })
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false)
     }
@@ -78,7 +72,8 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(functi
       {open && (
         <div
           ref={menu}
-          className={cx('k5-menu__content', (align === 'start') !== flipped && 'k5-menu__content--start')}
+          className={cx('k5-menu__content', (placement?.align ?? align) === 'start' && 'k5-menu__content--start')}
+          {...panelProps}
           role="menu"
           aria-label={label}
           id={id}

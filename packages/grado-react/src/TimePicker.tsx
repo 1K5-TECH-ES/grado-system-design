@@ -5,7 +5,7 @@ import { nearestTime, normalizeTime, timeError, timeSlots } from '@1k5-tech-es/g
 import { Input, useField } from './Field.js'
 import { PathIcon } from './PathIcon.js'
 import { useGrado } from './Locale.js'
-import { useAutoId, useValue } from './hooks.js'
+import { useAutoId, useFloating, useValue } from './hooks.js'
 import { useCheck } from './field-check.js'
 
 export interface TimePickerProps {
@@ -113,6 +113,10 @@ export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(function
     input.current?.focus()
   }
 
+  // La lista va en la capa superior, bajo el campo y con su ancho: no la recorta ningún contenedor.
+  // Si no cabe debajo, se abre encima.
+  const list = useRef<HTMLUListElement>(null)
+  const { panelProps } = useFloating(open, () => list.current?.parentElement, list, { matchWidth: true })
   return (
     <div
       className={cx('k5-time-picker', className)}
@@ -192,7 +196,7 @@ export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(function
           }}
         />
         {open ? (
-          <ul className="k5-combobox__list" id={listId} role="listbox" aria-label={m.timeOptions} tabIndex={-1}>
+          <ul ref={list} {...panelProps} className="k5-combobox__list" id={listId} role="listbox" aria-label={m.timeOptions} tabIndex={-1}>
             {slots.length ? (
               slots.map((slot, index) => (
                 <li

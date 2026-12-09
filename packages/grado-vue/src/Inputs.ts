@@ -14,7 +14,7 @@ import {
 import { useControl, useField } from './Field.js'
 import { pathIcon } from './PathIcon.js'
 import { useGrado } from './Locale.js'
-import { autoId, booleanOptional, model } from './helpers.js'
+import { autoId, booleanOptional, model, useFloating } from './helpers.js'
 
 /**
  * Campo numérico que entiende la coma decimal («8,4») y devuelve un número (8.4) con
@@ -349,6 +349,15 @@ export const MultiSelect = defineComponent({
         active.value = next === null ? -1 : enabled[next]
       }
     }
+    // La lista va en la capa superior, bajo el campo y con su ancho: no la recorta ningún
+    // contenedor. Si no cabe debajo, se abre encima.
+    const list = ref<HTMLElement>()
+    const { panelProps } = useFloating(
+      () => open.value,
+      () => list.value?.parentElement,
+      list,
+      () => ({ matchWidth: true }),
+    )
     return () => {
       const m = t.value.messages
       const f = field?.value
@@ -434,6 +443,8 @@ export const MultiSelect = defineComponent({
             ? h(
                 'ul',
                 {
+                  ref: list,
+                  ...panelProps.value,
                   class: 'k5-combobox__list',
                   id: listId,
                   role: 'listbox',

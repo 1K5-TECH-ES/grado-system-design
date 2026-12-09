@@ -200,7 +200,7 @@ test('popover: disparador y panel enlazados, con nombre', () => {
   assert.doesNotMatch(closed, /role="dialog"/)
   const open = html['popover abierto con título, arriba y al final']
   assert.match(open, /aria-controls="cups"/)
-  assert.match(open, /aria-labelledby="cups-title" class="[^"]*" id="cups" role="dialog" tabindex="-1"/)
+  assert.match(open, /aria-labelledby="cups-title" class="[^"]*" id="cups" popover="manual" role="dialog" tabindex="-1"/)
   assert.match(open, /<p class="k5-popover__title" id="cups-title">/)
   assert.match(open, /k5-popover__content--end k5-popover__content--top/)
   const custom = html['popover abierto y centrado con disparador propio']

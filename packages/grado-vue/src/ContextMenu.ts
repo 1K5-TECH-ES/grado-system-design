@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, onBeforeUnmount, ref, watch, type PropType } from 'vue'
 import { cx, keyShortcuts } from '@1k5-tech-es/grado/classes'
-import { menuPosition, moveFocus, type MenuItem } from '@1k5-tech-es/grado/patterns'
+import { menuPosition, moveFocus, raisePanel, type MenuItem } from '@1k5-tech-es/grado/patterns'
 import { shortcutKeys } from './ShortcutKeys.js'
 import { useGrado } from './Locale.js'
 import { autoId } from './helpers.js'
@@ -53,12 +53,14 @@ export const ContextMenu = defineComponent({
       window[method]('scroll', outside, true)
       window[method]('resize', outside)
     }
-    // Mide el menú antes de pintarlo y lo coloca dentro de la ventana.
+    // Lo sube a la capa superior (encima de todo, sin recortes), lo mide antes de pintarlo y lo
+    // coloca dentro de la ventana.
     watch(point, async (value, old) => {
       at.value = null
       if (!value) return listen(false)
       await nextTick()
       if (!menu.value || point.value !== value) return
+      raisePanel(menu.value)
       const view = document.documentElement
       at.value = menuPosition(
         value,
@@ -66,7 +68,7 @@ export const ContextMenu = defineComponent({
         { width: view.clientWidth, height: view.clientHeight },
       )
       if (!old) {
-        menu.value.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+        menu.value.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
         listen(true)
       }
     })
@@ -112,6 +114,7 @@ export const ContextMenu = defineComponent({
                   role: 'menu',
                   'aria-label': props.label ?? t.value.messages.actions,
                   class: 'k5-menu__content k5-context-menu__content',
+                  popover: 'manual',
                   style: { left: `${(at.value ?? point.value).x}px`, top: `${(at.value ?? point.value).y}px` },
                   onKeydown: (event: KeyboardEvent) => {
                     event.stopPropagation()

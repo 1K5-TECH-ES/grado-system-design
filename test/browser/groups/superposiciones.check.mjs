@@ -53,6 +53,68 @@ export async function check(page, { expect }) {
   await expect(panel).toHaveCount(0)
   await expect(help.locator('[aria-haspopup=dialog]')).toBeFocused()
 
+  // Capa flotante: en una caja baja con scroll, el panel sale entero y encima de todo (capa superior),
+  // la caja no se desplaza al llevar el foco dentro, y el panel sigue al botón cuando la página se mueve.
+  const box48 = page.locator('#sp-float > div')
+  // Lo que hay en un punto del panel es el propio panel: ni lo recorta la caja ni lo tapa nada.
+  const onTop = (locator) =>
+    locator.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return [r.top + 4, r.top + r.height / 2, r.bottom - 4].every((y) => el.contains(document.elementFromPoint(r.left + r.width / 2, y)))
+    })
+  const inView = async (locator) => {
+    const b = await settled(locator)
+    const view = page.viewportSize()
+    expect(b.x).toBeGreaterThanOrEqual(0)
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.x + b.width).toBeLessThanOrEqual(view.width)
+    expect(b.y + b.height).toBeLessThanOrEqual(view.height)
+    return b
+  }
+  await box48.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const floatTrigger = box48.locator('[aria-haspopup=dialog]')
+  const floatPanel = box48.locator('[role=dialog]')
+  await floatTrigger.click()
+  await expect(floatPanel.locator('button')).toBeFocused()
+  let panelBox = await inView(floatPanel)
+  expect(panelBox.height).toBeGreaterThan(48)
+  expect(await onTop(floatPanel)).toBe(true)
+  expect(await box48.evaluate((el) => el.scrollTop)).toBe(0)
+  let triggerBox = await floatTrigger.boundingBox()
+  // Debajo del botón, alineado con su borde izquierdo.
+  expect(Math.abs(panelBox.y - (triggerBox.y + triggerBox.height + 6))).toBeLessThan(2)
+  expect(Math.abs(panelBox.x - triggerBox.x)).toBeLessThan(2)
+  // Si la página se mueve, el panel va con el botón.
+  await page.mouse.wheel(0, 40)
+  await expect
+    .poll(async () => Math.round((await floatPanel.boundingBox()).y - (await floatTrigger.boundingBox()).y))
+    .toBe(Math.round(panelBox.y - triggerBox.y))
+  await page.keyboard.press('Escape')
+  await expect(floatPanel).toHaveCount(0)
+  await expect(floatTrigger).toBeFocused()
+  // Al fondo de la ventana no cabe debajo: se abre hacia arriba.
+  await box48.evaluate((el) => el.scrollIntoView({ block: 'end' }))
+  await floatTrigger.click()
+  panelBox = await inView(floatPanel)
+  triggerBox = await floatTrigger.boundingBox()
+  expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(triggerBox.y)
+  await expect(floatPanel).toHaveClass(/k5-popover__content--top/)
+  await page.keyboard.press('Escape')
+  await expect(floatPanel).toHaveCount(0)
+  // El menú desplegable, igual: entero, encima, y con el teclado de siempre.
+  await box48.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const floatMenu = box48.locator('[role=menu]')
+  await box48.locator('[aria-haspopup=menu]').click()
+  await expect(floatMenu.locator('[role=menuitem]').first()).toBeFocused()
+  await inView(floatMenu)
+  expect(await onTop(floatMenu)).toBe(true)
+  expect(await box48.evaluate((el) => el.scrollTop)).toBe(0)
+  await page.keyboard.press('ArrowDown')
+  await expect(floatMenu.locator('[role=menuitem]').last()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(floatMenu).toHaveCount(0)
+  await expect(box48.locator('[aria-haspopup=menu]')).toBeFocused()
+
   // Banner: se cierra con su botón; danger se anuncia como alerta.
   await expect(page.locator('#sp-banner .k5-banner--danger')).toHaveAttribute('role', 'alert')
   await page.locator('#sp-banner .k5-banner--warning .k5-close').click()

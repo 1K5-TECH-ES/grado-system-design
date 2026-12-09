@@ -1,8 +1,7 @@
 import { cloneVNode, defineComponent, h, isVNode, onBeforeUnmount, onMounted, ref, watch, type PropType, type VNode } from 'vue'
 import { popoverClass, type PopoverAlign, type PopoverSide } from '@1k5-tech-es/grado/classes'
-import { overflowsSide } from '@1k5-tech-es/grado/patterns'
 import { Button } from './Button.js'
-import { autoId, booleanOptional, model } from './helpers.js'
+import { autoId, booleanOptional, model, useFloating } from './helpers.js'
 
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
@@ -21,8 +20,9 @@ export const Popover = defineComponent({
     title: String,
     open: booleanOptional,
     defaultOpen: Boolean,
-    /** Borde del disparador con el que se alinea el panel. Si no cabe, se abre hacia el otro lado. */
+    /** Borde del disparador con el que se alinea el panel. Si no cabe, se alinea con el otro. */
     align: { type: String as PropType<PopoverAlign>, default: 'start' },
+    /** Lado por el que se abre. Si no cabe, se abre por el otro. */
     side: { type: String as PropType<PopoverSide>, default: 'bottom' },
     id: String,
   },
@@ -42,8 +42,14 @@ export const Popover = defineComponent({
       setOpen(false)
       if (restore) toggler()?.focus()
     }
-    // Si el panel no cabe por su lado (ventana o contenedor con scroll), se alinea con el otro borde.
-    const placed = ref<PopoverAlign>(props.align)
+    // El panel va en la capa superior, junto al disparador: no lo recorta ningún contenedor. Si no
+    // cabe por su lado o con su borde, se abre por el otro.
+    const { placement, panelProps } = useFloating(
+      () => open.value,
+      toggler,
+      panel,
+      () => ({ side: props.side, align: props.align }),
+    )
     // Si la app cierra el panel con el foco dentro (una opción que elige y cierra), el foco se
     // quedaría en <body> al desaparecer el panel: vuelve al disparador, como con Escape. Después del
     // evento: con Enter, el disparador enfocado a mitad de la pulsación la recibiría y volvería a abrir.
@@ -59,20 +65,10 @@ export const Popover = defineComponent({
       if (inside && !node.closest?.(FOCUSABLE)) setTimeout(() => toggler()?.focus())
     }
     watch(
-      [open, () => props.align],
-      ([value]) => {
-        placed.value = props.align
-        if (!value) return document.removeEventListener('pointerdown', outside)
-        if (!panel.value) return
-        if (props.align !== 'end' && overflowsSide(panel.value, 'right')) placed.value = 'end'
-        else if (props.align !== 'start' && overflowsSide(panel.value, 'left')) placed.value = 'start'
-      },
-      { flush: 'post' },
-    )
-    watch(
       open,
       (value) => {
         if (!value) {
+          document.removeEventListener('pointerdown', outside)
           if (!focusInside) return
           focusInside = false
           setTimeout(() => {
@@ -81,8 +77,9 @@ export const Popover = defineComponent({
           })
           return
         }
-        // Al abrir, el foco pasa al primer elemento enfocable del panel o, si no hay, al panel.
-        ;(panel.value?.querySelector<HTMLElement>(FOCUSABLE) ?? panel.value)?.focus()
+        // Al abrir, el foco pasa al primer elemento enfocable del panel o, si no hay, al panel. Sin
+        // desplazar nada: el panel ya está a la vista.
+        ;(panel.value?.querySelector<HTMLElement>(FOCUSABLE) ?? panel.value)?.focus({ preventScroll: true })
         document.addEventListener('pointerdown', outside)
       },
       { flush: 'post' },
@@ -135,7 +132,11 @@ export const Popover = defineComponent({
                   tabindex: -1,
                   'aria-labelledby': hasTitle ? `${id()}-title` : undefined,
                   'aria-label': hasTitle ? undefined : props.label,
-                  class: popoverClass({ align: placed.value, side: props.side }),
+                  class: popoverClass({
+                    align: placement.value?.align ?? props.align,
+                    side: (placement.value?.side as PopoverSide | undefined) ?? props.side,
+                  }),
+                  ...panelProps.value,
                   onFocusin: () => (focusInside = true),
                   onFocusout: (event: FocusEvent) => {
                     // Sin relatedTarget, el foco no se ha ido a otro sitio: el panel está desapareciendo.

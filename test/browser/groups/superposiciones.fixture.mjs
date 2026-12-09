@@ -43,6 +43,22 @@ export function render({ C, make, section, button, set, state, update, isVue }) 
       ),
       C('Popover', { label: 'Ayuda', align: 'end' }, 'Sin controles dentro'),
     ),
+    // Capa flotante (0.11): una caja baja con su propio scroll, como una tarjeta o el cuerpo de un diálogo.
+    // El panel tiene que salir entero, por encima de todo y sin mover el scroll de la caja.
+    section(
+      'sp-float',
+      make(
+        'div',
+        { style: { height: '48px', overflow: 'auto', display: 'flex', gap: '8px' } },
+        C(
+          'Popover',
+          { label: 'Detalle de la factura', title: 'Factura de noviembre' },
+          make('p', null, 'Tarifa 2.0TD · 312 kWh'),
+          C('Button', { variant: 'secondary', size: 'sm' }, 'Descargar'),
+        ),
+        C('DropdownMenu', { label: 'Acciones de la factura', items: menu }),
+      ),
+    ),
     section(
       'sp-banner',
       state.spBanner

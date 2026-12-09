@@ -23,8 +23,11 @@ const LIMITS = {
   'grado-elements.min.js': 14.5 * KB,
   // Los adaptadores, con los componentes que usan; sin la librería de formularios.
   // 0.9: de 24 a 25 KB: DatePicker natural lleva Combobox y el analizador de fechas escritas.
-  '@1k5-tech-es/grado-react/react-hook-form': 25 * KB,
-  '@1k5-tech-es/grado-vue/vee-validate': 15 * KB,
+  // 0.11: de 25 a 26 KB. La capa flotante de las listas (Combobox, MultiSelect, TimePicker, AddressInput)
+  // pesa 1 KB aquí: 24,3 KB antes, 25,3 KB después.
+  '@1k5-tech-es/grado-react/react-hook-form': 26 * KB,
+  // 0.11: de 15 a 15,5 KB, por la misma capa: 14,0 KB antes, 14,9 KB después (y CI mide 0,1 KB más).
+  '@1k5-tech-es/grado-vue/vee-validate': 15.5 * KB,
   // Labs (0.6): todo junto, con sus textos en tres idiomas. Fase 1 (utilidades): 14 y 14,5 KB;
   // fase 2 (TariffComparison, SignaturePad, SolarForecast): 20,7 y 21,2 KB. Un 10 % de margen.
   'labs.css': 2.2 * KB,
@@ -59,7 +62,8 @@ const IMPORTS = {
   // Popover 9,2 KB, DropdownMenu 9,6 KB y Tooltip 7,9 KB. Margen de unos 0,8 KB.
   Popover: { names: ['Popover'], limit: 10 * KB },
   DropdownMenu: { names: ['DropdownMenu'], limit: 10.5 * KB },
-  Tooltip: { names: ['Tooltip'], limit: 8.5 * KB },
+  // Tooltip no comparte la capa con nada más y se la lleva entera: 7,9 → 8,8 KB (Vue 9,0). De 8,5 a 9,5 KB.
+  Tooltip: { names: ['Tooltip'], limit: 9.5 * KB },
   PriceChart: { names: ['PriceChart'], limit: 10.5 * KB },
 }
 

@@ -100,6 +100,9 @@ try {
     // Escape con un Tooltip abierto dentro quita solo el tooltip; el siguiente Escape cierra el diálogo.
     await page.locator('#dialog .k5-tooltip button').focus()
     await expect(page.locator('#dialog [role=tooltip]')).toBeVisible()
+    // Sale en la capa superior, después del diálogo modal y por tanto encima (no recibe el puntero,
+    // así que se comprueba la capa y no lo que hay bajo un punto).
+    expect(await page.locator('#dialog [role=tooltip]').evaluate((el) => el.matches(':popover-open'))).toBe(true)
     await page.keyboard.press('Escape')
     await expect(page.locator('#dialog [role=tooltip]')).toHaveCount(0)
     await expect(page.locator('#dialog dialog')).toBeVisible()

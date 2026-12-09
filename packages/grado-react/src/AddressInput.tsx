@@ -6,7 +6,7 @@ import { nextIndex, type AddressOption } from '@1k5-tech-es/grado/patterns'
 import { Input, useField } from './Field.js'
 import { PathIcon } from './PathIcon.js'
 import { useGrado } from './Locale.js'
-import { useAutoId, useValue } from './hooks.js'
+import { useAutoId, useFloating, useValue } from './hooks.js'
 
 export interface AddressInputProps {
   /** Busca direcciones con tu proveedor (Google Places, CartoCiudad, Catastro…). */
@@ -140,6 +140,10 @@ export const AddressInput = forwardRef<HTMLInputElement, AddressInputProps>(func
           : ''
   const activeOption = status ? undefined : options[active]
 
+  // La lista va en la capa superior, bajo el campo y con su ancho: no la recorta ningún contenedor.
+  // Si no cabe debajo, se abre encima.
+  const list = useRef<HTMLUListElement>(null)
+  const { panelProps } = useFloating(open, () => list.current?.parentElement, list, { matchWidth: true })
   return (
     <div
       className={cx('k5-address-input', className)}
@@ -202,7 +206,15 @@ export const AddressInput = forwardRef<HTMLInputElement, AddressInputProps>(func
         }}
       />
       {open ? (
-        <ul className="k5-combobox__list" id={listId} role="listbox" aria-label={label ?? m.addressOptions} tabIndex={-1}>
+        <ul
+          ref={list}
+          {...panelProps}
+          className="k5-combobox__list"
+          id={listId}
+          role="listbox"
+          aria-label={label ?? m.addressOptions}
+          tabIndex={-1}
+        >
           {status ? (
             <li role="presentation" className="k5-combobox__empty">
               {status}

@@ -5,17 +5,14 @@ import {
   isValidElement,
   useEffect,
   useImperativeHandle,
-  useLayoutEffect,
   useRef,
-  useState,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
 } from 'react'
 import { cx, popoverClass, type PopoverAlign, type PopoverSide } from '@1k5-tech-es/grado/classes'
-import { overflowsSide } from '@1k5-tech-es/grado/patterns'
 import { Button } from './Button.js'
-import { useAutoId, useValue } from './hooks.js'
+import { useAutoId, useFloating, useValue } from './hooks.js'
 
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
@@ -31,8 +28,9 @@ export interface PopoverProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Borde del disparador con el que se alinea el panel. Si no cabe, se abre hacia el otro lado. */
+  /** Borde del disparador con el que se alinea el panel. Si no cabe, se alinea con el otro. */
   align?: PopoverAlign
+  /** Lado por el que se abre. Si no cabe, se abre por el otro. */
   side?: PopoverSide
   id?: string
   className?: string
@@ -66,14 +64,9 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     setOpen(false)
     if (restore) toggler()?.focus()
   }
-  // Si el panel no cabe por su lado (ventana o contenedor con scroll), se alinea con el otro borde.
-  const [placed, setPlaced] = useState<PopoverAlign>(align)
-  useLayoutEffect(() => {
-    setPlaced(align)
-    if (!open || !panel.current) return
-    if (align !== 'end' && overflowsSide(panel.current, 'right')) setPlaced('end')
-    else if (align !== 'start' && overflowsSide(panel.current, 'left')) setPlaced('start')
-  }, [open, align])
+  // El panel va en la capa superior, junto al disparador: no lo recorta ningún contenedor. Si no
+  // cabe por su lado o con su borde, se abre por el otro.
+  const { placement, panelProps } = useFloating(open, toggler, panel, { side, align })
   const latest = useRef(close)
   latest.current = close
   // Si la app cierra el panel con el foco dentro (una opción que elige y cierra), el foco se
@@ -95,8 +88,9 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     const first = !mounted.current
     mounted.current = true
     if (!open) return
-    // Al abrir, el foco pasa al primer elemento enfocable del panel o, si no hay, al panel.
-    if (!first) (panel.current?.querySelector<HTMLElement>(FOCUSABLE) ?? panel.current)?.focus()
+    // Al abrir, el foco pasa al primer elemento enfocable del panel o, si no hay, al panel. Sin
+    // desplazar nada: el panel ya está a la vista.
+    if (!first) (panel.current?.querySelector<HTMLElement>(FOCUSABLE) ?? panel.current)?.focus({ preventScroll: true })
     const outside = (event: PointerEvent) => {
       const node = event.target as Element
       if (root.current?.contains(node)) return
@@ -154,7 +148,8 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
           tabIndex={-1}
           aria-labelledby={hasTitle ? titleId : undefined}
           aria-label={hasTitle ? undefined : label}
-          className={popoverClass({ align: placed, side })}
+          className={popoverClass({ align: placement?.align ?? align, side: (placement?.side as PopoverSide) ?? side })}
+          {...panelProps}
           onFocus={() => (focusInside.current = true)}
           onBlur={(event) => {
             // Sin relatedTarget, el foco no se ha ido a otro sitio: el panel está desapareciendo.

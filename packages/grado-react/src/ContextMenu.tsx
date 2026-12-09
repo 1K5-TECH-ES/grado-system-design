@@ -1,7 +1,7 @@
 'use client'
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cx, keyShortcuts } from '@1k5-tech-es/grado/classes'
-import { menuPosition, moveFocus, type MenuItem } from '@1k5-tech-es/grado/patterns'
+import { menuPosition, moveFocus, raisePanel, type MenuItem } from '@1k5-tech-es/grado/patterns'
 import { ShortcutKeys } from './ShortcutKeys.js'
 import { useGrado } from './Locale.js'
 import { useAutoId } from './hooks.js'
@@ -50,9 +50,11 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   }
   const latest = useRef(close)
   latest.current = close
-  // Mide el menú antes de pintarlo y lo coloca dentro de la ventana.
+  // Lo sube a la capa superior (encima de todo, sin recortes), lo mide antes de pintarlo y lo
+  // coloca dentro de la ventana.
   useLayoutEffect(() => {
     if (!point || !menu.current) return
+    raisePanel(menu.current)
     const view = document.documentElement
     setAt(
       menuPosition(
@@ -64,7 +66,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   }, [point])
   useEffect(() => {
     if (!open) return
-    menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+    menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
     const outside = (event: PointerEvent) => {
       if (!menu.current?.contains(event.target as Node)) latest.current(false)
     }
@@ -115,6 +117,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
           role="menu"
           aria-label={label ?? m.actions}
           className="k5-menu__content k5-context-menu__content"
+          popover="manual"
           style={{ left: (at ?? point).x, top: (at ?? point).y }}
           onKeyDown={(event) => {
             event.stopPropagation()
