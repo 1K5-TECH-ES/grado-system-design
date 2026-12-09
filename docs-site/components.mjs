@@ -750,7 +750,12 @@ function receive(incoming) {
     ),
     [
       ['rows / columns / rowKey / caption', 'Datos, columnas, clave estable y nombre accesible', 'Obligatorios'],
-      ['columns', 'key, header, sortable, numeric (alinea a la derecha con cifras tabulares), render, sortValue, hideable, csvValue', '—'],
+      [
+        'columns',
+        'key, header, sortable, numeric (alinea a la derecha con cifras tabulares), render, sortValue, hideable, csvValue, wrap (su cabecera se parte, 0.11)',
+        '—',
+      ],
+      ['wrapHeader', 'Las cabeceras se parten en varias líneas para que la tabla quepa en su caja (0.11)', 'false'],
       ['selectedKeys', 'React: onSelectionChange · Vue: v-model:selected-keys', '[]'],
       ['page / sort', 'Estado controlado opcional y eventos de cambio', '1 / sin orden'],
       [
@@ -915,6 +920,7 @@ function receive(incoming) {
       ['month', 'Mes visible YYYY-MM. React: onMonthChange · Vue: v-model:month', 'El de la fecha elegida'],
       ['weekStartsOn', '1 lunes · 0 domingo', '1'],
       ['plain', 'Sin borde, para dentro de una tarjeta', 'false'],
+      ['wrapHeader', 'Las cabeceras se parten en varias líneas para que la tabla quepa en su caja (0.11)', 'false'],
     ],
     'Se muestra en la página: ponlo en una Card, un Drawer o un Dialog. Flechas: días y semanas. Re Pág y Av Pág: meses; con Mayúsculas, años. Inicio y Fin: principio y final de la semana.',
   ),

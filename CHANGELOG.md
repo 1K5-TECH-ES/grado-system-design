@@ -96,6 +96,12 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - `lazy`: cada panel se monta la primera vez que se abre y se queda montado, con su estado. Sin `lazy`, todos se montan al principio, como hasta ahora. El panel sin abrir sigue en el HTML, vacío, porque la pestaña lo enlaza con `aria-controls`.
 - Pruebas: paridad de HTML con y sin `lazy`; en el navegador, en React y en Vue, el nombre con el número, el panel sin montar hasta abrirlo y lo escrito que se conserva al volver; axe con el contador en la pestaña elegida, en claro y en oscuro.
 
+### Table y DataTable
+
+- Cabeceras que se parten: `wrapHeader` en `Table` y `DataTable` las deja partirse en varias líneas, y `wrap` en una columna de `DataTable` solo la suya (clases `k5-table--wrap-head` y `k5-table__head--wrap`). Hasta ahora nunca se partían (`white-space: nowrap`), así que una tabla con títulos largos se salía de su caja y había que desplazarse en horizontal para ver el estado.
+- Una cabecera de una línea mide lo mismo que antes, 34 px. Las de la fila se alinean abajo, el botón de ordenar sigue la alineación de su cabecera y las filas no cambian de alto. Sin estas props, las tablas salen como hasta ahora.
+- Pruebas: paridad de HTML; en el navegador, en React y en Vue, la misma tabla en una caja de 420 px se sale sin `wrapHeader` y cabe con él, con la cabecera más alta y las filas igual.
+
 ### Arreglos
 - **Foco inicial de los diálogos** (dialog-5). React y Vue lo dejaban en el aspa y `k5-dialog` lo llevaba al primer campo. Ahora los tres hacen lo mismo con `dialogInitialFocus`, nuevo en `@1k5-tech-es/grado/patterns`: va a lo marcado con `data-autofocus` y, si no hay, al primer control del cuerpo que de verdad acepte el foco. `AlertDialog` lo deja en «Cancelar» si tiene acciones y en el aspa si no. Un `Drawer` sin velo no lo mueve: se queda en la lista.
 - **Cierre nativo** (dialog-6). Cerrar el diálogo sin pasar por Grado (un `<form method="dialog">` dentro, `close()` con la `ref`) dejaba el estado abierto, la página sin scroll y el botón de abrir sin efecto. Ahora `Dialog`, `AlertDialog`, `Drawer` y `k5-dialog` escuchan `close` y cierran también su estado. `k5-dialog` quita `open`, devuelve el foco y avisa con `close`.

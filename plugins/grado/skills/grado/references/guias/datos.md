@@ -30,7 +30,8 @@ Datos comparables en una tabla semántica con desplazamiento horizontal.
 **Cuándo usarlo**
 
 - Úsala para datos comparables sin interacción, como el desglose de una oferta.
-- Alinea las cifras con k5-num y envuelve la unidad de la cabecera en k5-unit.
+- Alinea las cifras con k5-num y pon la unidad en la cabecera, entre paréntesis: «Potencia (kW)».
+- Si las cabeceras son largas y la tabla se sale de su caja, usa wrapHeader: se parten en dos líneas y las filas no cambian.
 
 **Qué evitar**
 
@@ -141,6 +142,7 @@ Tabla con ordenación, selección, paginación y estados de carga, error y vací
 - Marca numeric en las columnas de kWp o importes.
 - Usa loading, error y emptyLabel para los estados de respuesta.
 - Usa groupBy para leer un listado por estado o por responsable sin filtrarlo. Ordena rows por grupo para fijar el orden de los grupos.
+- Con cabeceras largas, wrapHeader las parte todas y wrap en una columna solo la suya: la tabla cabe sin desplazarse en horizontal.
 
 **Qué evitar**
 
