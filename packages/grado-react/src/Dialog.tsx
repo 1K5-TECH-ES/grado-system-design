@@ -24,6 +24,11 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
   fullscreen?: boolean
   /** false: sin cabecera ni botón de cierre. El título sigue nombrando el diálogo para lectores de pantalla y el cuerpo va sin márgenes. */
   header?: boolean
+  /**
+   * El cuerpo y el pie se montan al abrir y se desmontan al cerrar (0.11): lo de dentro empieza de cero
+   * cada vez. true: se quedan montados con el diálogo cerrado y conservan su estado (un formulario a medias).
+   */
+  keepMounted?: boolean
 }
 const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; side?: 'left' | 'right'; modal?: boolean }>(function Modal(
   {
@@ -39,6 +44,7 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
     closeOnEscape = true,
     fullscreen = false,
     header = true,
+    keepMounted = false,
     className,
     alert = false,
     side,
@@ -53,6 +59,12 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
   useImperativeHandle(forwarded, () => ref.current as HTMLDialogElement, [])
   const id = useAutoId('k5-dialog')
   const [backdrop] = useState(backdropGesture)
+  // El contenido se monta al abrir y se desmonta después de cerrar, no en el mismo pintado: así, al
+  // cerrar, el foco todavía está dentro y puede volver adonde estaba (también sin velo).
+  const [rendered, setRendered] = useState(visible)
+  if (visible && !rendered) setRendered(true)
+  const latest = useRef(visible)
+  latest.current = visible
   useEffect(() => {
     const dialog = ref.current
     if (!dialog || !visible) return
@@ -74,8 +86,10 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
       dialog.close()
       unlock?.()
       if ((modal || inside) && previous?.isConnected) previous.focus()
+      if (!latest.current) setRendered(false)
     }
   }, [visible, modal])
+  const content = visible || rendered || keepMounted
   return (
     <dialog
       {...rest}
@@ -144,8 +158,8 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean; sid
           )}
         </>
       )}
-      {children != null && children !== false && <div className="k5-dialog__body">{children}</div>}
-      {footer && <div className="k5-dialog__footer">{footer}</div>}
+      {content && children != null && children !== false && <div className="k5-dialog__body">{children}</div>}
+      {content && footer && <div className="k5-dialog__footer">{footer}</div>}
     </dialog>
   )
 })

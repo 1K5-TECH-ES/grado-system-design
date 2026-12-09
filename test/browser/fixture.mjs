@@ -28,6 +28,8 @@ const initial = () => ({
   alert: false,
   drawer: false,
   preview: null,
+  note: false,
+  kept: false,
   checked: false,
   choice: 'a',
   client: '',
@@ -254,7 +256,20 @@ function renderUI(framework, state, update) {
           open: state.preview != null,
           onOpenChange: (open) => !open && update({ preview: null }),
         },
-        'Detalle de la fila',
+        // Un control en el cuerpo: con el foco aquí, al cerrar el foco tiene que volver a la fila (0.11).
+        make('p', null, ['Detalle de la fila ', button('Abrir ficha', () => {})]),
+      ),
+    ),
+    // dialog-2 (0.11): el cuerpo se monta al abrir y se desmonta al cerrar; con keepMounted se queda.
+    section(
+      'dialog-mount',
+      button('Abrir nota', () => update({ note: true })),
+      button('Abrir nota conservada', () => update({ kept: true })),
+      C('Dialog', { title: 'Nota', open: state.note, onOpenChange: set('note') }, make('label', null, ['Texto ', make('input')])),
+      C(
+        'Dialog',
+        { title: 'Nota conservada', keepMounted: true, open: state.kept, onOpenChange: set('kept') },
+        make('label', null, ['Texto ', make('input')]),
       ),
     ),
     section('tabs', C('Tabs', { items, label: 'Ficha', value: state.tab, onValueChange: set('tab') })),

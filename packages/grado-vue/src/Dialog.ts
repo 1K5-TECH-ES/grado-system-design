@@ -27,6 +27,11 @@ function makeModal(name: string, kind = 'dialog') {
        * fila a otra de la lista) y Escape o el botón de cierre lo cierran.
        */
       modal: { type: Boolean, default: true },
+      /**
+       * El cuerpo y el pie se montan al abrir y se desmontan al cerrar (0.11): lo de dentro empieza de cero
+       * cada vez. true: se quedan montados con el diálogo cerrado y conservan su estado (un formulario a medias).
+       */
+      keepMounted: Boolean,
     },
     emits: ['update:open'],
     setup(props, { attrs, slots, emit }) {
@@ -41,6 +46,9 @@ function makeModal(name: string, kind = 'dialog') {
         t = useGrado()
       let unlock: (() => void) | undefined,
         previous: HTMLElement | null = null
+      // El contenido se monta al abrir y se desmonta después de cerrar, no en el mismo pintado: así, al
+      // cerrar, el foco todavía está dentro y puede volver adonde estaba (también sin velo).
+      const rendered = ref(visible.value)
       const modal = () => kind !== 'drawer' || props.modal
       // Sin velo, el foco vuelve al último control usado fuera del panel (la fila elegida), y solo si estaba dentro.
       const track = (event: FocusEvent) => {
@@ -60,6 +68,7 @@ function makeModal(name: string, kind = 'dialog') {
           visible,
           (open) => {
             if (open && dialog.value) {
+              rendered.value = true
               previous = document.activeElement as HTMLElement
               // Sin velo (modal false) la página sigue viva: ni bloqueo de scroll ni foco atrapado.
               if (!modal()) {
@@ -69,7 +78,10 @@ function makeModal(name: string, kind = 'dialog') {
                 dialog.value.showModal()
                 unlock = lockScroll(document)
               }
-            } else close()
+            } else {
+              close()
+              rendered.value = false
+            }
           },
           { immediate: true, flush: 'post' },
         ),
@@ -80,8 +92,9 @@ function makeModal(name: string, kind = 'dialog') {
         h('h2', { class: 'k5-sr-only', id: `${id}-title` }, slots.title?.() ?? props.title),
         props.description ? h('p', { class: 'k5-sr-only', id: `${id}-description` }, props.description) : null,
       ]
-      return () =>
-        h(
+      return () => {
+        const content = visible.value || rendered.value || props.keepMounted
+        return h(
           'dialog',
           mergeProps(attrs, {
             ref: dialog,
@@ -134,10 +147,11 @@ function makeModal(name: string, kind = 'dialog') {
                   ),
                 ])
               : null,
-            slots.default ? h('div', { class: 'k5-dialog__body' }, slots.default()) : null,
-            slots.footer ? h('div', { class: 'k5-dialog__footer' }, slots.footer()) : null,
+            content && slots.default ? h('div', { class: 'k5-dialog__body' }, slots.default()) : null,
+            content && slots.footer ? h('div', { class: 'k5-dialog__footer' }, slots.footer()) : null,
           ],
         )
+      }
     },
   })
 }

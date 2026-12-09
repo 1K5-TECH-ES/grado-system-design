@@ -137,6 +137,41 @@ try {
     await page.keyboard.press('Escape')
     await expect(preview).toBeHidden()
     await expect(page.locator('#preview > button', { hasText: 'Fila 2' })).toBeFocused()
+    // Con el foco en el cuerpo, que se desmonta al cerrar (0.11), el foco también vuelve a la fila.
+    await page.locator('#preview > button', { hasText: 'Fila 1' }).click()
+    await preview.getByRole('button', { name: 'Abrir ficha' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(preview).toBeHidden()
+    await expect(preview.locator('.k5-dialog__body')).toHaveCount(0)
+    await expect(page.locator('#preview > button', { hasText: 'Fila 1' })).toBeFocused()
+    // dialog-2 (0.11): cerrado, el diálogo no tiene cuerpo; al abrir se monta y empieza de cero cada vez.
+    const note = page.locator('#dialog-mount dialog').first(),
+      kept = page.locator('#dialog-mount dialog').last(),
+      openNote = page.locator('#dialog-mount > button').first(),
+      openKept = page.locator('#dialog-mount > button').last()
+    await expect(note.locator('.k5-dialog__body')).toHaveCount(0)
+    await openNote.click()
+    await expect(note).toBeVisible()
+    await note.locator('input').fill('Llamar a Lucía')
+    await page.keyboard.press('Escape')
+    await expect(note).toBeHidden()
+    await expect(openNote).toBeFocused()
+    await expect(note.locator('.k5-dialog__body')).toHaveCount(0)
+    await openNote.click()
+    await expect(note.locator('input')).toHaveValue('')
+    await page.keyboard.press('Escape')
+    // Con keepMounted, el cuerpo está desde el principio y conserva lo escrito al cerrar.
+    await expect(kept.locator('.k5-dialog__body')).toHaveCount(1)
+    await openKept.click()
+    await expect(kept).toBeVisible()
+    await kept.locator('input').fill('Llamar a Marta')
+    await page.keyboard.press('Escape')
+    await expect(kept).toBeHidden()
+    await expect(kept.locator('input')).toHaveValue('Llamar a Marta')
+    await openKept.click()
+    await expect(kept.locator('input')).toHaveValue('Llamar a Marta')
+    await page.keyboard.press('Escape')
+    await expect(openKept).toBeFocused()
     // Pantalla completa sin cabecera: Escape no la cierra (la app lo usa), el botón de la app sí.
     await page.locator('#editor > button').click()
     await expect(page.locator('#editor dialog')).toBeVisible()

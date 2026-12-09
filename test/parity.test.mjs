@@ -496,3 +496,30 @@ test('Timeline: el autor va en el título y su avatar y el icono de progreso est
   assert.match(html, /<p class="k5-timeline__comment">Hola<\/p>/)
   assert.match(html, /class="k5-timeline__icon k5-status k5-status--warning k5-status--progress k5-status--started"/)
 })
+
+test('dialog-2 (0.11): el cuerpo y el pie solo con el diálogo abierto, o con keepMounted', async () => {
+  const cases = [
+    [{ title: 'Nota' }, false],
+    [{ title: 'Nota', defaultOpen: true }, true],
+    [{ title: 'Nota', keepMounted: true }, true],
+  ]
+  for (const [props, content] of cases) {
+    for (const [name, R1, V1] of [
+      ['Dialog', R.Dialog, V.Dialog],
+      ['AlertDialog', R.AlertDialog, V.AlertDialog],
+      ['Drawer', R.Drawer, V.Drawer],
+    ]) {
+      const react = normalize(renderToStaticMarkup(r(R1, { ...props, footer: r('button', null, 'Guardar') }, 'Texto de la nota')))
+      const vue = normalize(
+        await renderToString(
+          createSSRApp({ render: () => h(V1, props, { default: text('Texto de la nota'), footer: () => h('button', 'Guardar') }) }),
+        ),
+      )
+      assert.equal(vue, react, `${name} ${JSON.stringify(props)}: mismo HTML`)
+      // El título nombra el diálogo aunque esté cerrado: va en la cabecera, que no se desmonta.
+      assert.match(react, />Nota<\/h2>/)
+      for (const part of ['k5-dialog__body', 'k5-dialog__footer'])
+        assert.equal(react.includes(part), content, `${name} ${JSON.stringify(props)}: ${part}`)
+    }
+  }
+})

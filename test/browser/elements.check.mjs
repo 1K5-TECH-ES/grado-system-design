@@ -44,7 +44,9 @@ export async function checkElements(browser, base, { expect, axe }) {
         { value: 'b', label: 'Documentos', content: 'Dos' },
       ],
     }),
-    'k5-dialog': r(G.Dialog, { title: 'Nota' }, r('label', null, 'Texto ', r('input'))),
+    // k5-dialog no desmonta lo de dentro al cerrar: es HTML de la página, que puede rellenarlo con el
+    // diálogo cerrado. Equivale a Dialog con keepMounted (0.11).
+    'k5-dialog': r(G.Dialog, { title: 'Nota', keepMounted: true }, r('label', null, 'Texto ', r('input'))),
     'k5-menu': r(G.DropdownMenu, {
       label: 'Acciones',
       items: [
