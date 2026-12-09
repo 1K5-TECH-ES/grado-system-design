@@ -100,4 +100,12 @@ test('estados · claro', async ({ page }) => {
   const menuClip = { x: left, y: p.y, width: Math.max(p.x + p.width, m.x + m.width) - left, height: bottom - p.y }
   await expect.soft(page, 'menu-abierto').toHaveScreenshot(['estados', 'menu-abierto.png'], { clip: menuClip })
   await page.keyboard.press('Escape')
+
+  // AlertDialog con acciones (0.11): el icono del tono, «Cancelar» con el foco y la acción.
+  await isolate(page, 'alert-dialog')
+  await page.locator(`${PREVIEW} button`, { hasText: 'Eliminar oferta' }).first().click()
+  const alertDialog = page.locator('dialog[open]').first()
+  await expect(alertDialog.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+  await expect.soft(alertDialog, 'alert-dialog-abierto').toHaveScreenshot(['estados', 'alert-dialog-abierto.png'])
+  await page.keyboard.press('Escape')
 })
