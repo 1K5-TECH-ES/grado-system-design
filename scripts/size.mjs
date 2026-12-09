@@ -61,7 +61,14 @@ const IMPORTS = {
   // 0.11: la capa flotante común, fijada antes de escribirla. Antes de empezar (Vue, el mayor):
   // Popover 9,2 KB, DropdownMenu 9,6 KB y Tooltip 7,9 KB. Margen de unos 0,8 KB.
   Popover: { names: ['Popover'], limit: 10 * KB },
+  // 0.11: Menu por partes, fijado antes de escribirlo. DropdownMenu pasa a usarlo por dentro y se
+  // queda en su límite; Menu con todas sus partes es DropdownMenu (9,6 KB en Vue) más casillas,
+  // opciones únicas y títulos: unos 0,8 KB, y 0,6 KB de margen.
   DropdownMenu: { names: ['DropdownMenu'], limit: 10.5 * KB },
+  Menu: {
+    names: ['Menu', 'MenuItem', 'MenuLabel', 'MenuSeparator', 'MenuCheckboxItem', 'MenuRadioGroup', 'MenuRadioItem'],
+    limit: 11 * KB,
+  },
   // Tooltip no comparte la capa con nada más y se la lleva entera: 7,9 → 8,8 KB (Vue 9,0). De 8,5 a 9,5 KB.
   Tooltip: { names: ['Tooltip'], limit: 9.5 * KB },
   PriceChart: { names: ['PriceChart'], limit: 10.5 * KB },
