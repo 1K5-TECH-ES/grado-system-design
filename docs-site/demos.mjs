@@ -163,19 +163,32 @@ function CoreDemo({ id }) {
       ),
     )
   }
-  if (['dialog', 'alert-dialog', 'drawer'].includes(id)) {
-    const Component = id === 'dialog' ? G.Dialog : id === 'alert-dialog' ? G.AlertDialog : G.Drawer
+  if (id === 'alert-dialog')
     return trigger(
-      h(
-        G.Button,
-        { variant: id === 'alert-dialog' ? 'danger' : 'secondary', onClick: () => setOpen(true) },
-        id === 'dialog' ? 'Editar instalación' : id === 'alert-dialog' ? 'Eliminar instalación' : 'Abrir detalle',
-      ),
+      h(G.Button, { variant: 'danger', onClick: () => setOpen(true) }, 'Eliminar oferta'),
+      h(G.AlertDialog, {
+        title: '¿Eliminar esta oferta?',
+        description: 'Se borran también sus documentos. No se puede deshacer.',
+        confirmLabel: 'Eliminar oferta',
+        open,
+        onOpenChange: setOpen,
+        // La petición, simulada: el diálogo muestra la espera y se cierra cuando acaba.
+        onConfirm: () =>
+          new Promise((resolve) => timers.current.push(setTimeout(resolve, 1200))).then(() =>
+            setMessage('Oferta eliminada (demostración).'),
+          ),
+      }),
+      message && status(message),
+    )
+  if (['dialog', 'drawer'].includes(id)) {
+    const Component = id === 'dialog' ? G.Dialog : G.Drawer
+    return trigger(
+      h(G.Button, { variant: 'secondary', onClick: () => setOpen(true) }, id === 'dialog' ? 'Editar instalación' : 'Abrir detalle'),
       h(
         Component,
         {
-          title: id === 'alert-dialog' ? '¿Eliminar esta instalación?' : 'Instalación de Lucía Fernández',
-          description: id === 'alert-dialog' ? 'Esta acción requiere tu confirmación.' : 'Autoconsumo residencial · Valencia',
+          title: 'Instalación de Lucía Fernández',
+          description: 'Autoconsumo residencial · Valencia',
           open,
           onOpenChange: setOpen,
           footer: row(
@@ -183,19 +196,17 @@ function CoreDemo({ id }) {
             h(
               G.Button,
               {
-                variant: id === 'alert-dialog' ? 'destructive' : 'primary',
+                variant: 'primary',
                 onClick: () => {
                   setOpen(false)
-                  setMessage(id === 'alert-dialog' ? 'Eliminación confirmada (demostración).' : 'Cambios guardados (demostración).')
+                  setMessage('Cambios guardados (demostración).')
                 },
               },
-              id === 'alert-dialog' ? 'Eliminar' : 'Guardar',
+              'Guardar',
             ),
           ),
         },
-        id === 'alert-dialog'
-          ? h('p', null, 'En tu aplicación, conecta esta confirmación a la acción de eliminar.')
-          : h(G.Field, { label: 'Nombre de la instalación' }, h(G.Input, { defaultValue: 'Casa de Lucía' })),
+        h(G.Field, { label: 'Nombre de la instalación' }, h(G.Input, { defaultValue: 'Casa de Lucía' })),
       ),
       message && status(message),
     )

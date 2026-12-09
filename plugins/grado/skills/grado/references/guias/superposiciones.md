@@ -37,6 +37,9 @@ Una confirmación explícita para acciones que requieren especial atención.
 
 - Úsalo para confirmar acciones difíciles de deshacer, como eliminar una instalación o anular una oferta.
 - Escribe el título como pregunta y repite la acción en el botón de confirmar.
+- Usa confirmLabel y onConfirm en vez de pintar el pie a mano: el orden, los botones y el foco salen bien solos.
+- Si la acción espera al servidor, devuelve su promesa desde onConfirm: el diálogo muestra la espera y se cierra al acabar. Si falla, se queda abierto para reintentar; enseña el error con un Toast.
+- tone="warning" para avisos que no borran nada (enviar sin firma) y tone="primary" para confirmaciones neutras.
 
 **Qué evitar**
 
@@ -48,8 +51,9 @@ Una confirmación explícita para acciones que requieren especial atención.
 - Tiene role="alertdialog" y no se cierra al pulsar fuera.
 - Escape y el botón de cierre cancelan. Nunca ejecutan la confirmación.
 - Explica las consecuencias en description, que se enlaza con aria-describedby.
+- Con confirmLabel, al abrir el foco va a «Cancelar», la opción menos destructiva. El icono del tono es decorativo: el título dice qué pasa.
 
-**Nota:** No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación.
+**Nota:** No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación. Con confirmLabel, al abrir el foco va a «Cancelar», la opción menos destructiva. Las acciones con confirmLabel son de 0.11; con footer sigues pudiendo pintar el pie a mano.
 
 ## Drawer / Sheet
 

@@ -22,6 +22,11 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - Las `AppMenuRadioItem` con `:checked` pasan a un `MenuRadioGroup` con `v-model` y una `MenuRadioItem` con `value` cada una.
   - `AppMenuSeparator` pasa a `MenuSeparator`.
   - `AppMenuSegmented` no tiene equivalente.
+- **AlertDialog:** no hay nada que cambiar. Si pintabas el pie a mano o tenías un `ConfirmDialog` propio (NeuroHelp, 31 usos), puedes pasar a las acciones de `AlertDialog`:
+  - `confirm-label`, `cancel-label`, `loading`, `confirm-disabled`, `v-model:open` y `@confirm` se llaman igual.
+  - `:destructive="false"` pasa a `tone="primary"`. Con `destructive`, que era lo de serie, no hay que poner nada: `danger` es el tono por defecto.
+  - `keep-open` desaparece: si la acción espera al servidor, devuelve su promesa desde `@confirm` y el diálogo se cierra al acabar.
+  - El botón de cancelar pasa de `ghost` a `secondary`, y al abrir el foco va a «Cancelar».
 - **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
 
 ### Menu por partes
@@ -57,6 +62,18 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - En el navegador, en React y en Vue: lo escrito se pierde al cerrar y se conserva con `keepMounted`; el foco vuelve a la fila desde el cuerpo de un `Drawer` sin velo. Esta última prueba falla si el contenido se desmonta en el mismo pintado.
   - `migrate`: avisa solo de los diálogos de Grado sin `keepMounted`, también en plantillas de Vue (`<alert-dialog>`), y no del `<dialog>` de HTML ni del de otra librería.
 
+### AlertDialog con acciones
+
+- `confirmLabel` (alert-dialog-1). Con él, `AlertDialog` pinta su pie: «Cancelar» en `secondary` primero y la acción después. Al abrir, el foco va a «Cancelar», la opción menos destructiva, como pide la APG. Sin `confirmLabel`, el pie sigue siendo libre (`footer`).
+- `onConfirm` (Vue: `@confirm`). Al confirmar, el diálogo se cierra. Si devuelve una promesa, espera: spinner en la acción, `aria-busy` en el diálogo, y ni «Cancelar», ni el aspa, ni Escape cierran. Se cierra cuando la promesa se cumple. Si falla, se queda abierto para reintentar y el error sigue su camino (no se traga). En Vue, `onConfirm` es una prop y no un evento para poder esperar a la promesa; en la plantilla se escribe igual, `@confirm`.
+- `tone` (alert-dialog-2): `danger` (por defecto con `confirmLabel`: icono de círculo con exclamación y botón `destructive`), `warning` (triángulo y botón `primary`) y `primary` (sin icono). El icono va encima del título, en un círculo con el tinte del tono y solo con tokens (`k5-dialog__icon`). Cada tono tiene su forma: no depende solo del color. Sin `tone` ni `confirmLabel`, nada cambia.
+- `loading` para la espera que lleva la app, `confirmDisabled` y `cancelLabel` (por defecto «Cancelar», texto nuevo `cancel` en español, alemán e inglés).
+- En Vue, `Dialog`, `AlertDialog` y `Drawer` comparten el montaje pero declaran sus props: las de la confirmación solo están en `AlertDialog`.
+- Pruebas:
+  - Paridad de HTML entre React y Vue con los tres tonos, la espera y el tono sin acciones.
+  - En el navegador, en React y en Vue: el foco en «Cancelar», la espera sin poder cerrar, el cierre al cumplirse y que se quede abierto si falla, con el error llegando a la página.
+  - axe con la confirmación abierta, en claro y en oscuro.
+
 ### Arreglos
 
 - **Espacio en un menú** (`DropdownMenu`, `ContextMenu`, `k5-menu`) saltaba a la opción siguiente en vez de elegir la que tenía el foco: `moveFocus` lo tomaba por la inicial de una opción. Ahora elige la opción, como pide la APG.
@@ -83,6 +100,7 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - `@1k5-tech-es/grado/patterns` ya se puede podar entero. Las tablas de teléfonos, IBAN y textos se calculan en funciones marcadas como puras, así que importar una sola función ya no arrastra el resto del archivo. Esto compensa casi todo lo que pesa la capa flotante: `Popover` pasa de 9,2 a 9,1 KB, `DropdownMenu` se queda en 9,6 KB, `DataTable` baja de 15,1 a 15,0 KB y `grado-elements` se queda en 13,4 KB (gzip, Vue).
 - Hay dos excepciones. `Tooltip` no comparte la capa con nada más: pasa de 7,9 a 9,0 KB y su límite sube a 9,5 KB. Las entradas de formularios (`react-hook-form` 24,3 → 25,3 KB, `vee-validate` 14,0 → 14,9 KB) llevan cuatro listas: sus límites suben a 26 y 15,5 KB.
 - `Menu` con todas sus partes pesa 10,4 KB y su límite, fijado antes de escribirlo, es de 11 KB. `DropdownMenu` pasa de 9,6 a 10,2 KB porque recibe de `Menu` el disparador propio, `open` controlado y Espacio, y se queda dentro de su límite de 10,5 KB. Cada parte de `Menu` va marcada como pura: `DropdownMenu` no carga las casillas ni las opciones únicas que no usa.
+- `Dialog` pasa a 9,0 KB (Vue 9,3) porque el pie de `AlertDialog` usa `Button`, y su límite sube de 9 a 10 KB. Casi toda app que usa `Dialog` ya importa `Button`.
 
 ## 0.10.0 · 2 de diciembre de 2026
 

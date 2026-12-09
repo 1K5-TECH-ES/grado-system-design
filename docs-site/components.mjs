@@ -98,40 +98,44 @@ export const newComponents = [
     react(
       'AlertDialog, Button',
       `<>
-  <Button variant="danger" onClick={() => setOpen(true)}>Eliminar</Button>
+  <Button variant="danger" onClick={() => setOpen(true)}>Eliminar oferta</Button>
   <AlertDialog
     open={open}
     onOpenChange={setOpen}
-    title="¿Eliminar instalación?"
-    description="Confirma antes de continuar."
-    footer={<>
-      <Button variant="secondary" onClick={() => setOpen(false)}>Cancelar</Button>
-      <Button variant="destructive" onClick={() => setOpen(false)}>Confirmar</Button>
-    </>}
-  >
-    Conecta la confirmación a tu lógica de negocio.
-  </AlertDialog>
+    title="¿Eliminar esta oferta?"
+    description="Se borran también sus documentos. No se puede deshacer."
+    confirmLabel="Eliminar oferta"
+    onConfirm={() => eliminarOferta()}
+  />
 </>`,
-      openState,
+      `${openState}\n// eliminarOferta() devuelve la promesa de la petición: el diálogo espera y se cierra al acabar.`,
     ),
     vue(
       'AlertDialog, Button',
-      `<Button variant="danger" @click="open = true">Eliminar</Button>
+      `<Button variant="danger" @click="open = true">Eliminar oferta</Button>
 <AlertDialog
   v-model:open="open"
-  title="¿Eliminar instalación?"
-  description="Confirma antes de continuar."
->
-  Conecta la confirmación a tu lógica de negocio.
-  <template #footer>
-    <Button variant="secondary" @click="open = false">Cancelar</Button>
-    <Button variant="destructive" @click="open = false">Confirmar</Button>
-  </template>
-</AlertDialog>`,
-      'const open = ref(false);',
+  title="¿Eliminar esta oferta?"
+  description="Se borran también sus documentos. No se puede deshacer."
+  confirm-label="Eliminar oferta"
+  @confirm="eliminarOferta"
+/>`,
+      'const open = ref(false);\n// eliminarOferta() devuelve la promesa de la petición: el diálogo espera y se cierra al acabar.',
     ),
-    modalProps,
-    'No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación.',
+    [
+      ...modalProps,
+      ['confirmLabel', 'Texto de la acción. Con él, AlertDialog pinta su pie: «Cancelar» y la acción; footer no se usa', '—'],
+      [
+        'onConfirm / @confirm',
+        'Al confirmar. Se cierra al volver; si devuelve una promesa, espera sin dejar cerrar y se cierra al cumplirse; si falla, se queda abierto',
+        '—',
+      ],
+      ['tone', 'danger: icono y botón destructive · warning: triángulo y botón primary · primary: sin icono', 'danger con confirmLabel'],
+      ['cancelLabel', 'Texto de cancelar', '«Cancelar» en el idioma'],
+      ['loading', 'Espera de la app: spinner en la acción; ni «Cancelar», ni el aspa, ni Escape cierran', 'false'],
+      ['confirmDisabled', 'Desactiva la acción, por ejemplo hasta escribir el nombre de lo que se borra', 'false'],
+    ],
+    'No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación. Con confirmLabel, al abrir el foco va a «Cancelar», la opción menos destructiva. Las acciones con confirmLabel son de 0.11; con footer sigues pudiendo pintar el pie a mano.',
   ),
   entry(
     'drawer',
