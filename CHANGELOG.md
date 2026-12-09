@@ -32,6 +32,7 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - El `size` de `AppDialog` en NeuroHelp tiene la misma escala: `size` de Grado, tal cual.
   - En `SettingsSheet`, el ancho de siempre (32 rem) es `size="md"`, `wide` es `lg` y `extraWide` es `xl`.
   - Si una clase como `max-w-2xl` no hacía nada (manda `width`), ahora `size="lg"` sí lo consigue.
+- **Formularios en diálogos:** no hay nada que cambiar. Si enlazabas el botón del pie con `form="id"` (34 veces en NeuroHelp) o reenviabas desde un segundo `<form>` (`SettingsSheet`), pasa `asForm` al diálogo, quita el `<form>` del cuerpo y deja el botón con `type="submit"`. El `onSubmit` (Vue: `@submit`) va en el diálogo; `event.target` es el formulario, y Grado ya evita que la página se recargue.
 - **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
 
 ### Menu por partes
@@ -63,12 +64,15 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - Prop nueva `keepMounted` (Vue: `keep-mounted`), por defecto `false`, para que el cuerpo y el pie se queden montados con el diálogo cerrado y conserven su estado.
 - Prop nueva `dirty` (dialog-3): hay cambios sin guardar. Cerrar desde el propio diálogo (Escape, el aspa o el fondo) abre encima la pregunta «¿Descartar los cambios?», un `AlertDialog` con las acciones de 0.11. «Seguir editando» devuelve el foco adonde estaba, con lo escrito intacto; «Descartar» cierra los dos. Cerrar desde la app (`open` a `false`, el botón «Guardar») no pregunta, y si la app cierra el diálogo mientras pregunta, la pregunta se va con él. Cuatro textos nuevos en español, alemán e inglés: `discardTitle`, `discardDescription`, `keepEditing` y `discard`. La pregunta va dentro del `<dialog>` y el de fuera no atiende el Escape que viene de ella: Escape sobre la pregunta nunca pregunta dos veces.
 - Prop nueva `size` (dialog-4): `sm`, `md`, `lg` y `xl`. En `Dialog`, 28, 32, 42 y 58 rem. En `Drawer`, los mismos nombres con anchos de panel: 26,25, 32, 42 y 56 rem. Siempre caben en la ventana. Sin `size` no se añade clase y el ancho es el de antes (`md` en `Dialog`, `sm` en `Drawer`); `fullscreen` gana si se piden los dos. Clases nuevas `k5-dialog--sm`, `--md`, `--lg` y `--xl`. Para un ancho a medida, `width` con `className`.
+- Prop nueva `asForm` (dialog-9; Vue: `as-form`): el cuerpo y el pie van en un mismo `<form class="k5-dialog__form">` con `display: contents`, así que la maquetación no cambia. Un `Button type="submit"` del pie envía sin `form="id"`, Intro en un campo también, y la validación del navegador (`required`, `pattern`…) frena el envío. El evento `submit` sube al `<dialog>`, donde lo recoge `onSubmit` (Vue: `@submit`) como hasta ahora, con `event.target` como formulario. Grado cancela el envío nativo: en una aplicación de una sola página, un formulario de diálogo nunca debe recargarla.
+- Arreglo: sin pie, el cuerpo perdía su margen de abajo mientras estaba abierta la pregunta de `dirty`, que va detrás, y el diálogo saltaba. La regla pasa de `:last-child` a `:last-of-type`.
 - El contenido se desmonta justo después de cerrar, no en el mismo pintado. Así, con el foco dentro, el foco vuelve adonde estaba, también en un `Drawer` sin velo (`modal={false}`), donde vuelve a la fila de la lista.
 - Pruebas:
   - Paridad del HTML de React y Vue cerrado, abierto y con `keepMounted`, en los tres componentes.
   - En el navegador, en React y en Vue: lo escrito se pierde al cerrar y se conserva con `keepMounted`; el foco vuelve a la fila desde el cuerpo de un `Drawer` sin velo. Esta última prueba falla si el contenido se desmonta en el mismo pintado.
   - Con `dirty`, en el navegador, en React y en Vue: sin cambios cierra sin preguntar; con cambios preguntan Escape, el fondo y el aspa; «Seguir editando» devuelve el foco al campo; Escape sobre la pregunta solo la cierra a ella; «Descartar» cierra los dos y lo descartado no vuelve; «Guardar» desde la app no pregunta.
   - `size`: paridad de HTML en los tres componentes y los cuatro anchos; en el navegador, un `Dialog` `lg` mide 672 px y un `Drawer` `xl`, 896 px.
+  - `asForm`: paridad de HTML; en el navegador, en React y en Vue, el envío vacío lo frena la validación, Intro envía, la app lee el formulario y la página no se recarga.
   - `migrate`: avisa solo de los diálogos de Grado sin `keepMounted`, también en plantillas de Vue (`<alert-dialog>`), y no del `<dialog>` de HTML ni del de otra librería.
 
 ### AlertDialog con acciones

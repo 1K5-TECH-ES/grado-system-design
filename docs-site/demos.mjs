@@ -204,19 +204,29 @@ function CoreDemo({ id }) {
           open,
           onOpenChange: setOpen,
           dirty: id === 'dialog' && edited,
+          // El Dialog es un formulario (asForm): «Guardar» envía, también con Intro en el campo.
+          ...(id === 'dialog' && {
+            asForm: true,
+            onSubmit: () => {
+              setOpen(false)
+              setMessage('Cambios guardados (demostración).')
+            },
+          }),
           footer: row(
             h(G.Button, { variant: 'secondary', onClick: () => setOpen(false) }, 'Cancelar'),
-            h(
-              G.Button,
-              {
-                variant: 'primary',
-                onClick: () => {
-                  setOpen(false)
-                  setMessage('Cambios guardados (demostración).')
-                },
-              },
-              'Guardar',
-            ),
+            id === 'dialog'
+              ? h(G.Button, { variant: 'primary', type: 'submit' }, 'Guardar')
+              : h(
+                  G.Button,
+                  {
+                    variant: 'primary',
+                    onClick: () => {
+                      setOpen(false)
+                      setMessage('Cambios guardados (demostración).')
+                    },
+                  },
+                  'Guardar',
+                ),
           ),
         },
         h(G.Field, { label: 'Nombre de la instalación' }, h(G.Input, { defaultValue: 'Casa de Lucía', onInput: () => setEdited(true) })),

@@ -21,6 +21,11 @@ const modalProps = [
     'md en Dialog, sm en Drawer',
   ],
   [
+    'asForm',
+    'Cuerpo y pie en un mismo <form>: un Button type="submit" del pie envía sin form="id", Intro también, y la validación del navegador funciona. El envío llega a onSubmit (Vue: @submit) y la página no se recarga (0.11)',
+    'false',
+  ],
+  [
     'dirty',
     'Hay cambios sin guardar: cerrar con Escape, el aspa o el fondo pregunta antes de descartar. Cerrar desde la app no pregunta (0.11)',
     'false',
@@ -72,30 +77,42 @@ export const newComponents = [
     'Superposiciones',
     'Edita o consulta información manteniendo el contexto de la pantalla.',
     react(
-      'Dialog, Button',
+      'Dialog, Button, Field, Input',
       `<>
-  <Button onClick={() => setOpen(true)}>Abrir</Button>
+  <Button onClick={() => setOpen(true)}>Editar instalación</Button>
   <Dialog
     open={open}
     onOpenChange={setOpen}
     title="Editar instalación"
-    footer={<Button onClick={() => setOpen(false)}>Guardar</Button>}
+    asForm
+    dirty={changed}
+    onSubmit={(event) => {
+      guardar(new FormData(event.target));
+      setOpen(false);
+    }}
+    footer={<Button type="submit">Guardar</Button>}
   >
-    Contenido del formulario
+    <Field label="Nombre"><Input name="nombre" required onInput={() => setChanged(true)} /></Field>
   </Dialog>
 </>`,
-      openState,
+      `${openState}\nconst [changed, setChanged] = useState(false);`,
     ),
     vue(
-      'Dialog, Button',
-      `<Button @click="open = true">Abrir</Button>
-<Dialog v-model:open="open" title="Editar instalación">
-  Contenido del formulario
+      'Dialog, Button, Field, Input',
+      `<Button @click="open = true">Editar instalación</Button>
+<Dialog
+  v-model:open="open"
+  title="Editar instalación"
+  as-form
+  :dirty="changed"
+  @submit="(event) => { guardar(new FormData(event.target)); open = false }"
+>
+  <Field label="Nombre"><Input name="nombre" required @input="changed = true" /></Field>
   <template #footer>
-    <Button @click="open = false">Guardar</Button>
+    <Button type="submit">Guardar</Button>
   </template>
 </Dialog>`,
-      'const open = ref(false);',
+      'const open = ref(false);\nconst changed = ref(false);',
     ),
     modalProps,
     'Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado. Desde 0.11, el contenido solo está montado mientras el diálogo está abierto: no hace falta `{open && …}` ni `v-if`, y lo que hay dentro empieza de cero cada vez. Para conservar un formulario a medias entre aperturas, `keepMounted`.',
