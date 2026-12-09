@@ -33,6 +33,8 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - En `SettingsSheet`, el ancho de siempre (32 rem) es `size="md"`, `wide` es `lg` y `extraWide` es `xl`.
   - Si una clase como `max-w-2xl` no hacía nada (manda `width`), ahora `size="lg"` sí lo consigue.
 - **Formularios en diálogos:** no hay nada que cambiar. Si enlazabas el botón del pie con `form="id"` (34 veces en NeuroHelp) o reenviabas desde un segundo `<form>` (`SettingsSheet`), pasa `asForm` al diálogo, quita el `<form>` del cuerpo y deja el botón con `type="submit"`. El `onSubmit` (Vue: `@submit`) va en el diálogo; `event.target` es el formulario, y Grado ya evita que la página se recargue.
+- **Foco al abrir un diálogo:** ahora va al primer campo del cuerpo (antes, al aspa). Es un arreglo de accesibilidad y no rompe, pero si una prueba de tu app esperaba el foco en el aspa, cámbiala. Si querías otro elemento con `autoFocus` en React, que nunca funcionó dentro del diálogo, ponle `data-autofocus`.
+- **`Popover`:** el `content-class` de `AppPopover` en NeuroHelp pasa a `contentClass` (React: `contentClassName`).
 - **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
 
 ### Menu por partes
@@ -88,6 +90,11 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - axe con la confirmación abierta, en claro y en oscuro.
 
 ### Arreglos
+- **Foco inicial de los diálogos** (dialog-5). React y Vue lo dejaban en el aspa y `k5-dialog` lo llevaba al primer campo. Ahora los tres hacen lo mismo con `dialogInitialFocus`, nuevo en `@1k5-tech-es/grado/patterns`: va a lo marcado con `data-autofocus` y, si no hay, al primer control del cuerpo que de verdad acepte el foco. `AlertDialog` lo deja en «Cancelar» si tiene acciones y en el aspa si no. Un `Drawer` sin velo no lo mueve: se queda en la lista.
+- **Cierre nativo** (dialog-6). Cerrar el diálogo sin pasar por Grado (un `<form method="dialog">` dentro, `close()` con la `ref`) dejaba el estado abierto, la página sin scroll y el botón de abrir sin efecto. Ahora `Dialog`, `AlertDialog`, `Drawer` y `k5-dialog` escuchan `close` y cierran también su estado. `k5-dialog` quita `open`, devuelve el foco y avisa con `close`.
+- **Aspa en pantallas táctiles** (dialog-8). Ya seguía el alto de control desde 0.9; ahora una prueba en una página táctil comprueba que mide 44 px.
+- **Clase del panel de `Popover`** (popover-3): `contentClassName` (Vue: `contentClass`), con el mismo nombre que en `Menu`.
+- **`ContextMenu` sin parada de Tab** (context-menu-4). La zona era siempre una parada de Tab, también con `disabled` o cuando lo de dentro ya recibe el foco. `focusable={false}` la quita, y `disabled` también. Mayúsculas + F10 desde el hijo enfocado sigue abriendo el menú; sin nada enfocado dentro, al cerrar el foco vuelve adonde estaba.
 
 - **Espacio en un menú** (`DropdownMenu`, `ContextMenu`, `k5-menu`) saltaba a la opción siguiente en vez de elegir la que tenía el foco: `moveFocus` lo tomaba por la inicial de una opción. Ahora elige la opción, como pide la APG.
 

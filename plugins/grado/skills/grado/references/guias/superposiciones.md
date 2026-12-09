@@ -28,6 +28,8 @@ Edita o consulta información manteniendo el contexto de la pantalla.
 **Accesibilidad**
 
 - Usa el dialog nativo con showModal(), que mantiene el foco dentro.
+- Al abrir, el foco va a lo marcado con data-autofocus o, si no hay, al primer campo del cuerpo. En React, autoFocus no sirve dentro de un diálogo: usa data-autofocus.
+- Si se cierra por la vía nativa (un <form method="dialog">, close()), el estado open también se cierra.
 - Escape y el botón «Cerrar» lo cierran, y el foco vuelve al control que lo abrió.
 - title es obligatorio y da nombre al diálogo.
 
@@ -129,5 +131,6 @@ Las acciones de un registro con clic derecho, sin ocupar sitio en la pantalla.
 - Mayúsculas + F10 o la tecla de menú lo abren con el foco en la zona o dentro de ella.
 - Flechas, Home, End y la inicial mueven el foco; Escape cierra y devuelve el foco.
 - Ponle label: nombra la zona enfocable y el menú.
+- Si lo de dentro ya recibe el foco (un lienzo, una tabla), pon focusable={false}: así no hay dos paradas de Tab para lo mismo.
 
 **Nota:** Se abre en la posición del puntero o, con Mayúsculas + F10 o la tecla de menú, bajo el elemento con el foco. Siempre queda dentro de la ventana. Mismo teclado que DropdownMenu; Escape devuelve el foco. Las opciones pueden depender de lo que hay bajo el puntero: el `onContextMenu` (`@contextmenu`) de un hijo se ejecuta antes de abrir, así que puede preparar `items` ahí. Si el hijo llama a `event.stopPropagation()`, el menú no se abre.

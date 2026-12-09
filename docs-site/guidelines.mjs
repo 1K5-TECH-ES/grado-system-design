@@ -209,6 +209,8 @@ export const guidelines = {
     ],
     a11y: [
       'Usa el dialog nativo con showModal(), que mantiene el foco dentro.',
+      'Al abrir, el foco va a lo marcado con data-autofocus o, si no hay, al primer campo del cuerpo. En React, autoFocus no sirve dentro de un diálogo: usa data-autofocus.',
+      'Si se cierra por la vía nativa (un <form method="dialog">, close()), el estado open también se cierra.',
       'Escape y el botón «Cerrar» lo cierran, y el foco vuelve al control que lo abrió.',
       'title es obligatorio y da nombre al diálogo.',
     ],

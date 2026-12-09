@@ -44,6 +44,7 @@ export const entries = [
       ['open', 'React: onOpenChange · Vue: v-model:open. defaultOpen sin controlar', 'false'],
       ['align', 'start · center · end; si no cabe, se alinea con el otro borde', 'start'],
       ['side', 'bottom · top; si no cabe, se abre por el otro lado', 'bottom'],
+      ['contentClassName / contentClass', 'Clases del panel, que se suman a las suyas: un ancho, sin relleno para una lista (0.11)', '—'],
     ],
     'No es modal: la página sigue disponible. Al abrir, el foco pasa al primer control del panel (o al panel). Escape y el clic fuera lo cierran y devuelven el foco al disparador. Tab fuera del panel también lo cierra. Desde 0.11 sale en la capa superior del navegador: no lo recorta una tarjeta con `overflow`, no lo tapa un diálogo y sigue al disparador al hacer scroll.',
   ),
@@ -157,6 +158,11 @@ export const entries = [
       ['onAction / @action', 'Recibe el id de la acción', '—'],
       ['label', 'Nombre de la zona y del menú', '«Acciones» en el menú'],
       ['disabled', 'Deja el menú del navegador', 'false'],
+      [
+        'focusable',
+        'La zona es una parada de Tab. false si lo de dentro ya recibe el foco: Mayúsculas + F10 desde el hijo abre el menú igual (0.11)',
+        'true',
+      ],
     ],
     'Se abre en la posición del puntero o, con Mayúsculas + F10 o la tecla de menú, bajo el elemento con el foco. Siempre queda dentro de la ventana. Mismo teclado que DropdownMenu; Escape devuelve el foco. Las opciones pueden depender de lo que hay bajo el puntero: el `onContextMenu` (`@contextmenu`) de un hijo se ejecuta antes de abrir, así que puede preparar `items` ahí. Si el hijo llama a `event.stopPropagation()`, el menú no se abre.',
   ),
@@ -368,6 +374,7 @@ export const guidelines = {
       'Mayúsculas + F10 o la tecla de menú lo abren con el foco en la zona o dentro de ella.',
       'Flechas, Home, End y la inicial mueven el foco; Escape cierra y devuelve el foco.',
       'Ponle label: nombra la zona enfocable y el menú.',
+      'Si lo de dentro ya recibe el foco (un lienzo, una tabla), pon focusable={false}: así no hay dos paradas de Tab para lo mismo.',
     ],
   },
   'icon-button': {
