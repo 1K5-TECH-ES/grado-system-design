@@ -81,7 +81,13 @@ const MODAL_PROPS = {
    * descartan; cerrar desde la app (open a false, el botón «Guardar») no pregunta.
    */
   dirty: Boolean,
+  /**
+   * Ancho (0.11). Dialog: sm 28 rem, md 32 rem, lg 42 rem, xl 58 rem. Drawer: sm 26,25 rem, md 32 rem,
+   * lg 42 rem, xl 56 rem. Sin size, el de antes (md en Dialog, sm en Drawer). Siempre cabe en la ventana.
+   */
+  size: String as PropType<DialogSize>,
 }
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl'
 type ModalProps = ExtractPropTypes<typeof MODAL_PROPS> & AlertOptions
 
 // El montaje compartido. Cada componente declara sus props: AlertDialog suma las de la confirmación.
@@ -192,6 +198,7 @@ function modalSetup(kind: string) {
             kind === 'alert' && 'k5-dialog--alert',
             props.fullscreen && 'k5-dialog--fullscreen',
             !props.header && 'k5-dialog--headless',
+            props.size && `k5-dialog--${props.size}`,
             kind === 'drawer' && 'k5-drawer',
             kind === 'drawer' && props.side === 'left' && 'k5-drawer--left',
             !modal() && 'k5-drawer--modeless',

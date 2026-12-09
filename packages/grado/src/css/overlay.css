@@ -135,6 +135,35 @@
   color: var(--k5-muted-foreground);
 }
 
+/* Anchos (size, 0.11). Siempre caben en la ventana con 1 rem por lado. Sin size, el ancho de antes
+   (md en Dialog, sm en Drawer). Para un ancho a medida, cambia width con className: max-width no
+   sirve, porque manda width. Van antes de fullscreen, que gana si se piden los dos. */
+.k5-dialog--sm {
+  width: min(28rem, calc(100vw - 2rem));
+}
+.k5-dialog--md {
+  width: min(32rem, calc(100vw - 2rem));
+}
+.k5-dialog--lg {
+  width: min(42rem, calc(100vw - 2rem));
+}
+.k5-dialog--xl {
+  width: min(58rem, calc(100vw - 2rem));
+}
+/* En el panel lateral, la misma escala con anchos de panel: sm es el de siempre. */
+.k5-drawer.k5-dialog--sm {
+  width: min(26.25rem, 100vw);
+}
+.k5-drawer.k5-dialog--md {
+  width: min(32rem, 100vw);
+}
+.k5-drawer.k5-dialog--lg {
+  width: min(42rem, 100vw);
+}
+.k5-drawer.k5-dialog--xl {
+  width: min(56rem, 100vw);
+}
+
 /* Pantalla completa: la ventana menos 1 rem por cada lado (editores, visores de planos). */
 .k5-dialog--fullscreen {
   width: calc(100vw - 2rem);

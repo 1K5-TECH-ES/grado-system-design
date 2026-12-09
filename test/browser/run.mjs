@@ -160,6 +160,20 @@ try {
     await cancelButton.click()
     await expect(confirmDialog).toBeHidden()
     await expect(page.locator('#confirm output')).toHaveText('1')
+    // size (0.11): lg mide 42 rem y el panel xl, 56 rem (la ventana de prueba mide 1100 px).
+    // Medido al acabar la animación de entrada, que escala el diálogo.
+    const widthOf = async (locator) => {
+      await expect(locator).toBeVisible()
+      await locator.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+      return Math.round((await locator.boundingBox()).width)
+    }
+    await page.locator('#sizes > button').first().click()
+    expect(await widthOf(page.locator('#sizes dialog').first())).toBe(672)
+    await page.keyboard.press('Escape')
+    await page.locator('#sizes > button').last().click()
+    expect(await widthOf(page.locator('#sizes dialog').last())).toBe(896)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#sizes dialog').last()).toBeHidden()
     // dirty (0.11): sin cambios, Escape cierra sin preguntar.
     const client = page.locator('#dirty > dialog'),
       openClient = page.locator('#dirty > button'),

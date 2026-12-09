@@ -35,7 +35,13 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    * descartan; cerrar desde la app (open a false, el botón «Guardar») no pregunta.
    */
   dirty?: boolean
+  /**
+   * Ancho (0.11). Dialog: sm 28 rem, md 32 rem, lg 42 rem, xl 58 rem. Drawer: sm 26,25 rem, md 32 rem,
+   * lg 42 rem, xl 56 rem. Sin size, el de antes (md en Dialog, sm en Drawer). Siempre cabe en la ventana.
+   */
+  size?: DialogSize
 }
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl'
 
 export interface AlertDialogProps extends DialogProps {
   /**
@@ -77,6 +83,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
     header = true,
     keepMounted = false,
     dirty = false,
+    size,
     className,
     alert = false,
     side,
@@ -171,6 +178,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
         alert && 'k5-dialog--alert',
         fullscreen && 'k5-dialog--fullscreen',
         !header && 'k5-dialog--headless',
+        size && `k5-dialog--${size}`,
         side && 'k5-drawer',
         side === 'left' && 'k5-drawer--left',
         !modal && 'k5-drawer--modeless',

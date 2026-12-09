@@ -78,6 +78,7 @@ emits: dismiss
   onConfirm: Function
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
   tone: String
 ```
@@ -443,6 +444,7 @@ string
   modal: Boolean  // con valor por defecto
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
 ```
 
@@ -484,6 +486,7 @@ function
   modal: Boolean  // con valor por defecto
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
 ```
 
@@ -1199,6 +1202,7 @@ emits: update:modelValue
   modal: Boolean  // con valor por defecto
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
 ```
 

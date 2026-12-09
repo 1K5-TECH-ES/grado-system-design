@@ -33,6 +33,8 @@ const initial = () => ({
   confirm: false,
   deleted: 0,
   editing: false,
+  wide: false,
+  wideDrawer: false,
   editingDirty: false,
   editingSaved: 0,
   checked: false,
@@ -261,6 +263,14 @@ function renderUI(framework, state, update) {
         make('label', null, ['Nombre ', make('input', { defaultValue: 'Lucía', onInput: () => update({ editingDirty: true }) })]),
       ),
       make('output', null, String(state.editingSaved)),
+    ),
+    // size (0.11): un Dialog lg y un Drawer xl.
+    section(
+      'sizes',
+      button('Abrir diálogo ancho', () => update({ wide: true })),
+      button('Abrir panel ancho', () => update({ wideDrawer: true })),
+      C('Dialog', { title: 'Comparar ofertas', size: 'lg', open: state.wide, onOpenChange: set('wide') }, 'Dos columnas'),
+      C('Drawer', { title: 'Vista previa del correo', size: 'xl', open: state.wideDrawer, onOpenChange: set('wideDrawer') }, 'Correo'),
     ),
     section(
       'editor',

@@ -582,3 +582,19 @@ test('dirty (0.11): no cambia el HTML; la pregunta de descartar solo aparece al 
     assert.doesNotMatch(react, /alertdialog/)
   }
 })
+
+test('size (0.11): mismo HTML y una clase por ancho; sin size, como antes', async () => {
+  for (const [name, R1, V1] of [
+    ['Dialog', R.Dialog, V.Dialog],
+    ['AlertDialog', R.AlertDialog, V.AlertDialog],
+    ['Drawer', R.Drawer, V.Drawer],
+  ]) {
+    for (const size of ['sm', 'md', 'lg', 'xl']) {
+      const react = normalize(renderToStaticMarkup(r(R1, { title: 'Ficha', size }, 'Texto')))
+      const vue = normalize(await renderToString(createSSRApp({ render: () => h(V1, { title: 'Ficha', size }, text('Texto')) })))
+      assert.equal(vue, react, `${name} ${size}`)
+      assert.match(react, new RegExp(`class="[^"]*k5-dialog--${size}`))
+    }
+    assert.doesNotMatch(renderToStaticMarkup(r(R1, { title: 'Ficha' })), /k5-dialog--(sm|md|lg|xl)/)
+  }
+})
