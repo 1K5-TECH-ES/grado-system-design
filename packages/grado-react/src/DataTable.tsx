@@ -36,12 +36,16 @@ export interface DataColumn<T> {
   hideable?: boolean
   /** Valor para toCsv() si no es el del campo: un número sin unidad, una fecha ISO… */
   csvValue?: (row: T) => string | number | null | undefined
+  /** La cabecera de esta columna se parte en varias líneas (0.11). Para todas, wrapHeader. */
+  wrap?: boolean
 }
 export interface DataTableProps<T extends object> {
   rows: T[]
   columns: DataColumn<T>[]
   rowKey: (keyof T & string) | ((row: T) => string)
   caption: string
+  /** Las cabeceras se parten en varias líneas para que la tabla quepa en su caja (0.11). */
+  wrapHeader?: boolean
   pageSize?: number
   page?: number
   onPageChange?: (page: number) => void
@@ -94,6 +98,7 @@ export const DataTable = forwardRef(function DataTable<T extends object>(
     columns,
     rowKey,
     caption,
+    wrapHeader,
     pageSize = 10,
     page,
     onPageChange,
@@ -282,7 +287,7 @@ export const DataTable = forwardRef(function DataTable<T extends object>(
         selection
       )}
       {/* Con filas virtuales, el lector de pantalla sabe cuántas hay y dónde está cada una. */}
-      <Table caption={caption} aria-rowcount={range ? visible.length + 1 : undefined}>
+      <Table caption={caption} wrapHeader={wrapHeader} aria-rowcount={range ? visible.length + 1 : undefined}>
         <thead>
           <tr>
             {selectable && (
@@ -300,7 +305,7 @@ export const DataTable = forwardRef(function DataTable<T extends object>(
               <th
                 scope="col"
                 key={column.key}
-                className={column.numeric ? 'k5-num' : undefined}
+                className={cx(column.numeric && 'k5-num', column.wrap && 'k5-table__head--wrap') || undefined}
                 aria-sort={sorting?.key === column.key ? (sorting.direction === 'asc' ? 'ascending' : 'descending') : undefined}
               >
                 {column.sortable ? (

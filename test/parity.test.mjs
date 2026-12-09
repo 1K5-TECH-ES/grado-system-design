@@ -640,3 +640,28 @@ test('Tabs (0.11): contador en la pestaña y, con lazy, solo el panel abierto ti
     assert.equal((react.match(/role="tabpanel"/g) ?? []).length, 4)
   }
 })
+
+test('cabeceras que se parten (0.11): wrapHeader en Table y DataTable, wrap en una columna', async () => {
+  const table = normalize(renderToStaticMarkup(r(R.Table, { wrapHeader: true }, r('tbody'))))
+  assert.equal(normalize(await renderToString(createSSRApp({ render: () => h(V.Table, { wrapHeader: true }, () => h('tbody')) }))), table)
+  assert.match(table, /<table class="k5-table k5-table--wrap-head">/)
+  const props = {
+    rows: [{ id: '1', name: 'Ana', kwp: 6 }],
+    columns: [
+      { key: 'name', header: 'Nombre del titular', wrap: true },
+      { key: 'kwp', header: 'Potencia contratada (kW)', numeric: true, wrap: true },
+      { key: 'id', header: 'Id' },
+    ],
+    rowKey: 'id',
+    caption: 'Clientes',
+  }
+  for (const wrapHeader of [false, true]) {
+    const react = normalize(renderToStaticMarkup(r(R.DataTable, { ...props, wrapHeader })))
+    const vue = normalize(await renderToString(createSSRApp({ render: () => h(V.DataTable, { ...props, wrapHeader }) })))
+    assert.equal(vue, react)
+    assert.equal(/k5-table--wrap-head/.test(react), wrapHeader)
+    assert.match(react, /<th class="k5-table__head--wrap" scope="col">Nombre del titular/)
+    assert.match(react, /<th class="k5-num k5-table__head--wrap" scope="col">Potencia/)
+    assert.match(react, /<th scope="col">Id/)
+  }
+})

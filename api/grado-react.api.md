@@ -479,6 +479,7 @@ ref: HTMLDivElement
   selectedKeys?: string[]
   sort?: SortState | null
   totalRows?: number
+  wrapHeader?: boolean
 ```
 
 ## DatePicker
@@ -1568,6 +1569,7 @@ ref: HTMLTableElement · admite además los atributos HTML de ese elemento
   caption?: ReactNode
   compact?: boolean
   plain?: boolean
+  wrapHeader?: boolean
 ```
 
 ## Tabs

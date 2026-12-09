@@ -391,6 +391,7 @@ function
   selectedKeys: Array  // con valor por defecto
   sort: Object  // con valor por defecto
   totalRows: Number
+  wrapHeader: Boolean
 ```
 
 emits: update:collapsedGroups, update:hiddenColumns, update:page, update:selectedKeys, update:sort
@@ -1321,6 +1322,7 @@ emits: update:modelValue
   caption: String
   compact: Boolean
   plain: Boolean
+  wrapHeader: Boolean
 ```
 
 ## Tabs

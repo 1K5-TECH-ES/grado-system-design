@@ -83,8 +83,8 @@ export function cardClass({ variant = 'panel' } = {}) {
   return cx('k5-card', v !== 'panel' && `k5-card--${v}`)
 }
 
-export function tableClass({ compact = false } = {}) {
-  return cx('k5-table', compact && 'k5-table--compact')
+export function tableClass({ compact = false, wrapHeader = false } = {}) {
+  return cx('k5-table', compact && 'k5-table--compact', wrapHeader && 'k5-table--wrap-head')
 }
 
 /** Contenedor de la tabla. plain: sin caja, para tablas que ya están dentro de un panel. */

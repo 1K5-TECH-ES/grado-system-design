@@ -114,6 +114,7 @@ export declare function cardClass(options?: {
 }): string;
 export declare function tableClass(options?: {
     compact?: boolean;
+    wrapHeader?: boolean;
 }): string;
 export declare function tableWrapClass(options?: {
     plain?: boolean;

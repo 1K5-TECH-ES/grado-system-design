@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, onBeforeUnmount, ref, watch, type PropType, type VNodeChild } from 'vue'
-import { ICON_PATHS } from '@1k5-tech-es/grado/classes'
+import { cx, ICON_PATHS } from '@1k5-tech-es/grado/classes'
 import { pixelHeight, selectionLabel, VIRTUAL_ROWS, visibleColumns, type SortState } from '@1k5-tech-es/grado/patterns'
 import { nextSort, sortRows, tableView, toggleAllRows, toggleColumn, toggleRow } from '@1k5-tech-es/grado/core'
 import { formatMessage } from '@1k5-tech-es/grado/messages'
@@ -24,6 +24,8 @@ export interface DataColumn {
   hideable?: boolean
   /** Valor para toCsv() si no es el del campo: un número sin unidad, una fecha ISO… */
   csvValue?: (row: DataRow) => string | number | null | undefined
+  /** La cabecera de esta columna se parte en varias líneas (0.11). Para todas, wrapHeader. */
+  wrap?: boolean
 }
 // Fila vacía que guarda el alto de las filas virtuales que no se pintan.
 const spacer = (height: number, span: number) =>
@@ -36,6 +38,8 @@ export const DataTable = defineComponent({
     columns: { type: Array as PropType<DataColumn[]>, required: true },
     rowKey: { type: [String, Function] as PropType<string | ((row: DataRow) => string)>, required: true },
     caption: { type: String, required: true },
+    /** Las cabeceras se parten en varias líneas para que la tabla quepa en su caja (0.11). */
+    wrapHeader: Boolean,
     pageSize: { type: Number, default: 10 },
     page: Number,
     sort: { type: Object as PropType<SortState | null>, default: undefined },
@@ -271,7 +275,7 @@ export const DataTable = defineComponent({
           h(
             Table,
             // Con filas virtuales, el lector de pantalla sabe cuántas hay y dónde está cada una.
-            { caption: props.caption, ...(range ? { 'aria-rowcount': visible.length + 1 } : {}) },
+            { caption: props.caption, wrapHeader: props.wrapHeader, ...(range ? { 'aria-rowcount': visible.length + 1 } : {}) },
             {
               default: () => [
                 h('thead', null, [
@@ -293,7 +297,9 @@ export const DataTable = defineComponent({
                         {
                           scope: 'col',
                           key: column.key,
-                          ...(column.numeric ? { class: 'k5-num' } : {}),
+                          ...(column.numeric || column.wrap
+                            ? { class: cx(column.numeric && 'k5-num', column.wrap && 'k5-table__head--wrap') }
+                            : {}),
                           'aria-sort':
                             sorting.value?.key === column.key
                               ? sorting.value.direction === 'asc'

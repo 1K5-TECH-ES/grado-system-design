@@ -45,6 +45,27 @@
   text-align: left;
   white-space: nowrap;
 }
+/* Cabeceras que se parten (0.11): wrapHeader en toda la tabla, o wrap en una columna de DataTable.
+   Con títulos largos la tabla cabe en su caja en vez de desbordarla; las filas no cambian. En una
+   línea miden lo mismo que antes (18 px de línea y 8 px arriba y abajo). Las de la fila van abajo,
+   alineadas con la que ocupa dos líneas. */
+.k5-table--wrap-head thead th,
+.k5-table thead th.k5-table__head--wrap {
+  height: auto;
+  padding-top: var(--k5-space-2);
+  padding-bottom: var(--k5-space-2);
+  line-height: var(--k5-leading-small);
+  white-space: normal;
+}
+.k5-table--wrap-head thead th,
+.k5-table thead tr:has(> .k5-table__head--wrap) th {
+  vertical-align: bottom;
+}
+/* El botón de ordenar de DataTable no centra las líneas: sigue la alineación de la cabecera. */
+.k5-table--wrap-head .k5-data-table__sort,
+.k5-table__head--wrap .k5-data-table__sort {
+  text-align: inherit;
+}
 .k5-table td {
   height: var(--k5-row-h);
   border-top: 1px solid var(--k5-border);

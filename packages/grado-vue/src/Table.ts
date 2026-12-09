@@ -10,11 +10,13 @@ export const Table = defineComponent({
     compact: Boolean,
     /** Sin caja: para una tabla que ya está dentro de una tarjeta o panel. */
     plain: Boolean,
+    /** Las cabeceras se parten en varias líneas para que la tabla quepa en su caja (0.11). */
+    wrapHeader: Boolean,
   },
   setup(props, { attrs, slots }) {
     return () =>
       h('div', { class: tableWrapClass({ plain: props.plain }) }, [
-        h('table', { ...attrs, class: [tableClass({ compact: props.compact }), attrs.class] }, [
+        h('table', { ...attrs, class: [tableClass({ compact: props.compact, wrapHeader: props.wrapHeader }), attrs.class] }, [
           props.caption ? h('caption', props.caption) : null,
           slots.default?.(),
         ]),
