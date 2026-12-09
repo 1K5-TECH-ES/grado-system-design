@@ -239,7 +239,7 @@ function CoreDemo({ id }) {
       label: 'Ficha de instalación',
       items: [
         { value: 'resumen', label: 'Resumen', content: 'Instalación de 8,4 kWp con batería de 10 kWh.' },
-        { value: 'documentos', label: 'Documentos', content: 'Memoria técnica · Certificado de instalación' },
+        { value: 'documentos', label: 'Documentos', count: 2, content: 'Memoria técnica · Certificado de instalación' },
         { value: 'actividad', label: 'Actividad', content: 'Última revisión: documentación aprobada.' },
         { value: 'proxima', label: 'Próximamente', disabled: true, content: '' },
       ],

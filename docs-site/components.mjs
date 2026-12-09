@@ -206,8 +206,9 @@ export const newComponents = [
     react('Tabs', `<Tabs label="Ficha de instalación" items={items} />`, `const items = ${items};`),
     vue('Tabs', `<Tabs label="Ficha de instalación" :items="items" />`, `const items = ${items};`),
     [
-      ['items', 'value, label, content, disabled', 'Obligatorio'],
+      ['items', 'value, label, content, disabled y count (número junto al nombre, 0.11)', 'Obligatorio'],
       ['value / modelValue', 'React: onValueChange · Vue: v-model', 'Primera habilitada'],
+      ['lazy', 'Cada panel se monta la primera vez que se abre y se queda, con su estado (0.11)', 'false'],
       [
         'variant',
         'line (subrayado de 2 px en tinta, para navegar entre secciones) · pill (píldoras sueltas, para filtrar una lista) · view (pastillas pequeñas para cambiar de vista una lista)',

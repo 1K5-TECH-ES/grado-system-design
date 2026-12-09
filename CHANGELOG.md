@@ -35,6 +35,7 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
 - **Formularios en diálogos:** no hay nada que cambiar. Si enlazabas el botón del pie con `form="id"` (34 veces en NeuroHelp) o reenviabas desde un segundo `<form>` (`SettingsSheet`), pasa `asForm` al diálogo, quita el `<form>` del cuerpo y deja el botón con `type="submit"`. El `onSubmit` (Vue: `@submit`) va en el diálogo; `event.target` es el formulario, y Grado ya evita que la página se recargue.
 - **Foco al abrir un diálogo:** ahora va al primer campo del cuerpo (antes, al aspa). Es un arreglo de accesibilidad y no rompe, pero si una prueba de tu app esperaba el foco en el aspa, cámbiala. Si querías otro elemento con `autoFocus` en React, que nunca funcionó dentro del diálogo, ponle `data-autofocus`.
 - **`Popover`:** el `content-class` de `AppPopover` en NeuroHelp pasa a `contentClass` (React: `contentClassName`).
+- **Pestañas:** no hay nada que cambiar. Si pintabas el número junto al nombre con tus clases (`InboxSectionTabs` en NeuroHelp), pásalo en `count` y quita las clases.
 - **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
 
 ### Menu por partes
@@ -88,6 +89,12 @@ Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-t
   - Paridad de HTML entre React y Vue con los tres tonos, la espera y el tono sin acciones.
   - En el navegador, en React y en Vue: el foco en «Cancelar», la espera sin poder cerrar, el cierre al cumplirse y que se quede abierto si falla, con el error llegando a la página.
   - axe con la confirmación abierta, en claro y en oscuro.
+
+### Tabs
+
+- `count` en cada item: el número junto al nombre, en gris terciario y con cifras tabulares (`k5-tabs__count`), como ya lo pintaba NeuroHelp. Forma parte del nombre de la pestaña («Abiertas 12»). Acepta número o texto; `0` también se pinta.
+- `lazy`: cada panel se monta la primera vez que se abre y se queda montado, con su estado. Sin `lazy`, todos se montan al principio, como hasta ahora. El panel sin abrir sigue en el HTML, vacío, porque la pestaña lo enlaza con `aria-controls`.
+- Pruebas: paridad de HTML con y sin `lazy`; en el navegador, en React y en Vue, el nombre con el número, el panel sin montar hasta abrirlo y lo escrito que se conserva al volver; axe con el contador en la pestaña elegida, en claro y en oscuro.
 
 ### Arreglos
 - **Foco inicial de los diálogos** (dialog-5). React y Vue lo dejaban en el aspa y `k5-dialog` lo llevaba al primer campo. Ahora los tres hacen lo mismo con `dialogInitialFocus`, nuevo en `@1k5-tech-es/grado/patterns`: va a lo marcado con `data-autofocus` y, si no hay, al primer control del cuerpo que de verdad acepte el foco. `AlertDialog` lo deja en «Cancelar» si tiene acciones y en el aspa si no. Un `Drawer` sin velo no lo mueve: se queda en la lista.
