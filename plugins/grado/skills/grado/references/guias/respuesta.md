@@ -132,7 +132,7 @@ Una explicación breve para un botón de ayuda, o para cualquier control (el ata
 - Se abre con el puntero, el foco o un clic. Escape lo descarta.
 - Mientras está abierto, content se enlaza con aria-describedby.
 
-**Nota:** Se abre con puntero o foco. Escape lo descarta. Evita colocar el disparador dentro de contenedores que recorten el contenido.
+**Nota:** Se abre con puntero o foco. Escape lo descarta. Desde 0.11 sale en la capa superior, centrado sobre el control: ya no lo recorta un contenedor con `overflow`.
 
 ## Skeleton
 

@@ -43,9 +43,9 @@ export const entries = [
       ['title', 'Título del panel y su nombre accesible', '—'],
       ['open', 'React: onOpenChange · Vue: v-model:open. defaultOpen sin controlar', 'false'],
       ['align', 'start · center · end; si no cabe, se alinea con el otro borde', 'start'],
-      ['side', 'bottom · top', 'bottom'],
+      ['side', 'bottom · top; si no cabe, se abre por el otro lado', 'bottom'],
     ],
-    'No es modal: la página sigue disponible. Al abrir, el foco pasa al primer control del panel (o al panel). Escape y el clic fuera lo cierran y devuelven el foco al disparador. Tab fuera del panel también lo cierra.',
+    'No es modal: la página sigue disponible. Al abrir, el foco pasa al primer control del panel (o al panel). Escape y el clic fuera lo cierran y devuelven el foco al disparador. Tab fuera del panel también lo cierra. Desde 0.11 sale en la capa superior del navegador: no lo recorta una tarjeta con `overflow`, no lo tapa un diálogo y sigue al disparador al hacer scroll.',
   ),
   entry(
     'banner',

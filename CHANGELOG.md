@@ -2,6 +2,36 @@
 
 Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-tech-es/grado-vue` y, desde 0.6.0, `@1k5-tech-es/grado-elements`. Los paquetes comparten número de versión.
 
+## 0.11.0 · sin publicar
+
+0.11 es la primera fase del plan hacia la 1.0: arreglar lo que piden las apps sin tocar el aspecto. «Jornada» se queda como está.
+
+### Al actualizar desde 0.10
+
+- **Capa flotante:** no hay nada que cambiar. Si tu CSS colocaba a mano un panel (`top`, `bottom`, `margin` o `z-index` en `.k5-popover__content`, `.k5-menu__content`, `.k5-combobox__list` o `.k5-tooltip__content`), ya no hace falta y deja de tener efecto: ahora coloca el panel el componente. Si sacabas un `Popover` de una tarjeta con `overflow: hidden` para que no se recortara, ya puedes dejarlo dentro.
+
+### Capa flotante
+
+`Popover` (y con él el selector de columnas de `DataTable`), `DropdownMenu`, `ContextMenu`, `Tooltip` y las listas de `Combobox`, `MultiSelect`, `TimePicker` y `AddressInput`, y también `k5-menu` y `k5-combobox`, se abren ahora en la capa superior del navegador. Para ello llevan `popover="manual"` y se muestran con `showPopover()`, con `position: fixed` junto a su control:
+
+- Ya no los recorta un contenedor con `overflow` (una tarjeta, el cuerpo de un diálogo, una tabla con scroll) ni los tapa un diálogo modal (popover-1).
+- Si no caben, dan la vuelta. `Popover` cambia de lado y de borde, los menús se alinean con el otro borde y las listas se abren hacia arriba al fondo de la ventana. Todos siguen a su control al hacer scroll y al cambiar el tamaño de la ventana.
+- Las listas tienen el mismo ancho que su campo.
+- Al abrir, el foco entra en el panel sin desplazar la página ni el contenedor.
+- En el DOM, el panel sigue dentro de su componente, así que el teclado, Escape, el clic fuera y Tab funcionan igual que antes.
+- No añade dependencias. `@1k5-tech-es/grado/patterns` exporta tres funciones nuevas: `followAnchor` coloca el panel y lo sigue, `floatingPosition` hace el cálculo y `raisePanel` lo sube a la capa superior. `menuPosition` usa ahora `floatingPosition`.
+- Hay pruebas nuevas en el navegador, en React y en Vue:
+  - Un panel dentro de una caja de 48 px con scroll sale entero y queda por encima, y la caja no se desplaza.
+  - Al fondo de la ventana, el panel se abre hacia arriba.
+  - El panel sigue al botón cuando la página se mueve.
+  - El tooltip de un diálogo sale por encima del diálogo.
+  - Tab desde el último control de un `Popover` lo cierra (popover-5).
+
+### Tamaño
+
+- `@1k5-tech-es/grado/patterns` ya se puede podar entero. Las tablas de teléfonos, IBAN y textos se calculan en funciones marcadas como puras, así que importar una sola función ya no arrastra el resto del archivo. Esto compensa casi todo lo que pesa la capa flotante: `Popover` pasa de 9,2 a 9,1 KB, `DropdownMenu` se queda en 9,6 KB, `DataTable` baja de 15,1 a 15,0 KB y `grado-elements` se queda en 13,4 KB (gzip, Vue).
+- Hay dos excepciones. `Tooltip` no comparte la capa con nada más: pasa de 7,9 a 9,0 KB y su límite sube a 9,5 KB. Las entradas de formularios (`react-hook-form` 24,3 → 25,3 KB, `vee-validate` 14,0 → 14,9 KB) llevan cuatro listas: sus límites suben a 26 y 15,5 KB.
+
 ## 0.10.0 · 2 de diciembre de 2026
 
 0.10, «Jornada». Grado pasa a tener **un único diseño**, pensado para trabajar ocho horas sin cansarse: la calma de ChatGPT y el acabado de telli.com, con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Lienzo gris claro con el panel de trabajo en blanco, Inter en todo, botón principal en tinta, campos con radio 10, filetes continuos, un solo lenguaje de estados y el color en tintes suaves. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.

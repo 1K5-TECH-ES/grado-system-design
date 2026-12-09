@@ -235,7 +235,7 @@ export const newComponents = [
       ['disabled', 'Desactiva el botón', 'false'],
       ['align', 'start · end: borde del botón con el que se alinea; si no cabe, se abre hacia el otro lado', 'end'],
     ],
-    'Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten.',
+    'Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten. Desde 0.11 el menú sale en la capa superior: no lo recorta un contenedor con `overflow` ni lo tapa un diálogo.',
   ),
   entry(
     'toast',
@@ -431,7 +431,7 @@ const maxKwp = (kwp) => kwp == null || kwp <= 15 || 'Como mucho 15 kWp';
       ['trigger', 'React: el control / Vue: slot trigger. Lo acompaña en lugar del botón de información y recibe aria-describedby', '—'],
       ['shortcut', "Teclas del atajo del control: ['⌘', 'L']. Van tras el texto y el control recibe aria-keyshortcuts", '—'],
     ],
-    'Se abre con puntero o foco. Escape lo descarta. Evita colocar el disparador dentro de contenedores que recorten el contenido.',
+    'Se abre con puntero o foco. Escape lo descarta. Desde 0.11 sale en la capa superior, centrado sobre el control: ya no lo recorta un contenedor con `overflow`.',
   ),
   entry(
     'skeleton',
@@ -491,7 +491,7 @@ const maxKwp = (kwp) => kwp == null || kwp <= 15 || 'Como mucho 15 kWp';
       ],
       ['name / required', 'Valor de formulario / obligatorio', '—'],
     ],
-    'Selección única. Filtra sin distinguir tildes. Flechas recorren opciones; Enter selecciona y Escape cancela la búsqueda. La consulta a un servidor la gestiona la aplicación.',
+    'Selección única. Filtra sin distinguir tildes. Flechas recorren opciones; Enter selecciona y Escape cancela la búsqueda. La consulta a un servidor la gestiona la aplicación. Desde 0.11 la lista sale en la capa superior, con el ancho del campo, y se abre hacia arriba si no cabe debajo.',
   ),
   entry(
     'pagination',

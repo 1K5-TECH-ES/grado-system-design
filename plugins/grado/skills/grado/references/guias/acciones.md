@@ -52,7 +52,7 @@ Acciones secundarias en un menú compacto con navegación por teclado.
 - Flechas, Home, End y la inicial mueven el foco. Las acciones desactivadas se omiten.
 - Escape cierra y devuelve el foco al botón. Tab sale del menú.
 
-**Nota:** Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten.
+**Nota:** Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten. Desde 0.11 el menú sale en la capa superior: no lo recorta un contenedor con `overflow` ni lo tapa un diálogo.
 
 ## CopyButton
 

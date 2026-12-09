@@ -95,7 +95,7 @@ Contenido libre anclado a un control: datos de un CUPS, una ayuda con un enlace,
 - Al abrir, el foco pasa al primer control del panel. Escape y el clic fuera lo cierran y devuelven el foco al disparador.
 - Con un trigger propio sin texto (IconButton), su label es el nombre del botón.
 
-**Nota:** No es modal: la página sigue disponible. Al abrir, el foco pasa al primer control del panel (o al panel). Escape y el clic fuera lo cierran y devuelven el foco al disparador. Tab fuera del panel también lo cierra.
+**Nota:** No es modal: la página sigue disponible. Al abrir, el foco pasa al primer control del panel (o al panel). Escape y el clic fuera lo cierran y devuelven el foco al disparador. Tab fuera del panel también lo cierra. Desde 0.11 sale en la capa superior del navegador: no lo recorta una tarjeta con `overflow`, no lo tapa un diálogo y sigue al disparador al hacer scroll.
 
 ## ContextMenu
 

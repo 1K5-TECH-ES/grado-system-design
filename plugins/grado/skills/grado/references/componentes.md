@@ -147,7 +147,7 @@ Al actualizar desde 0.9: un único diseño («Jornada»), sin temas; `Tabs` vuel
 - **`Dialog` deja su contenido montado aunque esté cerrado.** Si dentro hay algo pesado (un editor, un formulario con peticiones), móntalo solo cuando esté abierto: `{open && <Contenido />}` o `v-if="open"`.
 - **`DropdownMenu` solo acepta `items` (`id`, `label`, `disabled`, `danger`, `separator`, `shortcut`) y `onAction(id)`.** No tiene disparador propio, iconos, opciones marcadas ni contenido libre. Para eso, haz un menú propio con las clases `k5-menu__…`.
 - **`ContextMenu` puede cambiar sus opciones según lo que haya bajo el puntero.** El `onContextMenu` (`@contextmenu`) de un hijo se ejecuta antes de que se abra el menú: prepara `items` ahí. Si el hijo llama a `event.stopPropagation()`, el menú no se abre. No hace falta un menú propio para un lienzo o un plano.
-- **`Popover` no se abre en la capa superior** (*top layer*): dentro de un contenedor con `overflow: hidden` puede quedar recortado.
+- **Hasta la 0.10, `Popover` no se abre en la capa superior** (*top layer*): dentro de un contenedor con `overflow: hidden` puede quedar recortado. Desde la 0.11, Popover, DropdownMenu, ContextMenu, Tooltip y las listas de los campos (Combobox, MultiSelect, TimePicker, AddressInput) salen en la capa superior y siguen a su control; no hace falta sacarlos del contenedor.
 - **Botón destructivo:** existen `variant="danger"` y `variant="destructive"`; las dos se mantienen.
 - **Tailwind 4:** sin `layer(components)` en el import de `grado.css`, las utilidades de Tailwind no pueden sobrescribir los componentes.
 - **`labs`** puede cambiar entre versiones menores sin periodo de aviso.
