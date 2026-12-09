@@ -135,6 +135,7 @@ emits: update:open
   size: String
   src: String
   status: String
+  tone: String
 ```
 
 ## AvatarGroup

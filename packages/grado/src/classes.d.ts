@@ -42,7 +42,12 @@ export type AvatarStatus = 'online' | 'away' | 'busy'
 export declare const SIDEBAR_ID: string
 export declare const AVATAR_STATUSES: readonly AvatarStatus[]
 export declare function appShellClass(options?: { collapsed?: boolean; navOpen?: boolean }): string
-export declare function avatarClass(options?: { size?: Size }): string
+export type AvatarTone = 'mint' | 'teal' | 'blue' | 'cyan' | 'green' | 'ochre' | 'fuchsia'
+export declare const AVATAR_TONES: AvatarTone[]
+/** Tono que sale del nombre (siempre el mismo para el mismo nombre); null sin nombre. */
+export declare function avatarTone(name?: string | null): AvatarTone | null
+/** tone: un tono, o 'auto' con name para elegirlo por el nombre. Sin tone, el menta de siempre. */
+export declare function avatarClass(options?: { size?: Size; tone?: AvatarTone | 'auto'; name?: string }): string
 export declare function initials(name?: string): string
 export declare const LOGO: { viewBox: string; letters: string[]; ring: string }
 export type IconName =

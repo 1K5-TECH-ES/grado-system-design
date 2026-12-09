@@ -66,6 +66,11 @@
 .k5-table__head--wrap .k5-data-table__sort {
   text-align: inherit;
 }
+/* Fila actual (0.11): la que está abierta al lado, con aria-current. Lleva el tinte berenjena de
+   --k5-state-current; la fila marcada para una acción en lote sigue en gris (state-selected). */
+.k5-table tr[aria-current]:not([aria-current='false']) > :is(td, th) {
+  background: var(--k5-state-current);
+}
 .k5-table td {
   height: var(--k5-row-h);
   border-top: 1px solid var(--k5-border);

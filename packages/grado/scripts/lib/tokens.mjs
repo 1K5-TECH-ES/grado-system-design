@@ -43,6 +43,16 @@ export const CONTRAST_PAIRS = [
   ['sidebar-accent-foreground', 'sidebar-accent', 'Sección activa'],
   ['tertiary-foreground', 'sidebar-accent', 'Contador en la sección activa'],
   ['sidebar-primary-foreground', 'sidebar-primary', 'Indicador activo'],
+  // 0.11 «más vida»: la fila actual (aria-current) en el tinte berenjena y los avatares por tono.
+  ['foreground', 'state-current', 'Texto en la fila actual'],
+  ['muted-foreground', 'state-current', 'Texto secundario en la fila actual'],
+  ['tertiary-foreground', 'state-current', 'Texto terciario en la fila actual'],
+  ['sidebar-accent-foreground', 'state-current', 'Berenjena en la fila actual'],
+  ...['mint', 'teal', 'blue', 'cyan', 'green', 'ochre', 'fuchsia'].map((tone) => [
+    `avatar-${tone}-foreground`,
+    `avatar-${tone}`,
+    `Avatar ${tone}`,
+  ]),
 ]
 
 function readRaw(path) {

@@ -10,8 +10,10 @@
   padding: 0 var(--k5-space-2-5);
   border: 0;
   border-radius: var(--k5-radius-xs);
-  background: var(--k5-muted);
-  color: var(--k5-foreground);
+  /* 0.11: velo de la tinta y texto secundario, como Badge neutro: se ve en cualquier fila y no
+     pesa más que lo que etiqueta. */
+  background: color-mix(in srgb, var(--k5-foreground) 6%, transparent);
+  color: var(--k5-muted-foreground);
   font-size: var(--k5-text-small);
   font-weight: var(--k5-weight-medium);
   line-height: var(--k5-leading-small);

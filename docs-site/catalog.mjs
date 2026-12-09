@@ -485,11 +485,15 @@ import { Spinner } from '@1k5-tech-es/grado-vue';
       h(G.Avatar, { name: 'Marta Ruiz', status: 'online' }),
       h(G.Avatar, { name: 'Ana Pérez', size: 'lg', status: 'away' }),
       h(G.Avatar, { name: 'Carlos Gil', status: 'busy' }),
+      h(G.Avatar, { name: 'Javi O.', tone: 'auto' }),
+      h(G.Avatar, { name: 'Rosa Martín', tone: 'auto' }),
+      h(G.Avatar, { name: 'Tomás Navarro', tone: 'auto' }),
     ),
     react: `import { Avatar } from '@1k5-tech-es/grado-react';
 
 <Avatar name="Marta Ruiz" status="online" />
-<Avatar name="Ana Pérez" size="lg" status="away" />`,
+<Avatar name="Ana Pérez" size="lg" status="away" />
+<Avatar name="Javi O." tone="auto" />`,
     vue: `<script setup>
 import { Avatar } from '@1k5-tech-es/grado-vue';
 </script>
@@ -497,11 +501,17 @@ import { Avatar } from '@1k5-tech-es/grado-vue';
 <template>
   <Avatar name="Marta Ruiz" status="online" />
   <Avatar name="Ana Pérez" size="lg" status="away" />
+  <Avatar name="Javi O." tone="auto" />
 </template>`,
     props: [
       ['name / initials', 'Nombre / iniciales explícitas', '—'],
       ['size', 'sm · md · lg', 'md'],
       ['status', 'online · away · busy', '—'],
+      [
+        'tone',
+        'auto (sale del nombre, siempre el mismo) · mint · teal · blue · cyan · green · ochre · fuchsia. Sin berenjena, rojo ni naranja: no compiten con el acento ni con los estados (0.11)',
+        'menta',
+      ],
     ],
   },
   {

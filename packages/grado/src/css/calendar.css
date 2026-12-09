@@ -115,7 +115,7 @@
   border-radius: var(--k5-radius-sm);
 }
 .k5-calendar__grid td[data-in-range='true']:not([data-endpoint='true']) .k5-calendar__day:hover:not(:disabled) {
-  background: var(--k5-sidebar-accent);
+  background: var(--k5-state-hover);
 }
 .k5-calendar__grid td[data-endpoint='true'] .k5-calendar__day {
   background: var(--k5-primary);

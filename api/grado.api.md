@@ -15,7 +15,7 @@ export default preset;
 ```ts
 export type ThemeName = "grado";
 export type ThemeMode = 'light' | 'dark';
-export type ColorToken = "background" | "foreground" | "card" | "card-foreground" | "popover" | "popover-foreground" | "primary" | "primary-foreground" | "brand" | "brand-foreground" | "secondary" | "secondary-foreground" | "muted" | "muted-foreground" | "tertiary-foreground" | "accent" | "accent-foreground" | "destructive" | "destructive-foreground" | "success" | "success-foreground" | "warning" | "warning-foreground" | "warning-strong" | "info" | "info-foreground" | "border" | "input" | "field" | "ring" | "header" | "header-foreground" | "brand-pink" | "sidebar" | "sidebar-foreground" | "sidebar-primary" | "sidebar-primary-foreground" | "sidebar-accent" | "sidebar-accent-foreground" | "sidebar-border" | "sidebar-ring" | "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5" | "primary-text" | "brand-text" | "accent-text" | "success-text" | "warning-text" | "destructive-text" | "info-text" | "primary-subtle" | "primary-border" | "brand-subtle" | "brand-border" | "accent-subtle" | "accent-border" | "success-subtle" | "success-border" | "warning-subtle" | "warning-border" | "destructive-subtle" | "destructive-border" | "info-subtle" | "info-border";
+export type ColorToken = "background" | "foreground" | "card" | "card-foreground" | "popover" | "popover-foreground" | "primary" | "primary-foreground" | "brand" | "brand-foreground" | "secondary" | "secondary-foreground" | "muted" | "muted-foreground" | "tertiary-foreground" | "accent" | "accent-foreground" | "destructive" | "destructive-foreground" | "success" | "success-foreground" | "warning" | "warning-foreground" | "warning-strong" | "info" | "info-foreground" | "border" | "input" | "field" | "ring" | "header" | "header-foreground" | "brand-pink" | "sidebar" | "sidebar-foreground" | "sidebar-primary" | "sidebar-primary-foreground" | "sidebar-accent" | "sidebar-accent-foreground" | "state-current" | "avatar-mint" | "avatar-mint-foreground" | "avatar-teal" | "avatar-teal-foreground" | "avatar-blue" | "avatar-blue-foreground" | "avatar-cyan" | "avatar-cyan-foreground" | "avatar-green" | "avatar-green-foreground" | "avatar-ochre" | "avatar-ochre-foreground" | "avatar-fuchsia" | "avatar-fuchsia-foreground" | "sidebar-border" | "sidebar-ring" | "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5" | "primary-text" | "brand-text" | "accent-text" | "success-text" | "warning-text" | "destructive-text" | "info-text" | "primary-subtle" | "primary-border" | "brand-subtle" | "brand-border" | "accent-subtle" | "accent-border" | "success-subtle" | "success-border" | "warning-subtle" | "warning-border" | "destructive-subtle" | "destructive-border" | "info-subtle" | "info-border";
 export type ShadowToken = "raised" | "card" | "float" | "popover" | "overlay";
 export type SizeToken = "radius" | "control-h-sm" | "control-h" | "control-h-lg" | "radius-panel" | "radius-badge" | "radius-control" | "radius-field" | "radius-xs" | "radius-sm" | "radius-md" | "radius-lg" | "radius-full" | "text-ui" | "leading-ui" | "row-h" | "text-title-ui" | "leading-title-ui";
 export type PaletteName = "aubergine" | "aubergine-75" | "aubergine-50" | "aubergine-25" | "aubergine-10" | "mint" | "mint-75" | "mint-50" | "mint-25" | "mint-10" | "fuchsia" | "fuchsia-75" | "fuchsia-50" | "fuchsia-25" | "fuchsia-10" | "graphite" | "graphite-75" | "graphite-50" | "graphite-25" | "graphite-10" | "white" | "black";
@@ -140,8 +140,13 @@ export declare function appShellClass(options?: {
     collapsed?: boolean;
     navOpen?: boolean;
 }): string;
+export type AvatarTone = 'mint' | 'teal' | 'blue' | 'cyan' | 'green' | 'ochre' | 'fuchsia';
+export declare const AVATAR_TONES: AvatarTone[];
+export declare function avatarTone(name?: string | null): AvatarTone | null;
 export declare function avatarClass(options?: {
     size?: Size;
+    tone?: AvatarTone | 'auto';
+    name?: string;
 }): string;
 export declare function initials(name?: string): string;
 export declare const LOGO: {

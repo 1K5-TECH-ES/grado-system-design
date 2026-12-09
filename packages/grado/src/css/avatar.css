@@ -27,6 +27,37 @@
   --_dot: 0.625rem;
   font-size: var(--k5-text-body);
 }
+/* Tonos (0.11): tone="auto" elige uno por el nombre, para reconocer a cada persona en una lista.
+   Siete tonos sin la berenjena (acento), el rojo ni el naranja (estados): no compiten con ellos.
+   Las iniciales tienen 6 : 1 o más en claro y en oscuro. */
+.k5-avatar--mint {
+  background: var(--k5-avatar-mint);
+  color: var(--k5-avatar-mint-foreground);
+}
+.k5-avatar--teal {
+  background: var(--k5-avatar-teal);
+  color: var(--k5-avatar-teal-foreground);
+}
+.k5-avatar--blue {
+  background: var(--k5-avatar-blue);
+  color: var(--k5-avatar-blue-foreground);
+}
+.k5-avatar--cyan {
+  background: var(--k5-avatar-cyan);
+  color: var(--k5-avatar-cyan-foreground);
+}
+.k5-avatar--green {
+  background: var(--k5-avatar-green);
+  color: var(--k5-avatar-green-foreground);
+}
+.k5-avatar--ochre {
+  background: var(--k5-avatar-ochre);
+  color: var(--k5-avatar-ochre-foreground);
+}
+.k5-avatar--fuchsia {
+  background: var(--k5-avatar-fuchsia);
+  color: var(--k5-avatar-fuchsia-foreground);
+}
 /* Foto: tapa las iniciales, que quedan debajo por si la imagen no carga. */
 .k5-avatar__image {
   position: absolute;

@@ -50,8 +50,9 @@
   flex-shrink: 0;
   stroke-width: 1.6;
 }
+/* 0.11: el hover es el velo de siempre; el tinte berenjena de sidebar-accent queda solo para la sección activa. */
 .k5-nav-item:hover {
-  background: color-mix(in srgb, var(--k5-sidebar-accent) 60%, transparent);
+  background: var(--k5-state-hover);
   color: var(--k5-sidebar-foreground);
 }
 .k5-nav-item:focus-visible {

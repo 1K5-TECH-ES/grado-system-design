@@ -166,6 +166,7 @@ ref: HTMLSpanElement · admite además los atributos HTML de ese elemento
   size?: Size
   src?: string
   status?: AvatarStatus
+  tone?: AvatarTone | "auto"
 ```
 
 ## AvatarGroup

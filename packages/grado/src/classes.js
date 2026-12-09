@@ -150,9 +150,28 @@ export function appShellClass({ collapsed = false, navOpen = false } = {}) {
   return cx('k5-app', collapsed && 'k5-app--collapsed', navOpen && 'k5-app--nav-open')
 }
 
-export function avatarClass({ size = 'md' } = {}) {
+/** Tonos de avatar (0.11), sin la berenjena (acento), el rojo ni el naranja (estados). */
+export const AVATAR_TONES = ['mint', 'teal', 'blue', 'cyan', 'green', 'ochre', 'fuchsia']
+
+/**
+ * Tono de avatar que sale del nombre: el mismo nombre da siempre el mismo tono, en React, Vue y en
+ * cualquier pantalla. Sin nombre, null (el menta de siempre).
+ */
+export function avatarTone(name) {
+  const key = String(name ?? '')
+    .trim()
+    .toLocaleLowerCase('es')
+  if (!key) return null
+  let hash = 0
+  for (const char of key) hash = (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0
+  return AVATAR_TONES[hash % AVATAR_TONES.length]
+}
+
+/** tone: uno de AVATAR_TONES, o 'auto' con name para elegirlo por el nombre. Sin tone, el menta de siempre. */
+export function avatarClass({ size = 'md', tone, name } = {}) {
   const s = pick(size, SIZES, 'md')
-  return cx('k5-avatar', s !== 'md' && `k5-avatar--${s}`)
+  const t = tone === 'auto' ? avatarTone(name) : AVATAR_TONES.includes(tone) ? tone : null
+  return cx('k5-avatar', s !== 'md' && `k5-avatar--${s}`, t && `k5-avatar--${t}`)
 }
 
 export const AVATAR_STATUSES = ['online', 'away', 'busy']

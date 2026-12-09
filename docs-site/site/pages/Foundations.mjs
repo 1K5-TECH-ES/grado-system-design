@@ -12,7 +12,7 @@ const px = (rem) => `${parseFloat(rem) * 16} px`
 const principles = [
   [
     'Un solo acento por vista',
-    'Una sola acción principal, en tinta. La berenjena marca la marca, el foco y los datos; el resto, en neutros.',
+    'Una sola acción principal, en tinta. La berenjena marca la marca, el foco, los datos y dónde estás: la sección activa del menú y la fila abierta. El resto, en neutros.',
   ],
   ['Borde o fondo, nunca los dos', 'Un elemento se separa con una línea o con una superficie. Si lleva las dos, sobra una.'],
   ['Jerarquía por tamaño y peso', 'El color queda para el estado. Lo importante es más grande o más grueso, no más saturado.'],
@@ -259,7 +259,7 @@ export default function Foundations() {
         id: 'color',
         title: 'Escala tonal',
         description:
-          'Neutros casi blancos con un punto cálido, como ChatGPT: el color queda para la marca y los estados. El botón principal es la tinta (`--k5-primary`); la berenjena es `--k5-brand`, para enlaces, foco, datos y tintes. Cada color de estado, la marca y el acento tienen cuatro pasos: fondo suave, borde, sólido y texto. Se calculan en el build para el modo claro y el oscuro, y el texto llega siempre a 4,5 : 1 sobre su fondo suave. Cambia el modo arriba para verlos.',
+          'Neutros casi blancos con un punto cálido, como ChatGPT: el color queda para la marca y los estados. El botón principal es la tinta (`--k5-primary`); la berenjena es `--k5-brand`, para enlaces, foco, datos y tintes, y su tinte marca dónde estás (`--k5-sidebar-accent`, `--k5-state-current`). Cada color de estado, la marca y el acento tienen cuatro pasos: fondo suave, borde, sólido y texto. Se calculan en el build para el modo claro y el oscuro, y el texto llega siempre a 4,5 : 1 sobre su fondo suave. Cambia el modo arriba para verlos.',
       },
       h(
         G.Table,

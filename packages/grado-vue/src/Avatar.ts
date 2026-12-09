@@ -1,5 +1,5 @@
 import { defineComponent, h, type PropType } from 'vue'
-import { avatarClass, initials, type AvatarStatus, type Size } from '@1k5-tech-es/grado/classes'
+import { avatarClass, initials, type AvatarStatus, type AvatarTone, type Size } from '@1k5-tech-es/grado/classes'
 import { useGrado } from './Locale.js'
 
 const STATUS_KEYS = { online: 'statusOnline', away: 'statusAway', busy: 'statusBusy' } as const
@@ -15,6 +15,11 @@ export const Avatar = defineComponent({
     src: String,
     size: String as PropType<Size>,
     status: String as PropType<AvatarStatus>,
+    /**
+     * Color (0.11): 'auto' elige uno de siete tonos por el nombre, para reconocer a cada persona en una
+     * lista; también se puede fijar uno. Sin tone, el menta de siempre.
+     */
+    tone: String as PropType<AvatarTone | 'auto'>,
   },
   setup(props) {
     const t = useGrado()
@@ -23,7 +28,7 @@ export const Avatar = defineComponent({
         ? [props.name, props.status && t.value.messages[STATUS_KEYS[props.status]]].filter(Boolean).join(' · ')
         : undefined
       const a11y = spoken ? { role: 'img', 'aria-label': spoken, title: props.name } : { 'aria-hidden': 'true' }
-      return h('span', { ...a11y, class: avatarClass({ size: props.size }) }, [
+      return h('span', { ...a11y, class: avatarClass({ size: props.size, tone: props.tone, name: props.name }) }, [
         props.initials ?? initials(props.name),
         props.src
           ? h('img', {

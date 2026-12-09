@@ -95,9 +95,9 @@
   display: none;
 }
 
-/* Botones fantasma sobre la arena: el hover aclara hacia el blanco, como en la barra lateral. */
+/* Botones fantasma sobre el lienzo: el velo de hover de siempre (sidebar-accent es la sección activa, 0.11). */
 .k5-app__header .k5-btn--ghost:hover {
-  background: color-mix(in srgb, var(--k5-sidebar-accent) 60%, transparent);
+  background: var(--k5-state-hover);
 }
 .k5-app__header .k5-avatar {
   --_ring: var(--k5-sidebar);

@@ -402,6 +402,7 @@ export function themeTokens(palette, { radius = 'r10', font = 'inter', primaryMo
   const lightBorder = warm('light', 'border')
   const lightFg = warm('light', 'foreground')
   const onBrand = onColor(brand)
+  const brandLight = scale('brand', brand, lightFg, [lightBg, WHITE], WHITE)
   const light = {
     background: lightBg,
     foreground: lightFg,
@@ -414,7 +415,7 @@ export function themeTokens(palette, { radius = 'r10', font = 'inter', primaryMo
     ...scale('primary', primaryMode === 'brand' ? brand : lightFg, lightFg, [lightBg, WHITE], WHITE),
     brand,
     'brand-foreground': onBrand,
-    ...scale('brand', brand, lightFg, [lightBg, WHITE], WHITE),
+    ...brandLight,
     secondary: lightMuted,
     'secondary-foreground': lightFg,
     muted: lightMuted,
@@ -434,13 +435,15 @@ export function themeTokens(palette, { radius = 'r10', font = 'inter', primaryMo
     'chart-1': brand,
     'chart-2': accent,
     'chart-3': highlight,
-    // Barra lateral en gris claro y sección activa un paso más oscura, sin sombra: un solo acento por vista.
+    // Barra lateral en gris claro y sección activa en el tinte de la marca (0.11): el único acento de la
+    // vista dice dónde estás. La fila actual de una lista, igual.
     sidebar: warm('light', 'sidebar'),
     'sidebar-foreground': lightFg,
     'sidebar-primary': brand,
     'sidebar-primary-foreground': onBrand,
-    'sidebar-accent': warm('light', 'raised'),
-    'sidebar-accent-foreground': lightFg,
+    'sidebar-accent': brandLight['brand-subtle'],
+    'sidebar-accent-foreground': brandLight['brand-text'],
+    'state-current': brandLight['brand-subtle'],
     'sidebar-border': lightBorder,
     'sidebar-ring': brand,
   }
@@ -461,6 +464,7 @@ export function themeTokens(palette, { radius = 'r10', font = 'inter', primaryMo
   while (accentLight < 85 && ratio(accentTone(accentLight), onColor(accentTone(accentLight))) < min) accentLight += 1
   const darkAccent = accentTone(accentLight)
   const darkBorder = warm('dark', 'border')
+  const brandDark = scale('brand', darkBrand, darkFg, [darkBg, darkCard], darkCard)
   const dark = {
     background: darkBg,
     foreground: darkFg,
@@ -473,7 +477,7 @@ export function themeTokens(palette, { radius = 'r10', font = 'inter', primaryMo
     ...scale('primary', primaryMode === 'brand' ? darkBrand : darkFg, darkFg, [darkBg, darkCard], darkCard),
     brand: darkBrand,
     'brand-foreground': onColor(darkBrand),
-    ...scale('brand', darkBrand, darkFg, [darkBg, darkCard], darkCard),
+    ...brandDark,
     secondary: warm('dark', 'secondary'),
     'secondary-foreground': darkFg,
     muted: darkMuted,
@@ -496,8 +500,9 @@ export function themeTokens(palette, { radius = 'r10', font = 'inter', primaryMo
     'sidebar-foreground': darkFg,
     'sidebar-primary': darkBrand,
     'sidebar-primary-foreground': onColor(darkBrand),
-    'sidebar-accent': warm('dark', 'raised'),
-    'sidebar-accent-foreground': darkFg,
+    'sidebar-accent': brandDark['brand-subtle'],
+    'sidebar-accent-foreground': brandDark['brand-text'],
+    'state-current': brandDark['brand-subtle'],
     'sidebar-border': warm('dark', 'sidebar-border'),
     'sidebar-ring': darkBrand,
   }
