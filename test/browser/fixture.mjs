@@ -355,6 +355,19 @@ function renderUI(framework, state, update) {
       ),
     ),
     section('tabs', C('Tabs', { items, label: 'Ficha', value: state.tab, onValueChange: set('tab') })),
+    // count y lazy (0.11): contador en la pestaña y paneles que se montan al abrirlos y se quedan.
+    section(
+      'tabs-lazy',
+      C('Tabs', {
+        label: 'Solicitudes',
+        lazy: true,
+        items: [
+          { value: 'abiertas', label: 'Abiertas', count: 12, content: make('label', null, ['Nota ', make('input')]) },
+          { value: 'pendientes', label: 'Pendientes', count: 4, content: make('p', { id: 'tabs-lazy-pending' }, 'Lista de pendientes') },
+          { value: 'cerradas', label: 'Cerradas', count: 0, content: 'Ninguna' },
+        ],
+      }),
+    ),
     section(
       'checkbox',
       C('Checkbox', { label: 'Aceptar', checked: state.checked, onCheckedChange: set('checked') }),

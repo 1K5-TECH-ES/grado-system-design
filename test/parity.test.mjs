@@ -617,3 +617,26 @@ test('asForm (0.11): cuerpo y pie en un mismo form; cerrado o sin asForm, sin fo
   assert.doesNotMatch(renderToStaticMarkup(r(R.Dialog, { title: 'X', asForm: true }, 'Campos')), /<form/)
   assert.doesNotMatch(renderToStaticMarkup(r(R.Dialog, { title: 'X', defaultOpen: true }, 'Campos')), /<form/)
 })
+
+test('Tabs (0.11): contador en la pestaña y, con lazy, solo el panel abierto tiene contenido', async () => {
+  const items = (content) => [
+    { value: 'abiertas', label: 'Abiertas', count: 12, content: content('Lista de abiertas') },
+    { value: 'pendientes', label: 'Pendientes', count: '4', content: content('Lista de pendientes') },
+    { value: 'cerradas', label: 'Cerradas', count: 0, content: content('Ninguna') },
+    { value: 'todas', label: 'Todas', content: content('Todo') },
+  ]
+  for (const lazy of [false, true]) {
+    const react = normalize(renderToStaticMarkup(r(R.Tabs, { label: 'Solicitudes', lazy, items: items((s) => s) })))
+    const vue = normalize(
+      await renderToString(createSSRApp({ render: () => h(V.Tabs, { label: 'Solicitudes', lazy, items: items((s) => s) }) })),
+    )
+    assert.equal(vue, react, `lazy ${lazy}`)
+    assert.match(react, />Abiertas<span class="k5-tabs__count">12<\/span><\/button>/)
+    assert.match(react, />Cerradas<span class="k5-tabs__count">0<\/span><\/button>/)
+    assert.match(react, />Todas<\/button>/)
+    assert.equal(react.includes('Lista de pendientes'), !lazy)
+    assert.match(react, /Lista de abiertas/)
+    // Con lazy, el panel sin abrir sigue en el HTML (aria-controls apunta a él), vacío.
+    assert.equal((react.match(/role="tabpanel"/g) ?? []).length, 4)
+  }
+})

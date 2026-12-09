@@ -1,5 +1,5 @@
 'use client'
-import { forwardRef, type ReactNode } from 'react'
+import { forwardRef, useState, type ReactNode } from 'react'
 import { cx } from '@1k5-tech-es/grado/classes'
 import { moveFocus } from '@1k5-tech-es/grado/patterns'
 import { useAutoId, useValue } from './hooks.js'
@@ -9,6 +9,8 @@ export interface TabItem {
   label: string
   content: ReactNode
   disabled?: boolean
+  /** Número que acompaña al nombre: pendientes, sin leer (0.11). Forma parte del nombre de la pestaña. */
+  count?: number | string
 }
 const TAB_VARIANTS = ['line', 'view']
 
@@ -20,15 +22,20 @@ export interface TabsProps {
   onValueChange?: (value: string) => void
   /** line (por defecto): subrayado de 2 px en tinta, para navegar entre secciones. pill: píldoras sueltas, para filtrar. view: pastillas pequeñas para cambiar de vista una lista. */
   variant?: 'line' | 'pill' | 'view'
+  /** Cada panel se monta la primera vez que se abre y luego se queda, con su estado (0.11). Por defecto, todos al principio. */
+  lazy?: boolean
   className?: string
 }
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
-  { items, label, value, defaultValue, onValueChange, variant = 'line', className },
+  { items, label, value, defaultValue, onValueChange, variant = 'line', lazy = false, className },
   ref,
 ) {
   const [selected, select] = useValue(value, defaultValue ?? items.find((item) => !item.disabled)?.value ?? '', onValueChange),
     id = useAutoId('k5-tabs')
   const current = items.some((item) => item.value === selected && !item.disabled) ? selected : items.find((item) => !item.disabled)?.value
+  // lazy: los paneles ya abiertos. El actual se añade al pintar, sin esperar a un efecto.
+  const [opened, setOpened] = useState<string[]>([])
+  if (lazy && current != null && !opened.includes(current)) setOpened([...opened, current])
   return (
     <div ref={ref} className={cx('k5-tabs', variant !== 'pill' && TAB_VARIANTS.includes(variant) && `k5-tabs--${variant}`, className)}>
       <div
@@ -52,6 +59,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
             onFocus={() => select(item.value)}
           >
             {item.label}
+            {item.count != null && item.count !== '' ? <span className="k5-tabs__count">{item.count}</span> : null}
           </button>
         ))}
       </div>
@@ -65,7 +73,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
           tabIndex={0}
           hidden={item.value !== current}
         >
-          {item.content}
+          {!lazy || item.value === current || opened.includes(item.value) ? item.content : null}
         </div>
       ))}
     </div>

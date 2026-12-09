@@ -1579,6 +1579,7 @@ ref: HTMLDivElement
   defaultValue?: string
   items: TabItem[]
   label: string
+  lazy?: boolean
   onValueChange?: ((value: string) => void)
   value?: string
   variant?: "line" | "view" | "pill"

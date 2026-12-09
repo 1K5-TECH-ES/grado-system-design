@@ -1329,6 +1329,7 @@ emits: update:modelValue
   defaultValue: String
   items: Array  // obligatoria
   label: String  // obligatoria
+  lazy: Boolean
   modelValue: String
   variant: String  // con valor por defecto
 ```
