@@ -14,7 +14,7 @@ import { formatMessage } from '@1k5-tech-es/grado/messages'
 import { Input, useField } from './Field.js'
 import { pathIcon } from './PathIcon.js'
 import { useGrado } from './Locale.js'
-import { autoId, booleanOptional, model } from './helpers.js'
+import { autoId, booleanOptional, model, useFloating } from './helpers.js'
 
 export const Combobox = defineComponent({
   name: 'K5Combobox',
@@ -76,6 +76,15 @@ export const Combobox = defineComponent({
       else if (result.select !== undefined) select(result.select)
       if (result.focusInput) (root.value?.querySelector('input[role="combobox"]') as HTMLInputElement)?.focus()
     }
+    // La lista va en la capa superior, bajo el campo y con su ancho: no la recorta ningún
+    // contenedor. Si no cabe debajo, se abre encima.
+    const list = ref<HTMLElement>()
+    const { panelProps } = useFloating(
+      () => state.value.open,
+      () => list.value?.parentElement,
+      list,
+      () => ({ matchWidth: true }),
+    )
     return () => {
       const view = comboboxView(state.value, {
         options: props.options,
@@ -119,6 +128,8 @@ export const Combobox = defineComponent({
             ? h(
                 'ul',
                 {
+                  ref: list,
+                  ...panelProps.value,
                   class: 'k5-combobox__list',
                   id: view.listId,
                   role: 'listbox',

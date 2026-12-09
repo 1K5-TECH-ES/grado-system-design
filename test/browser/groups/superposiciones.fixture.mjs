@@ -13,6 +13,10 @@ export const initial = {
   spFormat: '',
   spFilters: [],
   spBanner: true,
+  spMenu: '',
+  spMenuCount: 0,
+  spArchived: false,
+  spOrder: 'fecha',
 }
 
 const power = [{ id: 'copiar-potencia', label: 'Copiar potencia' }]
@@ -42,6 +46,49 @@ export function render({ C, make, section, button, set, state, update, isVue }) 
         C('Button', { variant: 'secondary', size: 'sm', onClick: () => update({ spPopover: false }) }, 'Copiar CUPS'),
       ),
       C('Popover', { label: 'Ayuda', align: 'end' }, 'Sin controles dentro'),
+    ),
+    // Capa flotante (0.11): una caja baja con su propio scroll, como una tarjeta o el cuerpo de un diálogo.
+    // El panel tiene que salir entero, por encima de todo y sin mover el scroll de la caja.
+    section(
+      'sp-float',
+      make(
+        'div',
+        { style: { height: '48px', overflow: 'auto', display: 'flex', gap: '8px' } },
+        C(
+          'Popover',
+          { label: 'Detalle de la factura', title: 'Factura de noviembre' },
+          make('p', null, 'Tarifa 2.0TD · 312 kWh'),
+          C('Button', { variant: 'secondary', size: 'sm' }, 'Descargar'),
+        ),
+        C('DropdownMenu', { label: 'Acciones de la factura', items: menu }),
+      ),
+    ),
+    // Menu por partes (0.11): disparador propio, grupo con título, una opción desactivada, otra que
+    // no cierra (keepOpen), una casilla, opciones únicas y una acción destructiva.
+    section(
+      'sp-menu',
+      C(
+        'Menu',
+        { label: 'Más acciones', trigger: C('IconButton', { icon: Pin, label: 'Más acciones' }) },
+        C(
+          'MenuGroup',
+          { label: 'Oferta' },
+          C('MenuItem', { icon: Pin, shortcut: ['⌘', 'E'], onSelect: () => update({ spMenu: 'editar' }) }, 'Editar'),
+          C('MenuItem', { disabled: true }, 'Duplicar'),
+          C('MenuItem', { keepOpen: true, onSelect: () => update({ spMenuCount: state.spMenuCount + 1 }) }, 'Sumar uno'),
+        ),
+        C('MenuSeparator'),
+        C('MenuCheckboxItem', { checked: state.spArchived, onCheckedChange: set('spArchived') }, 'Mostrar archivadas'),
+        C(
+          'MenuRadioGroup',
+          { label: 'Ordenar por', value: state.spOrder, onValueChange: set('spOrder') },
+          C('MenuRadioItem', { value: 'fecha' }, 'Más recientes'),
+          C('MenuRadioItem', { value: 'importe' }, 'Importe'),
+        ),
+        C('MenuSeparator'),
+        C('MenuItem', { danger: true, onSelect: () => update({ spMenu: 'eliminar' }) }, 'Eliminar'),
+      ),
+      make('output', null, `${state.spMenu}|${state.spMenuCount}|${state.spArchived}|${state.spOrder}`),
     ),
     section(
       'sp-banner',
@@ -76,6 +123,15 @@ export function render({ C, make, section, button, set, state, update, isVue }) 
         ]),
       ),
       make('output', null, state.spContext),
+    ),
+    // focusable (0.11): lo de dentro ya recibe el foco, como el lienzo de Memorias: la zona no es parada de Tab.
+    section(
+      'sp-context-inner',
+      C(
+        'ContextMenu',
+        { items: menu, label: 'Plano de cubierta', focusable: false, onAction: set('spContext') },
+        make('button', { type: 'button', id: 'sp-canvas' }, 'Lienzo del plano'),
+      ),
     ),
     section(
       'sp-action',

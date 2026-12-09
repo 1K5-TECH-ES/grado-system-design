@@ -180,7 +180,7 @@ Busca una opción por nombre y confirma una selección con teclado o ratón.
 - Flechas, Home y End recorren las opciones. Enter elige y Escape cancela la búsqueda.
 - La opción activa se comunica con aria-activedescendant sin mover el foco.
 
-**Nota:** Selección única. Filtra sin distinguir tildes. Flechas recorren opciones; Enter selecciona y Escape cancela la búsqueda. La consulta a un servidor la gestiona la aplicación.
+**Nota:** Selección única. Filtra sin distinguir tildes. Flechas recorren opciones; Enter selecciona y Escape cancela la búsqueda. La consulta a un servidor la gestiona la aplicación. Desde 0.11 la lista sale en la capa superior, con el ancho del campo, y se abre hacia arriba si no cabe debajo.
 
 ## DatePicker
 

@@ -11,6 +11,13 @@ export const DEFAULT_LOCALE = 'es-ES'
 
 const es = {
   close: 'Cerrar',
+  // AlertDialog con confirmLabel (0.11): el botón que cancela la confirmación.
+  cancel: 'Cancelar',
+  // Dialog con dirty (0.11): cerrar con cambios sin guardar pregunta antes.
+  discardTitle: '¿Descartar los cambios?',
+  discardDescription: 'Lo que has cambiado en este diálogo se perderá.',
+  keepEditing: 'Seguir editando',
+  discard: 'Descartar',
   dismiss: 'Cerrar aviso',
   notifications: 'Notificaciones',
   fieldRequired: 'Este campo es obligatorio',

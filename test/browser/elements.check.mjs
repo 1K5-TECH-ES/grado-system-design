@@ -44,7 +44,9 @@ export async function checkElements(browser, base, { expect, axe }) {
         { value: 'b', label: 'Documentos', content: 'Dos' },
       ],
     }),
-    'k5-dialog': r(G.Dialog, { title: 'Nota' }, r('label', null, 'Texto ', r('input'))),
+    // k5-dialog no desmonta lo de dentro al cerrar: es HTML de la página, que puede rellenarlo con el
+    // diálogo cerrado. Equivale a Dialog con keepMounted (0.11).
+    'k5-dialog': r(G.Dialog, { title: 'Nota', keepMounted: true }, r('label', null, 'Texto ', r('input'))),
     'k5-menu': r(G.DropdownMenu, {
       label: 'Acciones',
       items: [
@@ -105,6 +107,21 @@ export async function checkElements(browser, base, { expect, axe }) {
   await expect(p.locator('k5-dialog dialog')).toBeVisible()
   await p.mouse.click(5, 5)
   await expect(p.locator('k5-dialog dialog')).toBeHidden()
+  // Cierre nativo (dialog-6): dialog.close() también quita open, devuelve el foco y avisa con close.
+  await opener.click()
+  await p.evaluate(() => {
+    window.k5Closed = 0
+    document.querySelector('k5-dialog').addEventListener('close', () => window.k5Closed++)
+    document.querySelector('k5-dialog dialog').close()
+  })
+  await expect(p.locator('k5-dialog')).not.toHaveAttribute('open')
+  await expect(opener).toBeFocused()
+  expect(await p.evaluate(() => window.k5Closed)).toBe(1)
+  await opener.click()
+  await expect(p.locator('k5-dialog dialog')).toBeVisible()
+  await p.keyboard.press('Escape')
+  await expect(p.locator('k5-dialog dialog')).toBeHidden()
+  expect(await p.evaluate(() => window.k5Closed)).toBe(2)
 
   // k5-menu: flecha abajo abre en la primera, Fin va a la última, Enter elige y avisa.
   await p.evaluate(() =>

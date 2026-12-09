@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, onBeforeUnmount, ref, watch, type PropType } from 'vue'
 import { cx, keyShortcuts } from '@1k5-tech-es/grado/classes'
-import { menuPosition, moveFocus, type MenuItem } from '@1k5-tech-es/grado/patterns'
+import { menuPosition, moveFocus, raisePanel, type MenuItem } from '@1k5-tech-es/grado/patterns'
 import { shortcutKeys } from './ShortcutKeys.js'
 import { useGrado } from './Locale.js'
 import { autoId } from './helpers.js'
@@ -22,6 +22,11 @@ export const ContextMenu = defineComponent({
     label: String,
     /** Deja el menú del navegador. */
     disabled: Boolean,
+    /**
+     * La zona es una parada de Tab (0.11). false cuando lo de dentro ya recibe el foco (un lienzo, una
+     * tabla): Mayúsculas + F10 desde el hijo enfocado abre el menú igual. Con disabled, nunca lo es.
+     */
+    focusable: { type: Boolean, default: true },
   },
   emits: ['action'],
   setup(props, { emit, slots }) {
@@ -37,7 +42,9 @@ export const ContextMenu = defineComponent({
       byKeyboard = 0
     const show = (next: Point) => {
       const active = document.activeElement as HTMLElement | null
-      back = active && zone.value?.contains(active) ? active : (zone.value ?? null)
+      // Al cerrar, el foco vuelve a lo que lo tenía dentro de la zona; si no, a la zona o, si no es
+      // enfocable, adonde estaba.
+      back = active && zone.value?.contains(active) ? active : props.focusable ? (zone.value ?? null) : active
       point.value = next
     }
     const close = (restore: boolean) => {
@@ -53,12 +60,14 @@ export const ContextMenu = defineComponent({
       window[method]('scroll', outside, true)
       window[method]('resize', outside)
     }
-    // Mide el menú antes de pintarlo y lo coloca dentro de la ventana.
+    // Lo sube a la capa superior (encima de todo, sin recortes), lo mide antes de pintarlo y lo
+    // coloca dentro de la ventana.
     watch(point, async (value, old) => {
       at.value = null
       if (!value) return listen(false)
       await nextTick()
       if (!menu.value || point.value !== value) return
+      raisePanel(menu.value)
       const view = document.documentElement
       at.value = menuPosition(
         value,
@@ -66,7 +75,7 @@ export const ContextMenu = defineComponent({
         { width: view.clientWidth, height: view.clientHeight },
       )
       if (!old) {
-        menu.value.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+        menu.value.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
         listen(true)
       }
     })
@@ -77,7 +86,7 @@ export const ContextMenu = defineComponent({
         'div',
         {
           ref: zone,
-          tabindex: 0,
+          tabindex: props.focusable && !props.disabled ? 0 : undefined,
           role: props.label ? 'group' : undefined,
           'aria-label': props.label,
           class: 'k5-context-menu',
@@ -112,6 +121,7 @@ export const ContextMenu = defineComponent({
                   role: 'menu',
                   'aria-label': props.label ?? t.value.messages.actions,
                   class: 'k5-menu__content k5-context-menu__content',
+                  popover: 'manual',
                   style: { left: `${(at.value ?? point.value).x}px`, top: `${(at.value ?? point.value).y}px` },
                   onKeydown: (event: KeyboardEvent) => {
                     event.stopPropagation()

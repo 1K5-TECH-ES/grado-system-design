@@ -496,3 +496,185 @@ test('Timeline: el autor va en el título y su avatar y el icono de progreso est
   assert.match(html, /<p class="k5-timeline__comment">Hola<\/p>/)
   assert.match(html, /class="k5-timeline__icon k5-status k5-status--warning k5-status--progress k5-status--started"/)
 })
+
+test('dialog-2 (0.11): el cuerpo y el pie solo con el diálogo abierto, o con keepMounted', async () => {
+  const cases = [
+    [{ title: 'Nota' }, false],
+    [{ title: 'Nota', defaultOpen: true }, true],
+    [{ title: 'Nota', keepMounted: true }, true],
+  ]
+  for (const [props, content] of cases) {
+    for (const [name, R1, V1] of [
+      ['Dialog', R.Dialog, V.Dialog],
+      ['AlertDialog', R.AlertDialog, V.AlertDialog],
+      ['Drawer', R.Drawer, V.Drawer],
+    ]) {
+      const react = normalize(renderToStaticMarkup(r(R1, { ...props, footer: r('button', null, 'Guardar') }, 'Texto de la nota')))
+      const vue = normalize(
+        await renderToString(
+          createSSRApp({ render: () => h(V1, props, { default: text('Texto de la nota'), footer: () => h('button', 'Guardar') }) }),
+        ),
+      )
+      assert.equal(vue, react, `${name} ${JSON.stringify(props)}: mismo HTML`)
+      // El título nombra el diálogo aunque esté cerrado: va en la cabecera, que no se desmonta.
+      assert.match(react, />Nota<\/h2>/)
+      for (const part of ['k5-dialog__body', 'k5-dialog__footer'])
+        assert.equal(react.includes(part), content, `${name} ${JSON.stringify(props)}: ${part}`)
+    }
+  }
+})
+
+test('AlertDialog con acciones (0.11): mismo HTML, «Cancelar» primero, tono con icono y espera', async () => {
+  const cases = {
+    danger: { title: '¿Eliminar esta oferta?', description: 'No se puede deshacer.', defaultOpen: true, confirmLabel: 'Eliminar oferta' },
+    warning: {
+      title: '¿Enviar sin firma?',
+      defaultOpen: true,
+      tone: 'warning',
+      confirmLabel: 'Enviar',
+      cancelLabel: 'Volver',
+      confirmDisabled: true,
+    },
+    primary: { title: '¿Publicar la tarifa?', defaultOpen: true, tone: 'primary', confirmLabel: 'Publicar', loading: true },
+    'tono sin acciones': { title: 'Aviso', defaultOpen: true, tone: 'warning' },
+  }
+  const html = {}
+  for (const [name, props] of Object.entries(cases)) {
+    const react = normalize(renderToStaticMarkup(r(R.AlertDialog, { ...props, onConfirm: () => {} }, 'Texto')))
+    const vue = normalize(
+      await renderToString(createSSRApp({ render: () => h(V.AlertDialog, { ...props, onConfirm: () => {} }, text('Texto')) })),
+    )
+    assert.equal(vue, react, name)
+    html[name] = react
+  }
+  const footer = (name) => html[name].slice(html[name].indexOf('k5-dialog__footer'))
+  assert.match(html.danger, /<span aria-hidden="true" class="k5-dialog__icon k5-dialog__icon--danger"><svg/)
+  assert.match(
+    footer('danger'),
+    /class="k5-btn k5-btn--secondary[^"]*" type="button">Cancelar<\/button><button class="k5-btn k5-btn--destructive[^"]*" type="button">Eliminar oferta/,
+  )
+  assert.doesNotMatch(html.danger, /aria-busy/)
+  assert.match(html.warning, /k5-dialog__icon--warning/)
+  assert.match(footer('warning'), />Volver<\/button><button class="k5-btn k5-btn--primary[^"]*" disabled type="button">Enviar/)
+  // primary: sin icono. Esperando: el diálogo lo anuncia y ni «Cancelar» ni el aspa cierran.
+  assert.doesNotMatch(html.primary, /k5-dialog__icon/)
+  assert.match(html.primary, /<dialog aria-busy="true"/)
+  assert.match(html.primary, /aria-label="Cerrar" class="k5-close" disabled/)
+  assert.match(footer('primary'), /disabled type="button">Cancelar/)
+  assert.match(footer('primary'), /aria-busy="true" class="k5-btn k5-btn--primary[^"]*" disabled/)
+  // Sin confirmLabel, el tono solo pone el icono y el pie sigue libre (aquí, sin pie).
+  assert.match(html['tono sin acciones'], /k5-dialog__icon--warning/)
+  assert.doesNotMatch(html['tono sin acciones'], /k5-dialog__footer/)
+  // Cerrado, tampoco hay pie (dialog-2).
+  assert.doesNotMatch(renderToStaticMarkup(r(R.AlertDialog, { title: 'X', confirmLabel: 'Sí' })), /k5-dialog__footer/)
+  // Sin tono ni acciones, como en 0.10: sin icono.
+  assert.doesNotMatch(renderToStaticMarkup(r(R.AlertDialog, { title: 'X', defaultOpen: true })), /k5-dialog__icon/)
+})
+
+test('dirty (0.11): no cambia el HTML; la pregunta de descartar solo aparece al cerrar desde el diálogo', async () => {
+  for (const open of [false, true]) {
+    const props = { title: 'Editar cliente', defaultOpen: open }
+    const plain = normalize(renderToStaticMarkup(r(R.Dialog, props, 'Formulario')))
+    const react = normalize(renderToStaticMarkup(r(R.Dialog, { ...props, dirty: true }, 'Formulario')))
+    const vue = normalize(await renderToString(createSSRApp({ render: () => h(V.Dialog, { ...props, dirty: true }, text('Formulario')) })))
+    assert.equal(react, plain)
+    assert.equal(vue, react)
+    assert.doesNotMatch(react, /alertdialog/)
+  }
+})
+
+test('size (0.11): mismo HTML y una clase por ancho; sin size, como antes', async () => {
+  for (const [name, R1, V1] of [
+    ['Dialog', R.Dialog, V.Dialog],
+    ['AlertDialog', R.AlertDialog, V.AlertDialog],
+    ['Drawer', R.Drawer, V.Drawer],
+  ]) {
+    for (const size of ['sm', 'md', 'lg', 'xl']) {
+      const react = normalize(renderToStaticMarkup(r(R1, { title: 'Ficha', size }, 'Texto')))
+      const vue = normalize(await renderToString(createSSRApp({ render: () => h(V1, { title: 'Ficha', size }, text('Texto')) })))
+      assert.equal(vue, react, `${name} ${size}`)
+      assert.match(react, new RegExp(`class="[^"]*k5-dialog--${size}`))
+    }
+    assert.doesNotMatch(renderToStaticMarkup(r(R1, { title: 'Ficha' })), /k5-dialog--(sm|md|lg|xl)/)
+  }
+})
+
+test('asForm (0.11): cuerpo y pie en un mismo form; cerrado o sin asForm, sin form', async () => {
+  const props = { title: 'Nueva visita', asForm: true, defaultOpen: true }
+  const react = normalize(renderToStaticMarkup(r(R.Dialog, { ...props, footer: r('button', { type: 'submit' }, 'Guardar') }, 'Campos')))
+  const vue = normalize(
+    await renderToString(
+      createSSRApp({
+        render: () => h(V.Dialog, props, { default: text('Campos'), footer: () => h('button', { type: 'submit' }, 'Guardar') }),
+      }),
+    ),
+  )
+  assert.equal(vue, react)
+  assert.match(
+    react,
+    /<form class="k5-dialog__form"><div class="k5-dialog__body">Campos<\/div><div class="k5-dialog__footer"><button type="submit">Guardar<\/button><\/div><\/form><\/dialog>/,
+  )
+  assert.doesNotMatch(renderToStaticMarkup(r(R.Dialog, { title: 'X', asForm: true }, 'Campos')), /<form/)
+  assert.doesNotMatch(renderToStaticMarkup(r(R.Dialog, { title: 'X', defaultOpen: true }, 'Campos')), /<form/)
+})
+
+test('Tabs (0.11): contador en la pestaña y, con lazy, solo el panel abierto tiene contenido', async () => {
+  const items = (content) => [
+    { value: 'abiertas', label: 'Abiertas', count: 12, content: content('Lista de abiertas') },
+    { value: 'pendientes', label: 'Pendientes', count: '4', content: content('Lista de pendientes') },
+    { value: 'cerradas', label: 'Cerradas', count: 0, content: content('Ninguna') },
+    { value: 'todas', label: 'Todas', content: content('Todo') },
+  ]
+  for (const lazy of [false, true]) {
+    const react = normalize(renderToStaticMarkup(r(R.Tabs, { label: 'Solicitudes', lazy, items: items((s) => s) })))
+    const vue = normalize(
+      await renderToString(createSSRApp({ render: () => h(V.Tabs, { label: 'Solicitudes', lazy, items: items((s) => s) }) })),
+    )
+    assert.equal(vue, react, `lazy ${lazy}`)
+    assert.match(react, />Abiertas<span class="k5-tabs__count">12<\/span><\/button>/)
+    assert.match(react, />Cerradas<span class="k5-tabs__count">0<\/span><\/button>/)
+    assert.match(react, />Todas<\/button>/)
+    assert.equal(react.includes('Lista de pendientes'), !lazy)
+    assert.match(react, /Lista de abiertas/)
+    // Con lazy, el panel sin abrir sigue en el HTML (aria-controls apunta a él), vacío.
+    assert.equal((react.match(/role="tabpanel"/g) ?? []).length, 4)
+  }
+})
+
+test('cabeceras que se parten (0.11): wrapHeader en Table y DataTable, wrap en una columna', async () => {
+  const table = normalize(renderToStaticMarkup(r(R.Table, { wrapHeader: true }, r('tbody'))))
+  assert.equal(normalize(await renderToString(createSSRApp({ render: () => h(V.Table, { wrapHeader: true }, () => h('tbody')) }))), table)
+  assert.match(table, /<table class="k5-table k5-table--wrap-head">/)
+  const props = {
+    rows: [{ id: '1', name: 'Ana', kwp: 6 }],
+    columns: [
+      { key: 'name', header: 'Nombre del titular', wrap: true },
+      { key: 'kwp', header: 'Potencia contratada (kW)', numeric: true, wrap: true },
+      { key: 'id', header: 'Id' },
+    ],
+    rowKey: 'id',
+    caption: 'Clientes',
+  }
+  for (const wrapHeader of [false, true]) {
+    const react = normalize(renderToStaticMarkup(r(R.DataTable, { ...props, wrapHeader })))
+    const vue = normalize(await renderToString(createSSRApp({ render: () => h(V.DataTable, { ...props, wrapHeader }) })))
+    assert.equal(vue, react)
+    assert.equal(/k5-table--wrap-head/.test(react), wrapHeader)
+    assert.match(react, /<th class="k5-table__head--wrap" scope="col">Nombre del titular/)
+    assert.match(react, /<th class="k5-num k5-table__head--wrap" scope="col">Potencia/)
+    assert.match(react, /<th scope="col">Id/)
+  }
+})
+
+test('dialog-12 (0.11): Drawer a la izquierda con pie, mismo HTML en React y Vue', async () => {
+  const props = { title: 'Filtros', side: 'left', defaultOpen: true, description: 'Instalaciones' }
+  const react = normalize(renderToStaticMarkup(r(R.Drawer, { ...props, footer: r('button', null, 'Aplicar') }, 'Campos')))
+  const vue = normalize(
+    await renderToString(
+      createSSRApp({ render: () => h(V.Drawer, props, { default: text('Campos'), footer: () => h('button', 'Aplicar') }) }),
+    ),
+  )
+  assert.equal(vue, react)
+  assert.match(react, /class="k5-dialog k5-drawer k5-drawer--left"/)
+  assert.match(react, /<div class="k5-dialog__footer"><button>Aplicar<\/button><\/div>/)
+})

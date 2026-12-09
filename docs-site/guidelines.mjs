@@ -108,7 +108,8 @@ export const guidelines = {
   table: {
     use: [
       'Úsala para datos comparables sin interacción, como el desglose de una oferta.',
-      'Alinea las cifras con k5-num y envuelve la unidad de la cabecera en k5-unit.',
+      'Alinea las cifras con k5-num y pon la unidad en la cabecera, entre paréntesis: «Potencia (kW)».',
+      'Si las cabeceras son largas y la tabla se sale de su caja, usa wrapHeader: se parten en dos líneas y las filas no cambian.',
     ],
     avoid: ['Si necesitas ordenar, seleccionar o paginar, usa DataTable.', 'No la uses para maquetar contenido que no es tabular.'],
     a11y: [
@@ -195,14 +196,22 @@ export const guidelines = {
     use: [
       'Úsalo para editar o consultar algo sin perder la pantalla, como cambiar la fecha de una visita.',
       'Pon las acciones en footer, con la principal como Button primary.',
+      'Mete dentro lo pesado (un editor, un formulario que pide datos al abrirse) sin envolverlo en {open && …} ni v-if: desde 0.11 el contenido solo se monta con el diálogo abierto.',
+      'Usa keepMounted solo si lo de dentro tiene que conservar su estado al cerrar, como un formulario largo que la persona deja a medias.',
+      'En un formulario, pasa dirty en cuanto haya cambios sin guardar: si la persona cierra con Escape, el aspa o el fondo, Grado pregunta antes de descartar. Al guardar, cierra desde la app (open a false): eso no pregunta.',
+      'Si quieres avisar antes de que cierre, pon en el pie un Status tone="warning" con «Cambios sin guardar».',
+      'En un formulario, usa asForm y un Button type="submit" en el pie: Intro envía, el navegador valida los campos required y no hacen falta ids ni form="id".',
+      'Elige el ancho con size: sm para uno a tres campos, md (el de siempre) para un formulario, lg para dos columnas y xl para tablas o una vista previa al lado.',
     ],
     avoid: [
       'Para confirmar acciones destructivas usa AlertDialog.',
       'Para fichas largas o paneles de detalle usa Drawer.',
-      'No abras un Dialog desde otro Dialog.',
+      'No abras un Dialog desde otro Dialog. La excepción es la pregunta de descartar cambios, y esa ya la abre Grado con dirty.',
     ],
     a11y: [
       'Usa el dialog nativo con showModal(), que mantiene el foco dentro.',
+      'Al abrir, el foco va a lo marcado con data-autofocus o, si no hay, al primer campo del cuerpo. En React, autoFocus no sirve dentro de un diálogo: usa data-autofocus.',
+      'Si se cierra por la vía nativa (un <form method="dialog">, close()), el estado open también se cierra.',
       'Escape y el botón «Cerrar» lo cierran, y el foco vuelve al control que lo abrió.',
       'title es obligatorio y da nombre al diálogo.',
     ],
@@ -211,12 +220,16 @@ export const guidelines = {
     use: [
       'Úsalo para confirmar acciones difíciles de deshacer, como eliminar una instalación o anular una oferta.',
       'Escribe el título como pregunta y repite la acción en el botón de confirmar.',
+      'Usa confirmLabel y onConfirm en vez de pintar el pie a mano: el orden, los botones y el foco salen bien solos.',
+      'Si la acción espera al servidor, devuelve su promesa desde onConfirm: el diálogo muestra la espera y se cierra al acabar. Si falla, se queda abierto para reintentar; enseña el error con un Toast.',
+      'tone="warning" para avisos que no borran nada (enviar sin firma) y tone="primary" para confirmaciones neutras.',
     ],
     avoid: ['Para acciones reversibles, ejecútalas y confirma con un Toast.', 'Para formularios o contenido largo usa Dialog.'],
     a11y: [
       'Tiene role="alertdialog" y no se cierra al pulsar fuera.',
       'Escape y el botón de cierre cancelan. Nunca ejecutan la confirmación.',
       'Explica las consecuencias en description, que se enlaza con aria-describedby.',
+      'Con confirmLabel, al abrir el foco va a «Cancelar», la opción menos destructiva. El icono del tono es decorativo: el título dice qué pasa.',
     ],
   },
   drawer: {
@@ -241,6 +254,8 @@ export const guidelines = {
       'Úsalo para vistas de un mismo objeto, como Resumen y Documentos de una instalación.',
       'Usa etiquetas cortas, de una o dos palabras.',
       'El subrayado es el de serie; usa variant="pill" cuando las pestañas filtran una lista y variant="view" para cambiar de vista.',
+      'Pon el número de elementos con count (pendientes, sin leer), no dentro de label: va en gris y con cifras tabulares.',
+      'Usa lazy cuando un panel carga datos al montarse: se monta la primera vez que se abre y luego conserva lo escrito.',
     ],
     avoid: [
       'Para los pasos de un proceso usa Stepper.',
@@ -251,6 +266,7 @@ export const guidelines = {
       'label es obligatorio y nombra la lista de pestañas.',
       'Flechas izquierda y derecha, Home y End cambian de pestaña. Al recibir el foco, se selecciona.',
       'Solo la pestaña activa está en el orden de Tab. Las desactivadas se omiten.',
+      'count forma parte del nombre de la pestaña: un lector oye «Abiertas 12».',
     ],
   },
   checkbox: {
@@ -278,7 +294,11 @@ export const guidelines = {
       'Úsalo para acciones secundarias de un registro, como editar, duplicar o eliminar.',
       'Marca con danger las acciones destructivas y sepáralas con separator.',
     ],
-    avoid: ['Si una acción es frecuente, muéstrala como Button.', 'Para elegir un valor de formulario usa Select o Combobox.'],
+    avoid: [
+      'Si una acción es frecuente, muéstrala como Button.',
+      'Para elegir un valor de formulario usa Select o Combobox.',
+      'Si necesitas iconos, grupos con título, casillas, opciones únicas o un disparador propio, usa Menu.',
+    ],
     a11y: [
       'Flecha abajo o arriba sobre el botón abre el menú en la primera o en la última acción.',
       'Flechas, Home, End y la inicial mueven el foco. Las acciones desactivadas se omiten.',
@@ -490,6 +510,7 @@ export const guidelines = {
       'Marca numeric en las columnas de kWp o importes.',
       'Usa loading, error y emptyLabel para los estados de respuesta.',
       'Usa groupBy para leer un listado por estado o por responsable sin filtrarlo. Ordena rows por grupo para fijar el orden de los grupos.',
+      'Con cabeceras largas, wrapHeader las parte todas y wrap en una columna solo la suya: la tabla cabe sin desplazarse en horizontal.',
     ],
     avoid: [
       'Con cientos de filas o más no las cargues todas: usa manual y pide cada página al servidor.',

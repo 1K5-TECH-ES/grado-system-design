@@ -21,9 +21,17 @@ import { checkElements, page as elementsPage } from './elements.check.mjs'
 // Análisis de accesibilidad: axe-core con las reglas de WCAG 2.2 A y AA.
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-async function axe(page, label) {
+// skip: reglas que no se aplican a esa pasada, cada una con su motivo escrito donde se llama.
+async function axe(page, label, { skip = [] } = {}) {
   if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ content: axeSource })
-  const result = await page.evaluate((tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), AXE_TAGS)
+  const result = await page.evaluate(
+    ([tags, off]) =>
+      window.axe.run(document, {
+        runOnly: { type: 'tag', values: tags },
+        rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
+      }),
+    [AXE_TAGS, skip],
+  )
   const detail = (n) => {
     const d = n.any?.[0]?.data
     return d?.contrastRatio ? ` [${d.fgColor} sobre ${d.bgColor} = ${d.contrastRatio}]` : ''
@@ -100,17 +108,142 @@ try {
     // Escape con un Tooltip abierto dentro quita solo el tooltip; el siguiente Escape cierra el diálogo.
     await page.locator('#dialog .k5-tooltip button').focus()
     await expect(page.locator('#dialog [role=tooltip]')).toBeVisible()
+    // Sale en la capa superior, después del diálogo modal y por tanto encima (no recibe el puntero,
+    // así que se comprueba la capa y no lo que hay bajo un punto).
+    expect(await page.locator('#dialog [role=tooltip]').evaluate((el) => el.matches(':popover-open'))).toBe(true)
     await page.keyboard.press('Escape')
     await expect(page.locator('#dialog [role=tooltip]')).toHaveCount(0)
     await expect(page.locator('#dialog dialog')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.locator('#dialog dialog')).not.toBeVisible()
     await expect(page.locator('#dialog > button')).toBeFocused()
+    // Foco inicial (dialog-5): en el primer campo del cuerpo, no en el aspa.
+    await page.locator('#dialog > button').click()
+    await expect(page.locator('#dialog dialog input')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#dialog > button')).toBeFocused()
+    // AlertDialog sin acciones: en el aspa, que cancela.
     await page.locator('#alert > button').click()
+    await expect(page.locator('#alert .k5-close')).toBeFocused()
     await page.mouse.click(5, 5)
     await expect(page.locator('#alert dialog')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.locator('#alert output')).toHaveCount(0)
+    // AlertDialog con acciones (0.11): abre con el foco en «Cancelar» (APG), que cierra sin confirmar.
+    const confirmDialog = page.locator('#confirm dialog'),
+      openConfirm = page.locator('#confirm > button'),
+      cancelButton = confirmDialog.getByRole('button', { name: 'Cancelar' }),
+      confirmButton = confirmDialog.getByRole('button', { name: 'Eliminar oferta' })
+    await openConfirm.click()
+    await expect(confirmDialog).toBeVisible()
+    await expect(confirmDialog).toHaveAttribute('role', 'alertdialog')
+    await expect(cancelButton).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(confirmDialog).toBeHidden()
+    await expect(openConfirm).toBeFocused()
+    // Confirmar con una promesa: espera sin dejar cerrar (ni «Cancelar», ni el aspa, ni Escape).
+    await openConfirm.click()
+    await confirmButton.click()
+    await expect(confirmDialog).toHaveAttribute('aria-busy', 'true')
+    await expect(confirmButton).toHaveAttribute('aria-busy', 'true')
+    await expect(cancelButton).toBeDisabled()
+    await expect(confirmDialog.locator('.k5-close')).toBeDisabled()
+    await page.keyboard.press('Escape')
+    await expect(confirmDialog).toBeVisible()
+    // Se cumple: se cierra, la app ha hecho lo suyo y el foco vuelve al disparador.
+    await page.evaluate(() => window.k5Confirm.resolve())
+    await expect(confirmDialog).toBeHidden()
+    await expect(page.locator('#confirm output')).toHaveText('1')
+    await expect(openConfirm).toBeFocused()
+    // Falla: se queda abierto, deja volver a intentarlo y el error llega a la página, no se pierde.
+    await openConfirm.click()
+    await confirmButton.click()
+    await page.evaluate(() => window.k5Confirm.reject(new Error('Sin conexión con el servidor')))
+    await expect(confirmButton).not.toHaveAttribute('aria-busy', 'true')
+    await expect(confirmDialog).toBeVisible()
+    await expect(cancelButton).toBeEnabled()
+    await expect.poll(() => errors.includes('Sin conexión con el servidor')).toBe(true)
+    errors.splice(errors.indexOf('Sin conexión con el servidor'), 1)
+    await cancelButton.click()
+    await expect(confirmDialog).toBeHidden()
+    await expect(page.locator('#confirm output')).toHaveText('1')
+    // size (0.11): lg mide 42 rem y el panel xl, 56 rem (la ventana de prueba mide 1100 px).
+    // Medido al acabar la animación de entrada, que escala el diálogo.
+    const widthOf = async (locator) => {
+      await expect(locator).toBeVisible()
+      await locator.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+      return Math.round((await locator.boundingBox()).width)
+    }
+    await page.locator('#sizes > button').first().click()
+    expect(await widthOf(page.locator('#sizes dialog').first())).toBe(672)
+    // data-autofocus manda sobre el primer control (dialog-5).
+    await expect(page.locator('#sizes dialog').first().getByRole('button', { name: 'Oferta recomendada' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await page.locator('#sizes > button').last().click()
+    expect(await widthOf(page.locator('#sizes dialog').last())).toBe(896)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#sizes dialog').last()).toBeHidden()
+    // asForm (0.11): la validación del navegador frena el envío vacío; Intro envía, la app recibe el
+    // formulario en onSubmit y la página no se recarga.
+    const visit = page.locator('#form-dialog dialog')
+    await page.evaluate(() => (window.k5SamePage = true))
+    await page.locator('#form-dialog > button').click()
+    await expect(visit).toBeVisible()
+    await visit.getByRole('button', { name: 'Guardar visita' }).click()
+    await expect(visit).toBeVisible()
+    expect(await visit.locator('input').evaluate((el) => el.validity.valueMissing)).toBe(true)
+    await visit.locator('input').fill('Lucía Fernández')
+    await page.keyboard.press('Enter')
+    await expect(visit).toBeHidden()
+    await expect(page.locator('#form-dialog output')).toHaveText('Lucía Fernández')
+    expect(await page.evaluate(() => window.k5SamePage)).toBe(true)
+    // dirty (0.11): sin cambios, Escape cierra sin preguntar.
+    const client = page.locator('#dirty > dialog'),
+      openClient = page.locator('#dirty > button'),
+      discard = page.getByRole('alertdialog', { name: '¿Descartar los cambios?' }),
+      nameInput = client.locator('input').first()
+    await openClient.click()
+    await expect(client).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(client).toBeHidden()
+    await expect(discard).toHaveCount(0)
+    // Con cambios, Escape pregunta encima del diálogo, con el foco en «Seguir editando».
+    await openClient.click()
+    await nameInput.fill('Lucía Fernández')
+    await page.keyboard.press('Escape')
+    await expect(discard).toBeVisible()
+    await expect(discard).toHaveAccessibleDescription('Lo que has cambiado en este diálogo se perderá.')
+    await expect(discard.getByRole('button', { name: 'Seguir editando' })).toBeFocused()
+    await expect(client).toBeVisible()
+    // Seguir editando: la pregunta se va, el diálogo sigue con lo escrito y el foco vuelve al campo.
+    await page.keyboard.press('Enter')
+    await expect(discard).toHaveCount(0)
+    await expect(client).toBeVisible()
+    await expect(nameInput).toBeFocused()
+    await expect(nameInput).toHaveValue('Lucía Fernández')
+    // El fondo también pregunta; Escape sobre la pregunta solo la cierra a ella, sin volver a preguntar.
+    const clientBox = await client.boundingBox()
+    await page.mouse.click(clientBox.x + clientBox.width / 2, Math.max(4, clientBox.y - 20))
+    await expect(discard).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(discard).toHaveCount(0)
+    await expect(client).toBeVisible()
+    // El aspa pregunta; Descartar cierra los dos y el foco vuelve al disparador.
+    await client.locator('.k5-close').first().click()
+    await expect(discard).toBeVisible()
+    await discard.getByRole('button', { name: 'Descartar' }).click()
+    await expect(discard).toHaveCount(0)
+    await expect(client).toBeHidden()
+    await expect(openClient).toBeFocused()
+    await expect(page.locator('#dirty output')).toHaveText('0')
+    // Guardar cierra desde la app: no pregunta. Y lo descartado no vuelve (dialog-2).
+    await openClient.click()
+    await expect(nameInput).toHaveValue('Lucía')
+    await nameInput.fill('Lucía F.')
+    await client.getByRole('button', { name: 'Guardar' }).click()
+    await expect(client).toBeHidden()
+    await expect(discard).toHaveCount(0)
+    await expect(page.locator('#dirty output')).toHaveText('1')
     await page.locator('#drawer > button').click()
     await expect(page.locator('#drawer dialog')).toBeVisible()
     await page.locator('#drawer .k5-close').click()
@@ -126,6 +259,54 @@ try {
     await page.keyboard.press('Escape')
     await expect(preview).toBeHidden()
     await expect(page.locator('#preview > button', { hasText: 'Fila 2' })).toBeFocused()
+    // Con el foco en el cuerpo, que se desmonta al cerrar (0.11), el foco también vuelve a la fila.
+    await page.locator('#preview > button', { hasText: 'Fila 1' }).click()
+    await preview.getByRole('button', { name: 'Abrir ficha' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(preview).toBeHidden()
+    await expect(preview.locator('.k5-dialog__body')).toHaveCount(0)
+    await expect(page.locator('#preview > button', { hasText: 'Fila 1' })).toBeFocused()
+    // dialog-2 (0.11): cerrado, el diálogo no tiene cuerpo; al abrir se monta y empieza de cero cada vez.
+    const note = page.locator('#dialog-mount dialog').first(),
+      kept = page.locator('#dialog-mount dialog').last(),
+      openNote = page.locator('#dialog-mount > button').first(),
+      openKept = page.locator('#dialog-mount > button').last()
+    await expect(note.locator('.k5-dialog__body')).toHaveCount(0)
+    await openNote.click()
+    await expect(note).toBeVisible()
+    await note.locator('input').fill('Llamar a Lucía')
+    await page.keyboard.press('Escape')
+    await expect(note).toBeHidden()
+    await expect(openNote).toBeFocused()
+    await expect(note.locator('.k5-dialog__body')).toHaveCount(0)
+    await openNote.click()
+    await expect(note.locator('input')).toHaveValue('')
+    await page.keyboard.press('Escape')
+    // Cierre nativo (dialog-6): el estado se cierra con el <dialog>, vuelven el scroll y el foco, y se
+    // puede volver a abrir.
+    await openNote.click()
+    await note.getByRole('button', { name: 'Cerrar sin Grado' }).click()
+    await expect(note).toBeHidden()
+    await expect(openNote).toBeFocused()
+    // El navegador devuelve el foco solo al cerrar; el scroll vuelve cuando Grado procesa el cierre.
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
+    await expect(note.locator('.k5-dialog__body')).toHaveCount(0)
+    await openNote.click()
+    await expect(note).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(note).toBeHidden()
+    // Con keepMounted, el cuerpo está desde el principio y conserva lo escrito al cerrar.
+    await expect(kept.locator('.k5-dialog__body')).toHaveCount(1)
+    await openKept.click()
+    await expect(kept).toBeVisible()
+    await kept.locator('input').fill('Llamar a Marta')
+    await page.keyboard.press('Escape')
+    await expect(kept).toBeHidden()
+    await expect(kept.locator('input')).toHaveValue('Llamar a Marta')
+    await openKept.click()
+    await expect(kept.locator('input')).toHaveValue('Llamar a Marta')
+    await page.keyboard.press('Escape')
+    await expect(openKept).toBeFocused()
     // Pantalla completa sin cabecera: Escape no la cierra (la app lo usa), el botón de la app sí.
     await page.locator('#editor > button').click()
     await expect(page.locator('#editor dialog')).toBeVisible()
@@ -157,6 +338,20 @@ try {
     await page.keyboard.press('ArrowRight')
     await expect(page.locator('#tabs [role=tab]').last()).toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('#tabs [role=tabpanel]').last()).toBeVisible()
+    // count y lazy (0.11): el número forma parte del nombre de la pestaña; un panel no se monta hasta
+    // abrirlo y, abierto una vez, se queda con lo escrito.
+    const lazyTabs = page.locator('#tabs-lazy')
+    const lazyTab = (name) => lazyTabs.getByRole('tab', { name })
+    await expect(lazyTab('Abiertas 12')).toHaveAttribute('aria-selected', 'true')
+    await expect(lazyTab('Cerradas 0')).toBeVisible()
+    await expect(page.locator('#tabs-lazy-pending')).toHaveCount(0)
+    await lazyTabs.locator('input').fill('Llamar a Lucía')
+    await lazyTab('Pendientes 4').click()
+    await expect(page.locator('#tabs-lazy-pending')).toBeVisible()
+    await lazyTab('Abiertas 12').click()
+    await expect(lazyTabs.locator('input')).toHaveValue('Llamar a Lucía')
+    await expect(page.locator('#tabs-lazy-pending')).toHaveCount(1)
+    await expect(page.locator('#tabs-lazy-pending')).toBeHidden()
     await page.locator('#checkbox input').check()
     await expect(page.locator('#checkbox output')).toHaveText('true')
     await page.locator('#radio input').first().focus()
@@ -409,6 +604,42 @@ try {
       await axe(page, `${framework} · ${mode}`)
     }
     await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    // Menu con todas sus partes (grupos con título, casilla, opciones únicas), en claro y en oscuro:
+    // el título del grupo va en el gris secundario y hay que medir su contraste.
+    await page.locator('#sp-menu [aria-haspopup=menu]').click()
+    await expect(page.locator('#sp-menu [role=menu]')).toBeVisible()
+    // Con tantas opciones el panel llega a su alto máximo y se desplaza. axe pide entonces una parada
+    // de Tab dentro (scrollable-region-focusable), pero en un menú de la APG las opciones van fuera del
+    // orden de Tab y se llega a ellas con las flechas; axe ya exime por eso a las listas de un combobox.
+    // Lo que la regla protege se prueba aquí: Fin lleva a la última opción y el panel la muestra.
+    const scrolling = page.locator('#sp-menu [role=menu]')
+    expect(await scrolling.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    await page.keyboard.press('End')
+    await expect(scrolling.getByRole('menuitem', { name: 'Eliminar' })).toBeFocused()
+    await expect(scrolling.getByRole('menuitem', { name: 'Eliminar' })).toBeInViewport({ ratio: 1 })
+    expect(
+      await scrolling.evaluate((el) => {
+        const item = el.querySelector('.k5-menu__item--danger').getBoundingClientRect()
+        const box = el.getBoundingClientRect()
+        return item.top >= box.top && item.bottom <= box.bottom
+      }),
+    ).toBe(true)
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.classList.toggle('dark', m === 'dark'), mode)
+      await axe(page, `${framework} · Menu abierto (${mode})`, { skip: ['scrollable-region-focusable'] })
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    await page.keyboard.press('Escape')
+    // AlertDialog con acciones y el icono del tono sobre su tinte, en claro y en oscuro.
+    await page.locator('#confirm > button').click()
+    await expect(page.locator('#confirm dialog')).toBeVisible()
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.classList.toggle('dark', m === 'dark'), mode)
+      await axe(page, `${framework} · AlertDialog con acciones (${mode})`)
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#confirm dialog')).toBeHidden()
     await page.locator('#multi input[role=combobox]').click()
     await axe(page, `${framework} · MultiSelect abierto`)
     await page.locator('#combo input[role=combobox]').click()
@@ -419,6 +650,14 @@ try {
     await page.close()
 
     // Armazón en móvil: el cajón se abre desde el menú, recibe el foco y Escape lo cierra.
+    // Pantalla táctil (dialog-8): el aspa de un diálogo sigue el alto de control, 44 px.
+    const touch = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true, reducedMotion: 'reduce' })
+    await touch.goto(`${base}/?framework=${framework}`)
+    expect(await touch.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
+    await touch.locator('#dialog > button').click()
+    const closeBox = await touch.locator('#dialog .k5-close').boundingBox()
+    expect([Math.round(closeBox.width), Math.round(closeBox.height)]).toEqual([44, 44])
+    await touch.close()
     const mobile = await browser.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })
     mobile.on('pageerror', (error) => errors.push(error.message))
     await mobile.goto(`${base}/?framework=${framework}&shell=1`)

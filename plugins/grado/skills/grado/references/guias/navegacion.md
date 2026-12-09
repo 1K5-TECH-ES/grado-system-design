@@ -13,6 +13,8 @@ Agrupa vistas relacionadas y permite recorrerlas con las flechas del teclado.
 - Úsalo para vistas de un mismo objeto, como Resumen y Documentos de una instalación.
 - Usa etiquetas cortas, de una o dos palabras.
 - El subrayado es el de serie; usa variant="pill" cuando las pestañas filtran una lista y variant="view" para cambiar de vista.
+- Pon el número de elementos con count (pendientes, sin leer), no dentro de label: va en gris y con cifras tabulares.
+- Usa lazy cuando un panel carga datos al montarse: se monta la primera vez que se abre y luego conserva lo escrito.
 
 **Qué evitar**
 
@@ -25,6 +27,7 @@ Agrupa vistas relacionadas y permite recorrerlas con las flechas del teclado.
 - label es obligatorio y nombra la lista de pestañas.
 - Flechas izquierda y derecha, Home y End cambian de pestaña. Al recibir el foco, se selecciona.
 - Solo la pestaña activa está en el orden de Tab. Las desactivadas se omiten.
+- count forma parte del nombre de la pestaña: un lector oye «Abiertas 12».
 
 **Nota:** Vue admite slots con el nombre de cada value para contenido complejo. Flechas izquierda/derecha, Home y End cambian la pestaña; las desactivadas se omiten.
 

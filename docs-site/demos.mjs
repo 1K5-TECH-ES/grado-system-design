@@ -152,6 +152,8 @@ function CoreDemo({ id }) {
   const [number, setNumber] = useState(8.4),
     [many, setMany] = useState(['md', 'vc']),
     [span, setSpan] = useState({ start: '2026-11-03', end: '2026-11-10' })
+  // Dialog: cambios sin guardar (dirty, 0.11). Escribir en el campo y cerrar con Escape pregunta antes.
+  const [edited, setEdited] = useState(false)
   const timers = useRef([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const upload = (id) => {
@@ -163,39 +165,71 @@ function CoreDemo({ id }) {
       ),
     )
   }
-  if (['dialog', 'alert-dialog', 'drawer'].includes(id)) {
-    const Component = id === 'dialog' ? G.Dialog : id === 'alert-dialog' ? G.AlertDialog : G.Drawer
+  if (id === 'alert-dialog')
+    return trigger(
+      h(G.Button, { variant: 'danger', onClick: () => setOpen(true) }, 'Eliminar oferta'),
+      h(G.AlertDialog, {
+        title: '¿Eliminar esta oferta?',
+        description: 'Se borran también sus documentos. No se puede deshacer.',
+        confirmLabel: 'Eliminar oferta',
+        open,
+        onOpenChange: setOpen,
+        // La petición, simulada: el diálogo muestra la espera y se cierra cuando acaba.
+        onConfirm: () =>
+          new Promise((resolve) => timers.current.push(setTimeout(resolve, 1200))).then(() =>
+            setMessage('Oferta eliminada (demostración).'),
+          ),
+      }),
+      message && status(message),
+    )
+  if (['dialog', 'drawer'].includes(id)) {
+    const Component = id === 'dialog' ? G.Dialog : G.Drawer
     return trigger(
       h(
         G.Button,
-        { variant: id === 'alert-dialog' ? 'danger' : 'secondary', onClick: () => setOpen(true) },
-        id === 'dialog' ? 'Editar instalación' : id === 'alert-dialog' ? 'Eliminar instalación' : 'Abrir detalle',
+        {
+          variant: 'secondary',
+          onClick: () => {
+            setEdited(false)
+            setOpen(true)
+          },
+        },
+        id === 'dialog' ? 'Editar instalación' : 'Abrir detalle',
       ),
       h(
         Component,
         {
-          title: id === 'alert-dialog' ? '¿Eliminar esta instalación?' : 'Instalación de Lucía Fernández',
-          description: id === 'alert-dialog' ? 'Esta acción requiere tu confirmación.' : 'Autoconsumo residencial · Valencia',
+          title: 'Instalación de Lucía Fernández',
+          description: 'Autoconsumo residencial · Valencia',
           open,
           onOpenChange: setOpen,
+          dirty: id === 'dialog' && edited,
+          // El Dialog es un formulario (asForm): «Guardar» envía, también con Intro en el campo.
+          ...(id === 'dialog' && {
+            asForm: true,
+            onSubmit: () => {
+              setOpen(false)
+              setMessage('Cambios guardados (demostración).')
+            },
+          }),
           footer: row(
             h(G.Button, { variant: 'secondary', onClick: () => setOpen(false) }, 'Cancelar'),
-            h(
-              G.Button,
-              {
-                variant: id === 'alert-dialog' ? 'destructive' : 'primary',
-                onClick: () => {
-                  setOpen(false)
-                  setMessage(id === 'alert-dialog' ? 'Eliminación confirmada (demostración).' : 'Cambios guardados (demostración).')
-                },
-              },
-              id === 'alert-dialog' ? 'Eliminar' : 'Guardar',
-            ),
+            id === 'dialog'
+              ? h(G.Button, { variant: 'primary', type: 'submit' }, 'Guardar')
+              : h(
+                  G.Button,
+                  {
+                    variant: 'primary',
+                    onClick: () => {
+                      setOpen(false)
+                      setMessage('Cambios guardados (demostración).')
+                    },
+                  },
+                  'Guardar',
+                ),
           ),
         },
-        id === 'alert-dialog'
-          ? h('p', null, 'En tu aplicación, conecta esta confirmación a la acción de eliminar.')
-          : h(G.Field, { label: 'Nombre de la instalación' }, h(G.Input, { defaultValue: 'Casa de Lucía' })),
+        h(G.Field, { label: 'Nombre de la instalación' }, h(G.Input, { defaultValue: 'Casa de Lucía', onInput: () => setEdited(true) })),
       ),
       message && status(message),
     )
@@ -205,7 +239,7 @@ function CoreDemo({ id }) {
       label: 'Ficha de instalación',
       items: [
         { value: 'resumen', label: 'Resumen', content: 'Instalación de 8,4 kWp con batería de 10 kWh.' },
-        { value: 'documentos', label: 'Documentos', content: 'Memoria técnica · Certificado de instalación' },
+        { value: 'documentos', label: 'Documentos', count: 2, content: 'Memoria técnica · Certificado de instalación' },
         { value: 'actividad', label: 'Actividad', content: 'Última revisión: documentación aprobada.' },
         { value: 'proxima', label: 'Próximamente', disabled: true, content: '' },
       ],

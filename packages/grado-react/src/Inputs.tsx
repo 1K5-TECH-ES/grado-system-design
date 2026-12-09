@@ -25,7 +25,7 @@ import {
 import { useControl, useField } from './Field.js'
 import { PathIcon } from './PathIcon.js'
 import { useGrado } from './Locale.js'
-import { present, useAutoId, useValue } from './hooks.js'
+import { present, useAutoId, useFloating, useValue } from './hooks.js'
 
 // ---------- NumberInput ----------
 
@@ -337,6 +337,10 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     setQuery('')
     setActive(-1)
   }
+  // La lista va en la capa superior, bajo el campo y con su ancho: no la recorta ningún contenedor.
+  // Si no cabe debajo, se abre encima.
+  const list = useRef<HTMLUListElement>(null)
+  const { panelProps } = useFloating(open, () => list.current?.parentElement, list, { matchWidth: true })
   return (
     <div
       className={cx('k5-multi-select', className)}
@@ -422,7 +426,15 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         />
       </div>
       {open ? (
-        <ul className="k5-combobox__list" id={listId} role="listbox" aria-multiselectable="true" aria-label={label ?? m.options}>
+        <ul
+          ref={list}
+          {...panelProps}
+          className="k5-combobox__list"
+          id={listId}
+          role="listbox"
+          aria-multiselectable="true"
+          aria-label={label ?? m.options}
+        >
           {loading || !filtered.length ? (
             <li role="presentation" className="k5-combobox__empty">
               {loading ? m.loadingEllipsis : (emptyLabel ?? m.noResults)}

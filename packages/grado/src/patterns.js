@@ -2,7 +2,9 @@
 import { DEFAULT_LOCALE, MESSAGES, formatMessage } from './messages.js'
 import { collator, dateTimeFormat, numberFormat, relativeTimeFormat } from './intl.js'
 
-const ES = MESSAGES[DEFAULT_LOCALE]
+// Las tablas de este módulo se calculan dentro de una función marcada como pura: así un bundler
+// las quita si la app no las usa, e importar una sola utilidad no arrastra el resto del archivo.
+const ES = /* @__PURE__ */ (() => MESSAGES[DEFAULT_LOCALE])()
 // Acepta solo un objeto de textos: así selectionLabel funciona también en array.map().
 const textsOr = (messages) => (messages && typeof messages === 'object' ? messages : ES)
 export function normalizeSearch(value) {
@@ -101,6 +103,25 @@ export function lockScroll(doc) {
   }
 }
 
+// Controles del cuerpo de un diálogo que pueden recibir el foco al abrir.
+const BODY_CONTROLS =
+  '.k5-dialog__body :is(input:not([type="hidden"]), select, textarea, button, [href], [tabindex]:not([tabindex="-1"])):not([disabled])'
+
+/**
+ * Foco inicial de un diálogo recién abierto (0.11, dialog-5): lo marcado con data-autofocus; si no hay,
+ * el primer control del cuerpo que de verdad acepte el foco; si tampoco, se queda donde lo dejó el
+ * navegador (el aspa). Devuelve el elemento enfocado o null. React no pinta autofocus en el HTML y
+ * llama a focus() antes de que el diálogo se abra: por eso data-autofocus.
+ */
+export function dialogInitialFocus(dialog) {
+  const marked = dialog.querySelector('[data-autofocus]')
+  for (const element of marked ? [marked] : dialog.querySelectorAll(BODY_CONTROLS)) {
+    element.focus()
+    if (dialog.ownerDocument.activeElement === element) return element
+  }
+  return null
+}
+
 /**
  * Clic en el fondo de un <dialog> modal. Solo cuenta si el gesto empieza y acaba fuera de su
  * caja: si se pulsa en un campo y se suelta en el fondo (al seleccionar texto arrastrando), el
@@ -137,7 +158,9 @@ export function moveFocus(event, container, selector, horizontal = false) {
   else if (event.key === 'End') next = items.length - 1
   else if (event.key === (horizontal ? 'ArrowRight' : 'ArrowDown')) next = (index + 1) % items.length
   else if (event.key === (horizontal ? 'ArrowLeft' : 'ArrowUp')) next = (index - 1 + items.length) % items.length
-  else if (!horizontal && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+  // Una letra salta a la siguiente opción que empieza por ella. El espacio no es una letra: activa la
+  // opción enfocada (antes saltaba a la siguiente, porque toda opción «empieza» por un espacio).
+  else if (!horizontal && event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const ordered = [...items.slice(index + 1), ...items.slice(0, index + 1)]
     const match = ordered.find((el) => normalizeSearch(el.textContent).startsWith(normalizeSearch(event.key)))
     if (match) {
@@ -793,11 +816,12 @@ const PHONE_RULES = {
 const phoneRule = (country) => PHONE_RULES[String(country ?? '').toUpperCase()] ?? PHONE_RULES.ES
 
 /** Países con prefijo, en el orden del selector, y un número de ejemplo ya formateado. */
-export const PHONE_COUNTRIES = Object.entries(PHONE_RULES).map(([code, rule]) => ({
-  code,
-  dial: `+${rule.dial}`,
-  example: formatPhone(rule.example, code),
-}))
+export const PHONE_COUNTRIES = /* @__PURE__ */ (() =>
+  Object.entries(PHONE_RULES).map(([code, rule]) => ({
+    code,
+    dial: `+${rule.dial}`,
+    example: formatPhone(rule.example, code),
+  })))()
 
 /** País de un número internacional («+351…» → «PT»), o null si no es de la lista. */
 export function phoneCountryOf(text) {
@@ -942,11 +966,12 @@ export function isValidNif(text) {
 // ---------- IBAN ----------
 
 /** Longitud del IBAN de cada país (registro SWIFT). */
-export const IBAN_LENGTHS = Object.fromEntries(
-  'AD24 AE23 AL28 AT20 AZ28 BA20 BE16 BG22 BH22 BR29 BY28 CH21 CR22 CY28 CZ24 DE22 DK18 DO28 EE20 EG29 ES24 FI18 FO18 FR27 GB22 GE22 GI23 GL18 GR27 GT28 HR21 HU28 IE22 IL23 IQ23 IS26 IT27 JO30 KW30 KZ20 LB28 LC32 LI21 LT20 LU20 LV21 MC27 MD24 ME22 MK19 MR27 MT31 MU30 NL18 NO15 PK24 PL28 PS29 PT25 QA29 RO24 RS22 SA24 SC31 SE24 SI19 SK24 SM27 ST25 SV28 TL23 TN24 TR26 UA29 VA22 VG24 XK20'
-    .split(' ')
-    .map((entry) => [entry.slice(0, 2), Number(entry.slice(2))]),
-)
+export const IBAN_LENGTHS = /* @__PURE__ */ (() =>
+  Object.fromEntries(
+    'AD24 AE23 AL28 AT20 AZ28 BA20 BE16 BG22 BH22 BR29 BY28 CH21 CR22 CY28 CZ24 DE22 DK18 DO28 EE20 EG29 ES24 FI18 FO18 FR27 GB22 GE22 GI23 GL18 GR27 GT28 HR21 HU28 IE22 IL23 IQ23 IS26 IT27 JO30 KW30 KZ20 LB28 LC32 LI21 LT20 LU20 LV21 MC27 MD24 ME22 MK19 MR27 MT31 MU30 NL18 NO15 PK24 PL28 PS29 PT25 QA29 RO24 RS22 SA24 SC31 SE24 SI19 SK24 SM27 ST25 SV28 TL23 TN24 TR26 UA29 VA22 VG24 XK20'
+      .split(' ')
+      .map((entry) => [entry.slice(0, 2), Number(entry.slice(2))]),
+  ))()
 
 /** Mayúsculas, solo letras y cifras: el valor que se guarda. */
 export function normalizeIban(text) {
@@ -1000,12 +1025,92 @@ export function selectedCount(count, texts) {
  * y a la derecha del punto; si no cabe, hacia el otro lado; nunca a menos de `margin` del borde.
  */
 export function menuPosition(point, size, viewport, margin = 8) {
-  const axis = (start, length, room) => {
-    if (start + length <= room - margin) return Math.max(margin, start)
-    if (start - length >= margin) return start - length
-    return Math.max(margin, room - margin - length)
+  const { x, y } = floatingPosition({ left: point.x, right: point.x, top: point.y, bottom: point.y }, size, viewport, { offset: 0, margin })
+  return { x, y }
+}
+
+const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+
+/**
+ * Posición de un panel flotante junto a su control (Popover, menús, listas, Tooltip), en
+ * coordenadas de la ventana, para position: fixed. Se abre por `side` a `offset` px del control y
+ * se alinea con su borde `align`. Si no cabe, se abre por el otro lado o se alinea con el otro
+ * borde, y nunca queda a menos de `margin` px del borde de la ventana. Devuelve también el lado y
+ * la alineación con los que ha quedado, para la animación de entrada.
+ */
+export function floatingPosition(anchor, size, viewport, { side = 'bottom', align = 'start', offset = 6, margin = 8 } = {}) {
+  const vertical = side === 'top' || side === 'bottom'
+  const [length, room] = vertical ? [size.height, viewport.height] : [size.width, viewport.width]
+  const away = {
+    bottom: anchor.bottom + offset,
+    top: anchor.top - offset - length,
+    right: anchor.right + offset,
+    left: anchor.left - offset - length,
   }
-  return { x: axis(point.x, size.width, viewport.width), y: axis(point.y, size.height, viewport.height) }
+  const fits = (at) => at >= margin && at + length <= room - margin
+  const placedSide = fits(away[side]) || !fits(away[OPPOSITE[side]]) ? side : OPPOSITE[side]
+  const [start, end, width, span] = vertical
+    ? [anchor.left, anchor.right, size.width, viewport.width]
+    : [anchor.top, anchor.bottom, size.height, viewport.height]
+  const along = { start, end: end - width, center: (start + end - width) / 2 }
+  const inside = (at) => at >= margin && at + width <= span - margin
+  const other = { start: 'end', end: 'start' }[align]
+  const placedAlign = inside(along[align]) || !other || !inside(along[other]) ? align : other
+  const clamp = (at, extent, total) => Math.round(Math.min(Math.max(at, margin), Math.max(margin, total - extent - margin)))
+  const main = clamp(away[placedSide], length, room),
+    cross = clamp(along[placedAlign], width, span)
+  return { x: vertical ? cross : main, y: vertical ? main : cross, side: placedSide, align: placedAlign }
+}
+
+/** Sube a la capa superior del navegador un panel con popover="manual", si el navegador lo sabe hacer. */
+export function raisePanel(panel) {
+  if (typeof panel.showPopover === 'function' && panel.hasAttribute('popover') && !panel.matches(':popover-open')) panel.showPopover()
+}
+
+/**
+ * Sigue un panel flotante abierto junto a su control. Si el panel lleva popover="manual", lo sube a
+ * la capa superior del navegador: así no lo recorta ningún contenedor con overflow y queda por
+ * encima de un <dialog> modal. Lo mide, llama a `place` con su posición (floatingPosition) y el
+ * ancho del control, y lo vuelve a colocar con scroll, resize y cambios de tamaño del panel.
+ * Con `matchWidth`, lo coloca como si midiera lo mismo que el control (las listas de Combobox).
+ * Devuelve la función que deja de seguirlo. React y Vue guardan la posición como estado y la
+ * pintan con `top` y `left`: así un nuevo pintado no la borra.
+ */
+export function followAnchor(anchor, panel, { matchWidth = false, ...options } = {}, place) {
+  const view = panel.ownerDocument.defaultView
+  raisePanel(panel)
+  let frame = 0,
+    last = ''
+  const update = () => {
+    const root = panel.ownerDocument.documentElement
+    const box = anchor.getBoundingClientRect()
+    const size = { width: matchWidth ? box.width : panel.offsetWidth, height: panel.offsetHeight }
+    const next = {
+      ...floatingPosition(box, size, { width: root.clientWidth, height: root.clientHeight }, options),
+      width: Math.round(box.width),
+    }
+    // Solo avisa si algo cambia: con scroll, React y Vue no vuelven a pintar en cada fotograma.
+    const key = Object.values(next).join(' ')
+    if (key !== last) place(next)
+    last = key
+  }
+  const schedule = (event) => {
+    // El scroll de la propia lista no mueve el panel.
+    if (event?.type === 'scroll' && panel.contains(event.target)) return
+    view.cancelAnimationFrame(frame)
+    frame = view.requestAnimationFrame(update)
+  }
+  const resize = view.ResizeObserver ? new view.ResizeObserver(() => schedule()) : null
+  resize?.observe(panel)
+  update()
+  view.addEventListener('scroll', schedule, true)
+  view.addEventListener('resize', schedule)
+  return () => {
+    view.cancelAnimationFrame(frame)
+    resize?.disconnect()
+    view.removeEventListener('scroll', schedule, true)
+    view.removeEventListener('resize', schedule)
+  }
 }
 
 /** Valores de un ToggleGroup tras pulsar `value`. single: uno o ninguno; multiple: los que haya, en el orden de las opciones. */

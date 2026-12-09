@@ -4,7 +4,7 @@ import { nearestTime, normalizeTime, timeError, timeSlots } from '@1k5-tech-es/g
 import { Input, useField } from './Field.js'
 import { pathIcon } from './PathIcon.js'
 import { useGrado } from './Locale.js'
-import { autoId, booleanOptional, model } from './helpers.js'
+import { autoId, booleanOptional, model, useFloating } from './helpers.js'
 import { useCheck } from './field-check.js'
 
 /**
@@ -139,6 +139,15 @@ export const TimePicker = defineComponent({
                   : last
               : (from + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length
     }
+    // La lista va en la capa superior, bajo el campo y con su ancho: no la recorta ningún
+    // contenedor. Si no cabe debajo, se abre encima.
+    const list = ref<HTMLElement>()
+    const { panelProps } = useFloating(
+      () => open.value,
+      () => list.value?.parentElement,
+      list,
+      () => ({ matchWidth: true }),
+    )
     return () => {
       const m = t.value.messages
       const id = inputId.value,
@@ -193,7 +202,15 @@ export const TimePicker = defineComponent({
             open.value
               ? h(
                   'ul',
-                  { class: 'k5-combobox__list', id: listId, role: 'listbox', 'aria-label': m.timeOptions, tabindex: -1 },
+                  {
+                    ref: list,
+                    ...panelProps.value,
+                    class: 'k5-combobox__list',
+                    id: listId,
+                    role: 'listbox',
+                    'aria-label': m.timeOptions,
+                    tabindex: -1,
+                  },
                   slots.value.length
                     ? slots.value.map((slot, index) =>
                         h(

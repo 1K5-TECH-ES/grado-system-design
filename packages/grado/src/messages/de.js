@@ -5,6 +5,11 @@
 
 export const de = {
   close: 'Schließen',
+  cancel: 'Abbrechen',
+  discardTitle: 'Änderungen verwerfen?',
+  discardDescription: 'Was du in diesem Dialog geändert hast, geht verloren.',
+  keepEditing: 'Weiter bearbeiten',
+  discard: 'Verwerfen',
   dismiss: 'Hinweis schließen',
   notifications: 'Benachrichtigungen',
   fieldRequired: 'Dieses Feld ist erforderlich',

@@ -8,6 +8,8 @@ export interface TabItem {
   label: string
   content?: VNodeChild
   disabled?: boolean
+  /** Número que acompaña al nombre: pendientes, sin leer (0.11). Forma parte del nombre de la pestaña. */
+  count?: number | string
 }
 export const Tabs = defineComponent({
   name: 'K5Tabs',
@@ -18,6 +20,8 @@ export const Tabs = defineComponent({
     defaultValue: String,
     /** line (por defecto): subrayado de 2 px en tinta, para navegar entre secciones. pill: píldoras sueltas, para filtrar. view: pastillas pequeñas para cambiar de vista una lista. */
     variant: { type: String as PropType<'line' | 'pill' | 'view'>, default: 'line' },
+    /** Cada panel se monta la primera vez que se abre y luego se queda, con su estado (0.11). Por defecto, todos al principio. */
+    lazy: Boolean,
   },
   emits: ['update:modelValue'],
   setup(props, { emit, slots }) {
@@ -27,10 +31,14 @@ export const Tabs = defineComponent({
         (value) => emit('update:modelValue', value),
       ),
       id = autoId('k5-tabs')
+    // lazy: los paneles ya abiertos. El actual se añade al pintar; solo lo lee el pintado, que ya se
+    // repite al cambiar de pestaña, así que no hace falta que sea reactivo.
+    const opened = new Set<string>()
     return () => {
       const current = props.items.some((item) => item.value === selected.value && !item.disabled)
         ? selected.value
         : props.items.find((item) => !item.disabled)?.value
+      if (props.lazy && current != null) opened.add(current)
       return h('div', { class: cx('k5-tabs', ['line', 'view'].includes(props.variant) && `k5-tabs--${props.variant}`) }, [
         h(
           'div',
@@ -56,7 +64,9 @@ export const Tabs = defineComponent({
                 onClick: () => select(item.value),
                 onFocus: () => select(item.value),
               },
-              item.label,
+              item.count != null && item.count !== ''
+                ? [item.label, h('span', { class: 'k5-tabs__count' }, String(item.count))]
+                : item.label,
             ),
           ),
         ),
@@ -72,7 +82,7 @@ export const Tabs = defineComponent({
               tabindex: 0,
               hidden: item.value !== current,
             },
-            [slots[item.value]?.() ?? item.content],
+            !props.lazy || opened.has(item.value) ? [slots[item.value]?.() ?? item.content] : [],
           ),
         ),
       ])

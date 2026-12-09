@@ -1,5 +1,10 @@
 export type MessageKey =
   | 'close'
+  | 'cancel'
+  | 'discardTitle'
+  | 'discardDescription'
+  | 'keepEditing'
+  | 'discard'
   | 'dismiss'
   | 'notifications'
   | 'fieldRequired'

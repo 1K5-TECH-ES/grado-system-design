@@ -61,17 +61,27 @@ emits: dismiss
 ## AlertDialog
 
 ```ts
+  asForm: Boolean
+  cancelLabel: String
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto
+  confirmDisabled: Boolean
+  confirmLabel: String
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
+  keepMounted: Boolean
+  loading: Boolean
   modal: Boolean  // con valor por defecto
+  onConfirm: Function
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
+  tone: String
 ```
 
 emits: update:open
@@ -332,6 +342,7 @@ function
 
 ```ts
   disabled: Boolean
+  focusable: Boolean  // con valor por defecto
   items: Array  // obligatoria
   label: String
 ```
@@ -380,6 +391,7 @@ function
   selectedKeys: Array  // con valor por defecto
   sort: Object  // con valor por defecto
   totalRows: Number
+  wrapHeader: Boolean
 ```
 
 emits: update:collapsedGroups, update:hiddenColumns, update:page, update:selectedKeys, update:sort
@@ -423,16 +435,20 @@ string
 ## Dialog
 
 ```ts
+  asForm: Boolean
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
+  keepMounted: Boolean
   modal: Boolean  // con valor por defecto
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
 ```
 
@@ -462,16 +478,20 @@ function
 ## Drawer
 
 ```ts
+  asForm: Boolean
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
+  keepMounted: Boolean
   modal: Boolean  // con valor por defecto
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
 ```
 
@@ -785,6 +805,79 @@ function
   underline: String
 ```
 
+## Menu
+
+```ts
+  align: String  // con valor por defecto
+  contentClass: String
+  defaultOpen: Boolean
+  disabled: Boolean
+  label: String  // obligatoria
+  open: Boolean  // con valor por defecto
+  side: String  // con valor por defecto
+```
+
+emits: update:open
+
+## MenuCheckboxItem
+
+```ts
+  disabled: Boolean
+  icon: Object | Function
+  keepOpen: Boolean
+  modelValue: Boolean  // obligatoria
+```
+
+emits: update:modelValue
+
+## MenuGroup
+
+```ts
+  label: String
+```
+
+## MenuItem
+
+```ts
+  danger: Boolean
+  disabled: Boolean
+  icon: Object | Function
+  keepOpen: Boolean
+  shortcut: Array
+```
+
+emits: select
+
+## MenuLabel
+
+```ts
+  id: String
+```
+
+## MenuRadioGroup
+
+```ts
+  label: String
+  modelValue: String
+```
+
+emits: update:modelValue
+
+## MenuRadioItem
+
+```ts
+  disabled: Boolean
+  icon: Object | Function
+  keepOpen: Boolean
+  value: String  // obligatoria
+```
+
+## MenuSeparator
+
+```ts
+  (sin props)
+```
+
 ## MESSAGES
 
 object
@@ -972,6 +1065,7 @@ emits: error-change, update:country, update:modelValue
 
 ```ts
   align: String  // con valor por defecto
+  contentClass: String
   defaultOpen: Boolean
   id: String
   label: String
@@ -1102,16 +1196,20 @@ emits: update:modelValue
 ## Sheet
 
 ```ts
+  asForm: Boolean
   closeLabel: String
   closeOnEscape: Boolean  // con valor por defecto
   closeOnOutside: Boolean  // con valor por defecto
   defaultOpen: Boolean
   description: String
+  dirty: Boolean
   fullscreen: Boolean
   header: Boolean  // con valor por defecto
+  keepMounted: Boolean
   modal: Boolean  // con valor por defecto
   open: Boolean  // con valor por defecto
   side: String  // con valor por defecto
+  size: String
   title: String  // obligatoria
 ```
 
@@ -1224,6 +1322,7 @@ emits: update:modelValue
   caption: String
   compact: Boolean
   plain: Boolean
+  wrapHeader: Boolean
 ```
 
 ## Tabs
@@ -1232,6 +1331,7 @@ emits: update:modelValue
   defaultValue: String
   items: Array  // obligatoria
   label: String  // obligatoria
+  lazy: Boolean
   modelValue: String
   variant: String  // con valor por defecto
 ```

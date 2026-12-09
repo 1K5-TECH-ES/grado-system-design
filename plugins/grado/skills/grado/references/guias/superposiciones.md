@@ -12,20 +12,28 @@ Edita o consulta información manteniendo el contexto de la pantalla.
 
 - Úsalo para editar o consultar algo sin perder la pantalla, como cambiar la fecha de una visita.
 - Pon las acciones en footer, con la principal como Button primary.
+- Mete dentro lo pesado (un editor, un formulario que pide datos al abrirse) sin envolverlo en {open && …} ni v-if: desde 0.11 el contenido solo se monta con el diálogo abierto.
+- Usa keepMounted solo si lo de dentro tiene que conservar su estado al cerrar, como un formulario largo que la persona deja a medias.
+- En un formulario, pasa dirty en cuanto haya cambios sin guardar: si la persona cierra con Escape, el aspa o el fondo, Grado pregunta antes de descartar. Al guardar, cierra desde la app (open a false): eso no pregunta.
+- Si quieres avisar antes de que cierre, pon en el pie un Status tone="warning" con «Cambios sin guardar».
+- En un formulario, usa asForm y un Button type="submit" en el pie: Intro envía, el navegador valida los campos required y no hacen falta ids ni form="id".
+- Elige el ancho con size: sm para uno a tres campos, md (el de siempre) para un formulario, lg para dos columnas y xl para tablas o una vista previa al lado.
 
 **Qué evitar**
 
 - Para confirmar acciones destructivas usa AlertDialog.
 - Para fichas largas o paneles de detalle usa Drawer.
-- No abras un Dialog desde otro Dialog.
+- No abras un Dialog desde otro Dialog. La excepción es la pregunta de descartar cambios, y esa ya la abre Grado con dirty.
 
 **Accesibilidad**
 
 - Usa el dialog nativo con showModal(), que mantiene el foco dentro.
+- Al abrir, el foco va a lo marcado con data-autofocus o, si no hay, al primer campo del cuerpo. En React, autoFocus no sirve dentro de un diálogo: usa data-autofocus.
+- Si se cierra por la vía nativa (un <form method="dialog">, close()), el estado open también se cierra.
 - Escape y el botón «Cerrar» lo cierran, y el foco vuelve al control que lo abrió.
 - title es obligatorio y da nombre al diálogo.
 
-**Nota:** Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado.
+**Nota:** Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado. Desde 0.11, el contenido solo está montado mientras el diálogo está abierto: no hace falta `{open && …}` ni `v-if`, y lo que hay dentro empieza de cero cada vez. Para conservar un formulario a medias entre aperturas, `keepMounted`.
 
 ## AlertDialog
 
@@ -35,6 +43,9 @@ Una confirmación explícita para acciones que requieren especial atención.
 
 - Úsalo para confirmar acciones difíciles de deshacer, como eliminar una instalación o anular una oferta.
 - Escribe el título como pregunta y repite la acción en el botón de confirmar.
+- Usa confirmLabel y onConfirm en vez de pintar el pie a mano: el orden, los botones y el foco salen bien solos.
+- Si la acción espera al servidor, devuelve su promesa desde onConfirm: el diálogo muestra la espera y se cierra al acabar. Si falla, se queda abierto para reintentar; enseña el error con un Toast.
+- tone="warning" para avisos que no borran nada (enviar sin firma) y tone="primary" para confirmaciones neutras.
 
 **Qué evitar**
 
@@ -46,8 +57,9 @@ Una confirmación explícita para acciones que requieren especial atención.
 - Tiene role="alertdialog" y no se cierra al pulsar fuera.
 - Escape y el botón de cierre cancelan. Nunca ejecutan la confirmación.
 - Explica las consecuencias en description, que se enlaza con aria-describedby.
+- Con confirmLabel, al abrir el foco va a «Cancelar», la opción menos destructiva. El icono del tono es decorativo: el título dice qué pasa.
 
-**Nota:** No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación.
+**Nota:** No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación. Con confirmLabel, al abrir el foco va a «Cancelar», la opción menos destructiva. Las acciones con confirmLabel son de 0.11; con footer sigues pudiendo pintar el pie a mano.
 
 ## Drawer / Sheet
 
@@ -87,7 +99,7 @@ Contenido libre anclado a un control: datos de un CUPS, una ayuda con un enlace,
 
 - Para un texto de ayuda de una línea usa Tooltip.
 - Para formularios largos o decisiones que bloquean la pantalla usa Dialog o Drawer.
-- Para una lista de acciones usa DropdownMenu.
+- Para una lista de acciones usa DropdownMenu, o Menu si lleva iconos, grupos o casillas.
 
 **Accesibilidad**
 
@@ -95,7 +107,7 @@ Contenido libre anclado a un control: datos de un CUPS, una ayuda con un enlace,
 - Al abrir, el foco pasa al primer control del panel. Escape y el clic fuera lo cierran y devuelven el foco al disparador.
 - Con un trigger propio sin texto (IconButton), su label es el nombre del botón.
 
-**Nota:** No es modal: la página sigue disponible. Al abrir, el foco pasa al primer control del panel (o al panel). Escape y el clic fuera lo cierran y devuelven el foco al disparador. Tab fuera del panel también lo cierra.
+**Nota:** No es modal: la página sigue disponible. Al abrir, el foco pasa al primer control del panel (o al panel). Escape y el clic fuera lo cierran y devuelven el foco al disparador. Tab fuera del panel también lo cierra. Desde 0.11 sale en la capa superior del navegador: no lo recorta una tarjeta con `overflow`, no lo tapa un diálogo y sigue al disparador al hacer scroll.
 
 ## ContextMenu
 
@@ -119,5 +131,6 @@ Las acciones de un registro con clic derecho, sin ocupar sitio en la pantalla.
 - Mayúsculas + F10 o la tecla de menú lo abren con el foco en la zona o dentro de ella.
 - Flechas, Home, End y la inicial mueven el foco; Escape cierra y devuelve el foco.
 - Ponle label: nombra la zona enfocable y el menú.
+- Si lo de dentro ya recibe el foco (un lienzo, una tabla), pon focusable={false}: así no hay dos paradas de Tab para lo mismo.
 
 **Nota:** Se abre en la posición del puntero o, con Mayúsculas + F10 o la tecla de menú, bajo el elemento con el foco. Siempre queda dentro de la ventana. Mismo teclado que DropdownMenu; Escape devuelve el foco. Las opciones pueden depender de lo que hay bajo el puntero: el `onContextMenu` (`@contextmenu`) de un hijo se ejecuta antes de abrir, así que puede preparar `items` ahí. Si el hijo llama a `event.stopPropagation()`, el menú no se abre.

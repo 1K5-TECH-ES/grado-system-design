@@ -15,6 +15,26 @@ const modalProps = [
   ['closeOnEscape', 'false: Escape no cierra y la app lo usa para lo suyo (cancelar una acción)', 'true'],
   ['fullscreen', 'La ventana menos 1 rem por lado: editores, visores de planos', 'false'],
   ['header', 'false: sin cabecera ni aspa; el título nombra el diálogo solo para lectores y el cuerpo va sin márgenes', 'true'],
+  [
+    'size',
+    'Ancho (0.11). Dialog: sm 28 · md 32 · lg 42 · xl 58 rem. Drawer: sm 26,25 · md 32 · lg 42 · xl 56 rem. Para un ancho a medida, width con className (max-width no sirve)',
+    'md en Dialog, sm en Drawer',
+  ],
+  [
+    'asForm',
+    'Cuerpo y pie en un mismo <form>: un Button type="submit" del pie envía sin form="id", Intro también, y la validación del navegador funciona. El envío llega a onSubmit (Vue: @submit) y la página no se recarga (0.11)',
+    'false',
+  ],
+  [
+    'dirty',
+    'Hay cambios sin guardar: cerrar con Escape, el aspa o el fondo pregunta antes de descartar. Cerrar desde la app no pregunta (0.11)',
+    'false',
+  ],
+  [
+    'keepMounted',
+    'El cuerpo y el pie se montan al abrir y se desmontan al cerrar (0.11). true: se quedan montados y conservan su estado. Vue: keep-mounted',
+    'false',
+  ],
   ['Atributos', 'React: onKeyDown, onPaste, style… van al <dialog> · Vue: attrs', '—'],
 ]
 const items = list(
@@ -57,33 +77,45 @@ export const newComponents = [
     'Superposiciones',
     'Edita o consulta información manteniendo el contexto de la pantalla.',
     react(
-      'Dialog, Button',
+      'Dialog, Button, Field, Input',
       `<>
-  <Button onClick={() => setOpen(true)}>Abrir</Button>
+  <Button onClick={() => setOpen(true)}>Editar instalación</Button>
   <Dialog
     open={open}
     onOpenChange={setOpen}
     title="Editar instalación"
-    footer={<Button onClick={() => setOpen(false)}>Guardar</Button>}
+    asForm
+    dirty={changed}
+    onSubmit={(event) => {
+      guardar(new FormData(event.target));
+      setOpen(false);
+    }}
+    footer={<Button type="submit">Guardar</Button>}
   >
-    Contenido del formulario
+    <Field label="Nombre"><Input name="nombre" required onInput={() => setChanged(true)} /></Field>
   </Dialog>
 </>`,
-      openState,
+      `${openState}\nconst [changed, setChanged] = useState(false);`,
     ),
     vue(
-      'Dialog, Button',
-      `<Button @click="open = true">Abrir</Button>
-<Dialog v-model:open="open" title="Editar instalación">
-  Contenido del formulario
+      'Dialog, Button, Field, Input',
+      `<Button @click="open = true">Editar instalación</Button>
+<Dialog
+  v-model:open="open"
+  title="Editar instalación"
+  as-form
+  :dirty="changed"
+  @submit="(event) => { guardar(new FormData(event.target)); open = false }"
+>
+  <Field label="Nombre"><Input name="nombre" required @input="changed = true" /></Field>
   <template #footer>
-    <Button @click="open = false">Guardar</Button>
+    <Button type="submit">Guardar</Button>
   </template>
 </Dialog>`,
-      'const open = ref(false);',
+      'const open = ref(false);\nconst changed = ref(false);',
     ),
     modalProps,
-    'Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado.',
+    'Usa dialog.showModal(): el navegador gestiona el foco modal y bloquea la interacción exterior. Escape solicita el cierre; el foco vuelve al control que lo abrió. La aplicación gestiona el guardado. Desde 0.11, el contenido solo está montado mientras el diálogo está abierto: no hace falta `{open && …}` ni `v-if`, y lo que hay dentro empieza de cero cada vez. Para conservar un formulario a medias entre aperturas, `keepMounted`.',
   ),
   entry(
     'alert-dialog',
@@ -93,40 +125,44 @@ export const newComponents = [
     react(
       'AlertDialog, Button',
       `<>
-  <Button variant="danger" onClick={() => setOpen(true)}>Eliminar</Button>
+  <Button variant="danger" onClick={() => setOpen(true)}>Eliminar oferta</Button>
   <AlertDialog
     open={open}
     onOpenChange={setOpen}
-    title="¿Eliminar instalación?"
-    description="Confirma antes de continuar."
-    footer={<>
-      <Button variant="secondary" onClick={() => setOpen(false)}>Cancelar</Button>
-      <Button variant="destructive" onClick={() => setOpen(false)}>Confirmar</Button>
-    </>}
-  >
-    Conecta la confirmación a tu lógica de negocio.
-  </AlertDialog>
+    title="¿Eliminar esta oferta?"
+    description="Se borran también sus documentos. No se puede deshacer."
+    confirmLabel="Eliminar oferta"
+    onConfirm={() => eliminarOferta()}
+  />
 </>`,
-      openState,
+      `${openState}\n// eliminarOferta() devuelve la promesa de la petición: el diálogo espera y se cierra al acabar.`,
     ),
     vue(
       'AlertDialog, Button',
-      `<Button variant="danger" @click="open = true">Eliminar</Button>
+      `<Button variant="danger" @click="open = true">Eliminar oferta</Button>
 <AlertDialog
   v-model:open="open"
-  title="¿Eliminar instalación?"
-  description="Confirma antes de continuar."
->
-  Conecta la confirmación a tu lógica de negocio.
-  <template #footer>
-    <Button variant="secondary" @click="open = false">Cancelar</Button>
-    <Button variant="destructive" @click="open = false">Confirmar</Button>
-  </template>
-</AlertDialog>`,
-      'const open = ref(false);',
+  title="¿Eliminar esta oferta?"
+  description="Se borran también sus documentos. No se puede deshacer."
+  confirm-label="Eliminar oferta"
+  @confirm="eliminarOferta"
+/>`,
+      'const open = ref(false);\n// eliminarOferta() devuelve la promesa de la petición: el diálogo espera y se cierra al acabar.',
     ),
-    modalProps,
-    'No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación.',
+    [
+      ...modalProps,
+      ['confirmLabel', 'Texto de la acción. Con él, AlertDialog pinta su pie: «Cancelar» y la acción; footer no se usa', '—'],
+      [
+        'onConfirm / @confirm',
+        'Al confirmar. Se cierra al volver; si devuelve una promesa, espera sin dejar cerrar y se cierra al cumplirse; si falla, se queda abierto',
+        '—',
+      ],
+      ['tone', 'danger: icono y botón destructive · warning: triángulo y botón primary · primary: sin icono', 'danger con confirmLabel'],
+      ['cancelLabel', 'Texto de cancelar', '«Cancelar» en el idioma'],
+      ['loading', 'Espera de la app: spinner en la acción; ni «Cancelar», ni el aspa, ni Escape cierran', 'false'],
+      ['confirmDisabled', 'Desactiva la acción, por ejemplo hasta escribir el nombre de lo que se borra', 'false'],
+    ],
+    'No se cierra al pulsar el fondo. Escape y el botón de cierre cancelan; nunca ejecutan la confirmación. Con confirmLabel, al abrir el foco va a «Cancelar», la opción menos destructiva. Las acciones con confirmLabel son de 0.11; con footer sigues pudiendo pintar el pie a mano.',
   ),
   entry(
     'drawer',
@@ -170,8 +206,9 @@ export const newComponents = [
     react('Tabs', `<Tabs label="Ficha de instalación" items={items} />`, `const items = ${items};`),
     vue('Tabs', `<Tabs label="Ficha de instalación" :items="items" />`, `const items = ${items};`),
     [
-      ['items', 'value, label, content, disabled', 'Obligatorio'],
+      ['items', 'value, label, content, disabled y count (número junto al nombre, 0.11)', 'Obligatorio'],
       ['value / modelValue', 'React: onValueChange · Vue: v-model', 'Primera habilitada'],
+      ['lazy', 'Cada panel se monta la primera vez que se abre y se queda, con su estado (0.11)', 'false'],
       [
         'variant',
         'line (subrayado de 2 px en tinta, para navegar entre secciones) · pill (píldoras sueltas, para filtrar una lista) · view (pastillas pequeñas para cambiar de vista una lista)',
@@ -235,7 +272,7 @@ export const newComponents = [
       ['disabled', 'Desactiva el botón', 'false'],
       ['align', 'start · end: borde del botón con el que se alinea; si no cabe, se abre hacia el otro lado', 'end'],
     ],
-    'Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten.',
+    'Flechas, Home, End y búsqueda por inicial. Escape cierra y devuelve el foco. Tab sale del menú. Las acciones desactivadas se omiten. Desde 0.11 el menú sale en la capa superior: no lo recorta un contenedor con `overflow` ni lo tapa un diálogo. Es un atajo de Menu: para iconos, grupos con título, casillas, opciones únicas o un disparador propio, usa Menu.',
   ),
   entry(
     'toast',
@@ -431,7 +468,7 @@ const maxKwp = (kwp) => kwp == null || kwp <= 15 || 'Como mucho 15 kWp';
       ['trigger', 'React: el control / Vue: slot trigger. Lo acompaña en lugar del botón de información y recibe aria-describedby', '—'],
       ['shortcut', "Teclas del atajo del control: ['⌘', 'L']. Van tras el texto y el control recibe aria-keyshortcuts", '—'],
     ],
-    'Se abre con puntero o foco. Escape lo descarta. Evita colocar el disparador dentro de contenedores que recorten el contenido.',
+    'Se abre con puntero o foco. Escape lo descarta. Desde 0.11 sale en la capa superior, centrado sobre el control: ya no lo recorta un contenedor con `overflow`.',
   ),
   entry(
     'skeleton',
@@ -491,7 +528,7 @@ const maxKwp = (kwp) => kwp == null || kwp <= 15 || 'Como mucho 15 kWp';
       ],
       ['name / required', 'Valor de formulario / obligatorio', '—'],
     ],
-    'Selección única. Filtra sin distinguir tildes. Flechas recorren opciones; Enter selecciona y Escape cancela la búsqueda. La consulta a un servidor la gestiona la aplicación.',
+    'Selección única. Filtra sin distinguir tildes. Flechas recorren opciones; Enter selecciona y Escape cancela la búsqueda. La consulta a un servidor la gestiona la aplicación. Desde 0.11 la lista sale en la capa superior, con el ancho del campo, y se abre hacia arriba si no cabe debajo.',
   ),
   entry(
     'pagination',
@@ -713,7 +750,12 @@ function receive(incoming) {
     ),
     [
       ['rows / columns / rowKey / caption', 'Datos, columnas, clave estable y nombre accesible', 'Obligatorios'],
-      ['columns', 'key, header, sortable, numeric (alinea a la derecha con cifras tabulares), render, sortValue, hideable, csvValue', '—'],
+      [
+        'columns',
+        'key, header, sortable, numeric (alinea a la derecha con cifras tabulares), render, sortValue, hideable, csvValue, wrap (su cabecera se parte, 0.11)',
+        '—',
+      ],
+      ['wrapHeader', 'Las cabeceras se parten en varias líneas para que la tabla quepa en su caja (0.11)', 'false'],
       ['selectedKeys', 'React: onSelectionChange · Vue: v-model:selected-keys', '[]'],
       ['page / sort', 'Estado controlado opcional y eventos de cambio', '1 / sin orden'],
       [
@@ -878,6 +920,7 @@ function receive(incoming) {
       ['month', 'Mes visible YYYY-MM. React: onMonthChange · Vue: v-model:month', 'El de la fecha elegida'],
       ['weekStartsOn', '1 lunes · 0 domingo', '1'],
       ['plain', 'Sin borde, para dentro de una tarjeta', 'false'],
+      ['wrapHeader', 'Las cabeceras se parten en varias líneas para que la tabla quepa en su caja (0.11)', 'false'],
     ],
     'Se muestra en la página: ponlo en una Card, un Drawer o un Dialog. Flechas: días y semanas. Re Pág y Av Pág: meses; con Mayúsculas, años. Inicio y Fin: principio y final de la semana.',
   ),

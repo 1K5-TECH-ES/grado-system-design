@@ -6,7 +6,7 @@
 // Menú de acciones con el mismo HTML y teclado que DropdownMenu de React y Vue. Al elegir,
 // avisa con un evento k5-select que lleva el valor en detail.value.
 import { buttonClass, cx, ICON_PATHS, keyShortcuts } from '@1k5-tech-es/grado/classes'
-import { moveFocus } from '@1k5-tech-es/grado/patterns'
+import { followAnchor, moveFocus } from '@1k5-tech-es/grado/patterns'
 import { define, el, icon, setAttrs, uid } from './dom.js'
 
 export class K5Menu extends HTMLElement {
@@ -48,6 +48,7 @@ export class K5Menu extends HTMLElement {
 
   disconnectedCallback() {
     document.removeEventListener('pointerdown', this.outside)
+    this.stopFloating?.()
   }
 
   attributeChangedCallback() {
@@ -61,7 +62,7 @@ export class K5Menu extends HTMLElement {
     if (open) {
       document.addEventListener('pointerdown', this.outside)
       const buttons = this.content.querySelectorAll('button:not(:disabled)')
-      buttons[first === 'last' ? buttons.length - 1 : 0]?.focus()
+      buttons[first === 'last' ? buttons.length - 1 : 0]?.focus({ preventScroll: true })
     } else document.removeEventListener('pointerdown', this.outside)
   }
 
@@ -73,13 +74,17 @@ export class K5Menu extends HTMLElement {
       'aria-expanded': String(this.isOpen),
       'aria-controls': this.isOpen ? this.menuId : null,
     })
+    this.stopFloating?.()
+    this.stopFloating = null
     this.content?.remove()
     this.content = null
     if (!this.isOpen) return
+    const align = this.getAttribute('align') === 'start' ? 'start' : 'end'
     this.content = el(
       'div',
       {
-        class: cx('k5-menu__content', this.getAttribute('align') === 'start' && 'k5-menu__content--start'),
+        class: cx('k5-menu__content', align === 'start' && 'k5-menu__content--start'),
+        popover: 'manual',
         role: 'menu',
         'aria-label': label,
         id: this.menuId,
@@ -125,6 +130,12 @@ export class K5Menu extends HTMLElement {
       } else moveFocus(event, this.content, '[role="menuitem"]')
     })
     this.root.append(this.content)
+    // Como en React y Vue: en la capa superior, bajo el botón, y por el otro lado si no cabe.
+    const content = this.content
+    this.stopFloating = followAnchor(this.trigger, content, { align }, (placement) => {
+      Object.assign(content.style, { top: `${placement.y}px`, left: `${placement.x}px` })
+      content.classList.toggle('k5-menu__content--start', placement.align === 'start')
+    })
   }
 }
 

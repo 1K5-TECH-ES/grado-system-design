@@ -1,7 +1,7 @@
 'use client'
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cx, keyShortcuts } from '@1k5-tech-es/grado/classes'
-import { menuPosition, moveFocus, type MenuItem } from '@1k5-tech-es/grado/patterns'
+import { menuPosition, moveFocus, raisePanel, type MenuItem } from '@1k5-tech-es/grado/patterns'
 import { ShortcutKeys } from './ShortcutKeys.js'
 import { useGrado } from './Locale.js'
 import { useAutoId } from './hooks.js'
@@ -15,6 +15,11 @@ export interface ContextMenuProps {
   label?: string
   /** Deja el menú del navegador. */
   disabled?: boolean
+  /**
+   * La zona es una parada de Tab (0.11). false cuando lo de dentro ya recibe el foco (un lienzo, una
+   * tabla): Mayúsculas + F10 desde el hijo enfocado abre el menú igual. Con disabled, nunca lo es.
+   */
+  focusable?: boolean
   /** La zona: clic derecho, Mayúsculas + F10 o la tecla de menú abren el menú. */
   children?: ReactNode
   className?: string
@@ -25,7 +30,7 @@ const wantsMenu = (event: { key: string; shiftKey: boolean }) => event.key === '
 
 /** Menú contextual sobre una zona, con el mismo teclado y aspecto que DropdownMenu. */
 export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
-  { items, onAction, label, disabled = false, children, className },
+  { items, onAction, label, disabled = false, focusable = true, children, className },
   ref,
 ) {
   const { messages: m } = useGrado()
@@ -40,7 +45,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   const open = point !== null
   const show = (next: Point) => {
     const active = document.activeElement as HTMLElement | null
-    back.current = active && zone.current?.contains(active) ? active : zone.current
+    // Al cerrar, el foco vuelve a lo que lo tenía dentro de la zona; si no, a la zona o, si no es
+    // enfocable, adonde estaba.
+    back.current = active && zone.current?.contains(active) ? active : focusable ? zone.current : active
     setPoint(next)
   }
   const close = (restore: boolean) => {
@@ -50,9 +57,11 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   }
   const latest = useRef(close)
   latest.current = close
-  // Mide el menú antes de pintarlo y lo coloca dentro de la ventana.
+  // Lo sube a la capa superior (encima de todo, sin recortes), lo mide antes de pintarlo y lo
+  // coloca dentro de la ventana.
   useLayoutEffect(() => {
     if (!point || !menu.current) return
+    raisePanel(menu.current)
     const view = document.documentElement
     setAt(
       menuPosition(
@@ -64,7 +73,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   }, [point])
   useEffect(() => {
     if (!open) return
-    menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+    menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
     const outside = (event: PointerEvent) => {
       if (!menu.current?.contains(event.target as Node)) latest.current(false)
     }
@@ -84,7 +93,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   return (
     <div
       ref={zone}
-      tabIndex={0}
+      tabIndex={focusable && !disabled ? 0 : undefined}
       role={label ? 'group' : undefined}
       aria-label={label}
       className={cx('k5-context-menu', className)}
@@ -115,6 +124,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
           role="menu"
           aria-label={label ?? m.actions}
           className="k5-menu__content k5-context-menu__content"
+          popover="manual"
           style={{ left: (at ?? point).x, top: (at ?? point).y }}
           onKeyDown={(event) => {
             event.stopPropagation()

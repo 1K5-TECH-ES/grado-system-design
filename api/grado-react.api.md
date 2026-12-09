@@ -2,7 +2,7 @@
 
 Generado por `npm run api`. Si cambia sin querer, alguien ha cambiado la API pública.
 
-Tipos exportados: AccordionItem, AccordionProps, ActionBarProps, AddressInputProps, AddressOption, AddressValue, AlertProps, AppLogoProps, AppSearchProps, AppShellProps, AvatarGroupProps, AvatarItem, AvatarProps, BadgeProps, BannerProps, BannerTone, BarChartProps, BatteryLevelProps, BatteryState, BreadcrumbItem, BreadcrumbsProps, ButtonProps, CalendarProps, CardDescriptionProps, CardProps, CardSectionProps, CardTitleProps, ChartPoint, ChartSeries, CheckboxProps, ChoiceOption, ComboboxProps, CommandGroup, CommandItem, CommandPaletteProps, ContainerProps, ContainerSize, ContextMenuProps, CopyButtonProps, DataColumn, DataTableProps, DatePickerProps, DateRangePickerProps, DateRangeValue, DescriptionItem, DescriptionLayout, DescriptionListItem, DescriptionListProps, DialogProps, DonutProps, DonutSegment, DonutSlice, DrawerProps, DropdownMenuProps, EmptyStateProps, EnergyFlowDirection, EnergyFlowProps, EnergyIconName, EnergyIconProps, EnergyNode, EnergyNodeName, EnergyNodeState, ErrorSummaryItem, ErrorSummaryProps, FieldCheck, FieldProps, FileUploadProps, FilterBarProps, FilterChipProps, FilterItem, FilterPart, GradoProviderProps, GridColumns, GridMinItemWidth, GridProps, HeadingLevel, HeadingProps, HeadingSize, HeatmapProps, IbanInputProps, IconButtonProps, IconButtonVariant, IconComponent, InputProps, KbdProps, KpiGroupProps, KpiProps, LineChartProps, LinkProps, LinkTone, LinkUnderline, MenuItem, MessageKey, Messages, MeterLevel, MeterLevelName, MeterProps, MeterVariant, MultiSelectProps, NavGroupProps, NavItemProps, NavProps, NavSectionProps, NifInputProps, NifKind, NumberInputProps, PageHeaderProps, PaginationProps, PasswordInputProps, PhoneCountry, PhoneCountryCode, PhoneInputProps, PopoverAlign, PopoverProps, PopoverSide, PriceChartProps, PriceSlot, ProgressProps, ProgressState, ProgressTone, RadioGroupProps, RowStatusTone, SearchInputProps, SegmentedControlProps, SelectProps, SeparatorOrientation, SeparatorProps, SkeletonProps, SliderMark, SliderProps, SmallSize, SortState, SpaceStep, SparklineProps, SparklineTone, SpinnerProps, StackAlign, StackDirection, StackJustify, StackProps, StatusProps, StatusTone, StepItem, StepperProps, SwitchProps, TabItem, TableProps, TabsProps, TagProps, TariffPeriod, TextareaProps, TextProps, TextSize, TextTone, TextWeight, TimelineItem, TimelineProps, TimePickerProps, ToastAction, ToasterProps, ToastFunction, ToastItem, ToastOptions, ToastPromiseMessages, ToastProps, ToggleGroupProps, ToggleOption, TooltipProps, UploadItem
+Tipos exportados: AccordionItem, AccordionProps, ActionBarProps, AddressInputProps, AddressOption, AddressValue, AlertDialogProps, AlertProps, AlertTone, AppLogoProps, AppSearchProps, AppShellProps, AvatarGroupProps, AvatarItem, AvatarProps, BadgeProps, BannerProps, BannerTone, BarChartProps, BatteryLevelProps, BatteryState, BreadcrumbItem, BreadcrumbsProps, ButtonProps, CalendarProps, CardDescriptionProps, CardProps, CardSectionProps, CardTitleProps, ChartPoint, ChartSeries, CheckboxProps, ChoiceOption, ComboboxProps, CommandGroup, CommandItem, CommandPaletteProps, ContainerProps, ContainerSize, ContextMenuProps, CopyButtonProps, DataColumn, DataTableProps, DatePickerProps, DateRangePickerProps, DateRangeValue, DescriptionItem, DescriptionLayout, DescriptionListItem, DescriptionListProps, DialogProps, DialogSize, DonutProps, DonutSegment, DonutSlice, DrawerProps, DropdownMenuProps, EmptyStateProps, EnergyFlowDirection, EnergyFlowProps, EnergyIconName, EnergyIconProps, EnergyNode, EnergyNodeName, EnergyNodeState, ErrorSummaryItem, ErrorSummaryProps, FieldCheck, FieldProps, FileUploadProps, FilterBarProps, FilterChipProps, FilterItem, FilterPart, GradoProviderProps, GridColumns, GridMinItemWidth, GridProps, HeadingLevel, HeadingProps, HeadingSize, HeatmapProps, IbanInputProps, IconButtonProps, IconButtonVariant, IconComponent, InputProps, KbdProps, KpiGroupProps, KpiProps, LineChartProps, LinkProps, LinkTone, LinkUnderline, MenuCheckboxItemProps, MenuGroupProps, MenuItemProps, MenuLabelProps, MenuProps, MenuRadioGroupProps, MenuRadioItemProps, MessageKey, Messages, MeterLevel, MeterLevelName, MeterProps, MeterVariant, MultiSelectProps, NavGroupProps, NavItemProps, NavProps, NavSectionProps, NifInputProps, NifKind, NumberInputProps, PageHeaderProps, PaginationProps, PasswordInputProps, PhoneCountry, PhoneCountryCode, PhoneInputProps, PopoverAlign, PopoverProps, PopoverSide, PriceChartProps, PriceSlot, ProgressProps, ProgressState, ProgressTone, RadioGroupProps, RowStatusTone, SearchInputProps, SegmentedControlProps, SelectProps, SeparatorOrientation, SeparatorProps, SkeletonProps, SliderMark, SliderProps, SmallSize, SortState, SpaceStep, SparklineProps, SparklineTone, SpinnerProps, StackAlign, StackDirection, StackJustify, StackProps, StatusProps, StatusTone, StepItem, StepperProps, SwitchProps, TabItem, TableProps, TabsProps, TagProps, TariffPeriod, TextareaProps, TextProps, TextSize, TextTone, TextWeight, TimelineItem, TimelineProps, TimePickerProps, ToastAction, ToasterProps, ToastFunction, ToastItem, ToastOptions, ToastPromiseMessages, ToastProps, ToggleGroupProps, ToggleOption, TooltipProps, UploadItem
 
 ## Accordion
 
@@ -75,18 +75,28 @@ ref: HTMLDivElement
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
+  cancelLabel?: string
   children?: ReactNode
   closeLabel?: string
   closeOnEscape?: boolean
   closeOnOutside?: boolean
+  confirmDisabled?: boolean
+  confirmLabel?: string
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
+  loading?: boolean
+  onConfirm?: (() => unknown)
   onOpenChange?: ((open: boolean) => void)
   open?: boolean
+  size?: DialogSize
   title: ReactNode
+  tone?: AlertTone
 ```
 
 ## AppLogo
@@ -409,6 +419,7 @@ ref: HTMLDivElement
   children?: ReactNode
   className?: string
   disabled?: boolean
+  focusable?: boolean
   items: MenuItem[]
   label?: string
   onAction?: ((id: string) => void)
@@ -468,6 +479,7 @@ ref: HTMLDivElement
   selectedKeys?: string[]
   sort?: SortState | null
   totalRows?: number
+  wrapHeader?: boolean
 ```
 
 ## DatePicker
@@ -518,17 +530,21 @@ ref: HTMLDListElement · admite además los atributos HTML de ese elemento
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
   children?: ReactNode
   closeLabel?: string
   closeOnEscape?: boolean
   closeOnOutside?: boolean
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
   onOpenChange?: ((open: boolean) => void)
   open?: boolean
+  size?: DialogSize
   title: ReactNode
 ```
 
@@ -563,19 +579,23 @@ ref: HTMLDivElement
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
   children?: ReactNode
   closeLabel?: string
   closeOnEscape?: boolean
   closeOnOutside?: boolean
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
   modal?: boolean
   onOpenChange?: ((open: boolean) => void)
   open?: boolean
   side?: "left" | "right"
+  size?: DialogSize
   title: ReactNode
 ```
 
@@ -944,6 +964,106 @@ ref: HTMLAnchorElement
   underline?: LinkUnderline
 ```
 
+## Menu
+
+ref: HTMLDivElement
+
+```ts
+  align?: "start" | "end"
+  children?: ReactNode
+  className?: string
+  contentClassName?: string
+  defaultOpen?: boolean
+  disabled?: boolean
+  label: string
+  onOpenChange?: ((open: boolean) => void)
+  open?: boolean
+  side?: "bottom" | "top"
+  trigger?: ReactElement<unknown, string | React.JSXElementConstructor<any>>
+```
+
+## MenuCheckboxItem
+
+ref: HTMLButtonElement
+
+```ts
+  checked: boolean
+  children?: ReactNode
+  className?: string
+  disabled?: boolean
+  icon?: IconComponent
+  keepOpen?: boolean
+  onCheckedChange?: ((checked: boolean) => void)
+```
+
+## MenuGroup
+
+ref: HTMLDivElement
+
+```ts
+  children?: ReactNode
+  className?: string
+  label?: string
+```
+
+## MenuItem
+
+ref: HTMLButtonElement
+
+```ts
+  children?: ReactNode
+  className?: string
+  danger?: boolean
+  disabled?: boolean
+  icon?: IconComponent
+  keepOpen?: boolean
+  onSelect?: (() => void)
+  shortcut?: string[]
+```
+
+## MenuLabel
+
+ref: HTMLDivElement
+
+```ts
+  children?: ReactNode
+  className?: string
+  id?: string
+```
+
+## MenuRadioGroup
+
+ref: HTMLDivElement
+
+```ts
+  children?: ReactNode
+  className?: string
+  label?: string
+  onValueChange?: ((value: string) => void)
+  value?: string
+```
+
+## MenuRadioItem
+
+ref: HTMLButtonElement
+
+```ts
+  children?: ReactNode
+  className?: string
+  disabled?: boolean
+  icon?: IconComponent
+  keepOpen?: boolean
+  value: string
+```
+
+## MenuSeparator
+
+ref: HTMLDivElement
+
+```ts
+  className?: string
+```
+
 ## MESSAGES
 
 ```ts
@@ -1159,6 +1279,7 @@ ref: HTMLDivElement
   align?: PopoverAlign
   children?: ReactNode
   className?: string
+  contentClassName?: string
   defaultOpen?: boolean
   id?: string
   label?: string
@@ -1302,19 +1423,23 @@ ref: HTMLDivElement · admite además los atributos HTML de ese elemento
 ref: HTMLDialogElement · admite además los atributos HTML de ese elemento
 
 ```ts
+  asForm?: boolean
   children?: ReactNode
   closeLabel?: string
   closeOnEscape?: boolean
   closeOnOutside?: boolean
   defaultOpen?: boolean
   description?: ReactNode
+  dirty?: boolean
   footer?: ReactNode
   fullscreen?: boolean
   header?: boolean
+  keepMounted?: boolean
   modal?: boolean
   onOpenChange?: ((open: boolean) => void)
   open?: boolean
   side?: "left" | "right"
+  size?: DialogSize
   title: ReactNode
 ```
 
@@ -1444,6 +1569,7 @@ ref: HTMLTableElement · admite además los atributos HTML de ese elemento
   caption?: ReactNode
   compact?: boolean
   plain?: boolean
+  wrapHeader?: boolean
 ```
 
 ## Tabs
@@ -1455,6 +1581,7 @@ ref: HTMLDivElement
   defaultValue?: string
   items: TabItem[]
   label: string
+  lazy?: boolean
   onValueChange?: ((value: string) => void)
   value?: string
   variant?: "line" | "view" | "pill"

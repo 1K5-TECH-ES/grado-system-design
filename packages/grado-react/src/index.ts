@@ -52,7 +52,6 @@ export * from './Patterns.js'
 export * from './DataTable.js'
 export type {
   ChoiceOption,
-  MenuItem,
   StatusTone,
   UploadItem,
   DateRangeValue,

@@ -5,7 +5,7 @@ import { nextIndex, type AddressOption } from '@1k5-tech-es/grado/patterns'
 import { Input, useField } from './Field.js'
 import { pathIcon } from './PathIcon.js'
 import { useGrado } from './Locale.js'
-import { autoId, booleanOptional, model } from './helpers.js'
+import { autoId, booleanOptional, model, useFloating } from './helpers.js'
 
 /**
  * Dirección con autocompletado asíncrono, sin proveedor incluido: pasa tu función suggest.
@@ -146,6 +146,15 @@ export const AddressInput = defineComponent({
         active.value = next ?? -1
       }
     }
+    // La lista va en la capa superior, bajo el campo y con su ancho: no la recorta ningún
+    // contenedor. Si no cabe debajo, se abre encima.
+    const list = ref<HTMLElement>()
+    const { panelProps } = useFloating(
+      () => open.value,
+      () => list.value?.parentElement,
+      list,
+      () => ({ matchWidth: true }),
+    )
     return () => {
       const m = t.value.messages
       const id = inputId.value,
@@ -192,7 +201,15 @@ export const AddressInput = defineComponent({
           open.value
             ? h(
                 'ul',
-                { class: 'k5-combobox__list', id: listId, role: 'listbox', 'aria-label': props.label ?? m.addressOptions, tabindex: -1 },
+                {
+                  ref: list,
+                  ...panelProps.value,
+                  class: 'k5-combobox__list',
+                  id: listId,
+                  role: 'listbox',
+                  'aria-label': props.label ?? m.addressOptions,
+                  tabindex: -1,
+                },
                 status.value
                   ? [h('li', { role: 'presentation', class: 'k5-combobox__empty' }, status.value)]
                   : options.value.map((option, index) =>

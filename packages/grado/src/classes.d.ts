@@ -26,7 +26,8 @@ export type SelectVariant = 'default' | 'property'
 export declare function controlClass(kind?: ControlKind, options?: { size?: Size; variant?: SelectVariant }): string
 export declare function inputWrapClass(options?: { size?: Size }): string
 export declare function cardClass(options?: { variant?: CardVariant }): string
-export declare function tableClass(options?: { compact?: boolean }): string
+/** wrapHeader (0.11): las cabeceras se parten en varias líneas. */
+export declare function tableClass(options?: { compact?: boolean; wrapHeader?: boolean }): string
 export declare function tableWrapClass(options?: { plain?: boolean }): string
 export declare function spinnerClass(options?: { size?: Size }): string
 export declare function emptyClass(options?: { compact?: boolean }): string

@@ -1,5 +1,6 @@
 // Codemod de Grado: lo que se puede cambiar sin decidir nada se cambia; lo que pide una decisión
 // se avisa con archivo y línea. Sin dependencias. Lo usa bin/grado.mjs («npx @1k5-tech-es/grado migrate»).
+import { gradoImports, readTag } from './usage.js'
 
 const PACKAGE = /^@1k5(?:-tech-es)?\/(grado(?:-react|-vue)?)$/
 const SCOPE = /@1k5\/(grado(?:-react|-vue)?)(?![\w-])/g
@@ -20,6 +21,8 @@ const THEME_ATTR = /data-k5-theme|dataset\.k5Theme/g
 const BRAND_HEADER = /(?<![\w-])brand-?header(?![\w-])/gi
 // 0.10 «Calma»: fonts.css solo trae Inter con eje óptico; los archivos de antes ya no existen.
 const FONT_FILES = /(?:inter-latin(?:-ext)?-wght-normal|newsreader-latin(?:-ext)?-wght-normal)\.woff2/g
+// 0.11: Dialog, AlertDialog y Drawer (y su alias Sheet) montan el contenido solo mientras están abiertos.
+const MODALS = ['Dialog', 'AlertDialog', 'Drawer', 'Sheet']
 
 export const RULES = {
   scope: '@1k5/… → @1k5-tech-es/…',
@@ -45,6 +48,8 @@ export const WARNINGS = {
   brandHeader: 'AppShell ya no tiene brandHeader (0.10): la cabecera berenjena se retiró. Quita la prop.',
   fontFiles:
     'Este archivo apunta a una fuente que ya no viene en el paquete (0.10): Newsreader se retiró e Inter pasa a inter-latin-opsz-normal.woff2 e inter-latin-ext-opsz-normal.woff2. Importa fonts.css o copia los archivos nuevos.',
+  dialogMount:
+    'Desde 0.11, este Dialog (o AlertDialog, Drawer) monta su contenido solo mientras está abierto: al cerrarlo, lo de dentro pierde su estado (un formulario a medias, una pestaña elegida) y vuelve a empezar al abrir. Si tiene que conservarlo, añade keepMounted (Vue: keep-mounted). Si aquí lo montabas a mano con {open && …} o v-if para no cargarlo cerrado, ya puedes quitarlo.',
   messagesEn:
     "Grado 1.0 solo traerá los textos en español. Importa los ingleses y pásalos: import en from '@1k5-tech-es/grado/messages/en' y messages={en} (Vue: messages: en).",
 }
@@ -123,6 +128,7 @@ export function migrateSource(text, { path = '', from = '0.1' } = {}) {
       for (const match of next.matchAll(pattern)) warnings.push({ rule, line: lineOf(next, match.index) })
     }
   }
+  if (olderThan(from, '0.11') && !css) for (const line of modalTags(next, path)) warnings.push({ rule: 'dialogMount', line })
   // Avisos que valen desde cualquier versión: lo que se retira en 1.0 y no se cambia solo.
   TEXT_2XS.lastIndex = 0
   for (const match of next.matchAll(TEXT_2XS)) warnings.push({ rule: 'text2xs', line: lineOf(next, match.index) })
@@ -133,6 +139,33 @@ export function migrateSource(text, { path = '', from = '0.1' } = {}) {
     if (!/messages/.test(next.split('\n')[line - 1])) warnings.push({ rule: match[1] === 'de' ? 'messagesDe' : 'messagesEn', line })
   }
   return { text: next, changes, warnings }
+}
+
+/**
+ * Líneas de las etiquetas de Dialog, AlertDialog, Drawer y Sheet importados de grado-react o
+ * grado-vue que no llevan ya keepMounted. Solo los de Grado: un <Dialog> de otra librería o el
+ * <dialog> de HTML no cuentan.
+ */
+function modalTags(text, path) {
+  const { named, namespaces } = gradoImports(text)
+  const escape = (name) => name.replace(/[$]/g, '\\$&')
+  const tags = []
+  for (const [local, exported] of Object.entries(named)) {
+    if (!MODALS.includes(exported)) continue
+    tags.push(escape(local))
+    // En plantillas de Vue, también <alert-dialog>; <dialog> a secas es HTML.
+    const kebab = local.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+    if (/\.vue$/.test(path) && kebab.includes('-')) tags.push(kebab)
+  }
+  for (const ns of namespaces) tags.push(`${escape(ns)}\\.(?:${MODALS.join('|')})`)
+  if (!tags.length) return []
+  const lines = []
+  for (const match of text.matchAll(new RegExp(`<(?:${tags.join('|')})(?=[\\s/>])`, 'g'))) {
+    const { attrs } = readTag(text, match.index)
+    if (attrs.some(({ name }) => /^(?::|v-bind:)?keep-?mounted$/i.test(name))) continue
+    lines.push(lineOf(text, match.index))
+  }
+  return lines
 }
 
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']

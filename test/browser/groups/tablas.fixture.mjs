@@ -26,8 +26,22 @@ function server({ page, sort }) {
   return sorted.slice((page - 1) * 10, page * 10)
 }
 
-export function render({ C, section, set, state, isVue }) {
+// Cabeceras largas (0.11): la misma tabla en una caja de 420 px, sin y con wrapHeader.
+const longColumns = [
+  { key: 'cliente', header: 'Instalación' },
+  { key: 'kwp', header: 'Potencia contratada (kW)', numeric: true, sortable: true },
+  { key: 'provincia', header: 'Provincia de la instalación' },
+]
+
+export function render({ C, make, section, set, state, isVue }) {
   return [
+    section(
+      'cabeceras',
+      make('div', { style: { width: '420px' } }, [
+        C('DataTable', { rows: all.slice(0, 3), columns: longColumns, rowKey: 'id', caption: 'Sin partir', key: 'a' }),
+        C('DataTable', { rows: all.slice(0, 3), columns: longColumns, rowKey: 'id', caption: 'Partidas', wrapHeader: true, key: 'b' }),
+      ]),
+    ),
     section(
       'tablas',
       C('DataTable', {

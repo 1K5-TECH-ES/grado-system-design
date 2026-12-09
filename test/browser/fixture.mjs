@@ -28,6 +28,17 @@ const initial = () => ({
   alert: false,
   drawer: false,
   preview: null,
+  note: false,
+  kept: false,
+  confirm: false,
+  deleted: 0,
+  editing: false,
+  wide: false,
+  visit: false,
+  visitSaved: '',
+  wideDrawer: false,
+  editingDirty: false,
+  editingSaved: 0,
   checked: false,
   choice: 'a',
   client: '',
@@ -74,7 +85,8 @@ function renderUI(framework, state, update) {
           mapped[to] = mapped[from]
           delete mapped[from]
         }
-      if ('value' in mapped) {
+      // MenuRadioItem lleva value también en Vue: es su valor, no un v-model.
+      if ('value' in mapped && name !== 'MenuRadioItem') {
         mapped.modelValue = mapped.value
         delete mapped.value
       }
@@ -95,6 +107,7 @@ function renderUI(framework, state, update) {
         action: 'action',
         search: 'search',
         brand: 'brand',
+        trigger: 'trigger',
       }))
         if (mapped[prop] != null && typeof mapped[prop] === 'object') {
           const content = mapped[prop]
@@ -218,6 +231,73 @@ function renderUI(framework, state, update) {
         'Confirma la acción',
       ),
     ),
+    // AlertDialog con acciones (0.11): «Cancelar» y la acción. onConfirm devuelve una promesa que la
+    // prueba cumple o rechaza desde fuera (window.k5Confirm): mientras, el diálogo espera.
+    section(
+      'confirm',
+      button('Eliminar oferta', () => update({ confirm: true })),
+      C('AlertDialog', {
+        title: '¿Eliminar esta oferta?',
+        description: 'Se borran también sus documentos.',
+        confirmLabel: 'Eliminar oferta',
+        open: state.confirm,
+        onOpenChange: set('confirm'),
+        onConfirm: () =>
+          new Promise((resolve, reject) => {
+            window.k5Confirm = { resolve, reject }
+          }).then(() => update({ deleted: state.deleted + 1 })),
+      }),
+      make('output', null, String(state.deleted)),
+    ),
+    // dirty (0.11): con cambios sin guardar, cerrar desde el diálogo pregunta; guardar desde la app no.
+    section(
+      'dirty',
+      button('Editar cliente', () => update({ editing: true, editingDirty: false })),
+      C(
+        'Dialog',
+        {
+          title: 'Editar cliente',
+          open: state.editing,
+          onOpenChange: set('editing'),
+          dirty: state.editingDirty,
+          footer: button('Guardar', () => update({ editing: false, editingSaved: state.editingSaved + 1 })),
+        },
+        make('label', null, ['Nombre ', make('input', { defaultValue: 'Lucía', onInput: () => update({ editingDirty: true }) })]),
+      ),
+      make('output', null, String(state.editingSaved)),
+    ),
+    // size (0.11): un Dialog lg y un Drawer xl.
+    section(
+      'sizes',
+      button('Abrir diálogo ancho', () => update({ wide: true })),
+      button('Abrir panel ancho', () => update({ wideDrawer: true })),
+      C(
+        'Dialog',
+        { title: 'Comparar ofertas', size: 'lg', open: state.wide, onOpenChange: set('wide') },
+        // data-autofocus elige el foco inicial (dialog-5), aunque no sea el primer control.
+        make('button', { type: 'button' }, 'Primera oferta'),
+        make('button', { type: 'button', 'data-autofocus': true }, 'Oferta recomendada'),
+      ),
+      C('Drawer', { title: 'Vista previa del correo', size: 'xl', open: state.wideDrawer, onOpenChange: set('wideDrawer') }, 'Correo'),
+    ),
+    // asForm (0.11): cuerpo y pie en un mismo <form>; el botón del pie envía sin form="id".
+    section(
+      'form-dialog',
+      button('Nueva visita', () => update({ visit: true })),
+      C(
+        'Dialog',
+        {
+          title: 'Nueva visita',
+          asForm: true,
+          open: state.visit,
+          onOpenChange: set('visit'),
+          onSubmit: (event) => update({ visit: false, visitSaved: String(new FormData(event.target).get('cliente')) }),
+          footer: make('button', { type: 'submit' }, 'Guardar visita'),
+        },
+        make('label', null, ['Cliente ', make('input', { name: 'cliente', required: true })]),
+      ),
+      make('output', null, state.visitSaved),
+    ),
     section(
       'editor',
       button('Abrir editor', () => update({ editor: true })),
@@ -252,10 +332,42 @@ function renderUI(framework, state, update) {
           open: state.preview != null,
           onOpenChange: (open) => !open && update({ preview: null }),
         },
-        'Detalle de la fila',
+        // Un control en el cuerpo: con el foco aquí, al cerrar el foco tiene que volver a la fila (0.11).
+        make('p', null, ['Detalle de la fila ', button('Abrir ficha', () => {})]),
+      ),
+    ),
+    // dialog-2 (0.11): el cuerpo se monta al abrir y se desmonta al cerrar; con keepMounted se queda.
+    section(
+      'dialog-mount',
+      button('Abrir nota', () => update({ note: true })),
+      button('Abrir nota conservada', () => update({ kept: true })),
+      C(
+        'Dialog',
+        { title: 'Nota', open: state.note, onOpenChange: set('note') },
+        make('label', null, ['Texto ', make('input')]),
+        // Cierre nativo (dialog-6): un <form method="dialog"> cierra el <dialog> sin pasar por Grado.
+        make('form', { method: 'dialog' }, [make('button', null, 'Cerrar sin Grado')]),
+      ),
+      C(
+        'Dialog',
+        { title: 'Nota conservada', keepMounted: true, open: state.kept, onOpenChange: set('kept') },
+        make('label', null, ['Texto ', make('input')]),
       ),
     ),
     section('tabs', C('Tabs', { items, label: 'Ficha', value: state.tab, onValueChange: set('tab') })),
+    // count y lazy (0.11): contador en la pestaña y paneles que se montan al abrirlos y se quedan.
+    section(
+      'tabs-lazy',
+      C('Tabs', {
+        label: 'Solicitudes',
+        lazy: true,
+        items: [
+          { value: 'abiertas', label: 'Abiertas', count: 12, content: make('label', null, ['Nota ', make('input')]) },
+          { value: 'pendientes', label: 'Pendientes', count: 4, content: make('p', { id: 'tabs-lazy-pending' }, 'Lista de pendientes') },
+          { value: 'cerradas', label: 'Cerradas', count: 0, content: 'Ninguna' },
+        ],
+      }),
+    ),
     section(
       'checkbox',
       C('Checkbox', { label: 'Aceptar', checked: state.checked, onCheckedChange: set('checked') }),

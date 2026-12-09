@@ -227,3 +227,47 @@ test('0.10: avisa de los archivos de fuente que ya no vienen en el paquete', () 
     { rule: 'fontFiles', line: 2 },
   ])
 })
+
+test('0.11: avisa de cada Dialog, AlertDialog y Drawer de Grado sin keepMounted, con su línea', () => {
+  const react = [
+    "import { Dialog, AlertDialog as Confirm, Drawer } from '@1k5-tech-es/grado-react'",
+    "import * as G from '@1k5-tech-es/grado-react'",
+    '<Dialog title="Editar" open={open}>',
+    '  {open && <Formulario />}',
+    '</Dialog>',
+    '<Confirm title="¿Borrar?" />',
+    '<Drawer title="Ficha" keepMounted>',
+    '<G.Sheet title="Vista" />',
+    '<dialog open>Nativo</dialog>',
+  ].join('\n')
+  const { text, changes, warnings } = migrateSource(react, { path: 'src/ficha.tsx', from: '0.10' })
+  assert.equal(text, react)
+  assert.deepEqual(changes, {})
+  assert.deepEqual(warnings, [
+    { rule: 'dialogMount', line: 3 },
+    { rule: 'dialogMount', line: 6 },
+    { rule: 'dialogMount', line: 8 },
+  ])
+  // Vue: también <alert-dialog>, y keep-mounted o :keep-mounted ya decididos.
+  const vue = [
+    '<template>',
+    '  <AlertDialog v-model:open="confirm" title="¿Borrar?" />',
+    '  <alert-dialog title="Otra" />',
+    '  <Dialog :keep-mounted="true" title="Editar" />',
+    '  <Drawer keep-mounted title="Ficha" />',
+    '</template>',
+    '<script setup>',
+    "import { AlertDialog, Dialog, Drawer } from '@1k5-tech-es/grado-vue'",
+    '</script>',
+  ].join('\n')
+  assert.deepEqual(migrateSource(vue, { path: 'src/Ficha.vue', from: '0.7' }).warnings, [
+    { rule: 'dialogMount', line: 2 },
+    { rule: 'dialogMount', line: 3 },
+  ])
+  // Un Dialog que no es de Grado no avisa; y desde 0.11 ya no hay nada que avisar.
+  assert.deepEqual(
+    migrateSource("import { Dialog } from '@radix-ui/react-dialog'\n<Dialog />", { path: 'a.tsx', from: '0.10' }).warnings,
+    [],
+  )
+  assert.deepEqual(migrateSource(react, { path: 'src/ficha.tsx', from: '0.11' }).warnings, [])
+})

@@ -2,6 +2,139 @@
 
 Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-tech-es/grado-vue` y, desde 0.6.0, `@1k5-tech-es/grado-elements`. Los paquetes comparten número de versión.
 
+## 0.11.0 · sin publicar
+
+0.11 es la primera fase del plan hacia la 1.0: arreglar lo que piden las apps sin tocar el aspecto. «Jornada» se queda como está.
+
+### Al actualizar desde 0.10
+
+- **Rompe: `Dialog`, `AlertDialog` y `Drawer` montan el cuerpo y el pie solo mientras están abiertos** (dialog-2). Al cerrarlos, lo de dentro se desmonta y pierde su estado: un formulario a medias, una pestaña elegida, lo que se cargó al montarse. Al abrir, empieza de cero. El HTML cerrado, también el que se genera en el servidor, ya no lleva `k5-dialog__body` ni `k5-dialog__footer`; la cabecera con el título sí.
+  - Si algo tiene que conservar su estado entre aperturas, añade `keepMounted` (Vue: `keep-mounted`).
+  - Si montabas el contenido a mano con `{open && …}` o `v-if="open"` para no cargarlo con el diálogo cerrado, ya puedes quitarlo.
+  - `npx @1k5-tech-es/grado migrate` avisa de cada `Dialog`, `AlertDialog`, `Drawer` y `Sheet` de Grado que no lleve `keepMounted`, con su archivo y su línea. No cambia nada solo: decidir si algo tiene que conservar su estado es cosa de la app.
+  - `k5-dialog` no cambia: su contenido es HTML de la página y se queda, como con `keepMounted`.
+
+- **Capa flotante:** no hay nada que cambiar. Si tu CSS colocaba a mano un panel (`top`, `bottom`, `margin` o `z-index` en `.k5-popover__content`, `.k5-menu__content`, `.k5-combobox__list` o `.k5-tooltip__content`), ya no hace falta y deja de tener efecto: ahora coloca el panel el componente. Si sacabas un `Popover` de una tarjeta con `overflow: hidden` para que no se recortara, ya puedes dejarlo dentro.
+- **Menu:** no hay nada que cambiar. `DropdownMenu` mantiene su API y su HTML, y `MenuItem` sigue sirviendo como tipo de sus `items`. Si tu app tiene un menú propio hecho con las clases `k5-menu__…` (como `AppMenu` en NeuroHelp), puedes cambiarlo por `Menu`:
+  - `AppMenu` pasa a `Menu`, y `content-class` a `contentClass`.
+  - `AppMenuItem` pasa a `MenuItem`, con el mismo `@select`.
+  - `AppMenuLabel` pasa a `MenuGroup` con `label`, para que el título se anuncie, o a `MenuLabel`.
+  - Las `AppMenuRadioItem` con `:checked` pasan a un `MenuRadioGroup` con `v-model` y una `MenuRadioItem` con `value` cada una.
+  - `AppMenuSeparator` pasa a `MenuSeparator`.
+  - `AppMenuSegmented` no tiene equivalente.
+- **AlertDialog:** no hay nada que cambiar. Si pintabas el pie a mano o tenías un `ConfirmDialog` propio (NeuroHelp, 31 usos), puedes pasar a las acciones de `AlertDialog`:
+  - `confirm-label`, `cancel-label`, `loading`, `confirm-disabled`, `v-model:open` y `@confirm` se llaman igual.
+  - `:destructive="false"` pasa a `tone="primary"`. Con `destructive`, que era lo de serie, no hay que poner nada: `danger` es el tono por defecto.
+  - `keep-open` desaparece: si la acción espera al servidor, devuelve su promesa desde `@confirm` y el diálogo se cierra al acabar.
+  - El botón de cancelar pasa de `ghost` a `secondary`, y al abrir el foco va a «Cancelar».
+- **Cambios sin guardar:** no hay nada que cambiar. Si tu app pregunta a mano antes de cerrar un diálogo con cambios (`AppDialog` en NeuroHelp, que ya usa `dirty` con el mismo sentido), pasa `dirty` a `Dialog` o `Drawer` y quita la pregunta propia y sus textos.
+- **Anchos de diálogo:** no hay nada que cambiar. Si fijabas el ancho con clases, pasa a `size`:
+  - El `size` de `AppDialog` en NeuroHelp tiene la misma escala: `size` de Grado, tal cual.
+  - En `SettingsSheet`, el ancho de siempre (32 rem) es `size="md"`, `wide` es `lg` y `extraWide` es `xl`.
+  - Si una clase como `max-w-2xl` no hacía nada (manda `width`), ahora `size="lg"` sí lo consigue.
+- **Formularios en diálogos:** no hay nada que cambiar. Si enlazabas el botón del pie con `form="id"` (34 veces en NeuroHelp) o reenviabas desde un segundo `<form>` (`SettingsSheet`), pasa `asForm` al diálogo, quita el `<form>` del cuerpo y deja el botón con `type="submit"`. El `onSubmit` (Vue: `@submit`) va en el diálogo; `event.target` es el formulario, y Grado ya evita que la página se recargue.
+- **Foco al abrir un diálogo:** ahora va al primer campo del cuerpo (antes, al aspa). Es un arreglo de accesibilidad y no rompe, pero si una prueba de tu app esperaba el foco en el aspa, cámbiala. Si querías otro elemento con `autoFocus` en React, que nunca funcionó dentro del diálogo, ponle `data-autofocus`.
+- **`Popover`:** el `content-class` de `AppPopover` en NeuroHelp pasa a `contentClass` (React: `contentClassName`).
+- **Pestañas:** no hay nada que cambiar. Si pintabas el número junto al nombre con tus clases (`InboxSectionTabs` en NeuroHelp), pásalo en `count` y quita las clases.
+- **Escape en un menú abierto** (`DropdownMenu`, `Menu`) ya no llega a lo que hay debajo: dentro de un `Dialog` o un `Drawer`, cierra solo el menú.
+
+### Menu por partes
+
+`Menu` es nuevo. Es un menú de acciones con el disparador que quieras (en React `trigger`, en Vue el slot `#trigger`) y hecho de partes. Lo que NeuroHelp hacía con su propio `AppMenu` (40 menús) ya está en Grado:
+
+- `MenuItem`: una acción, con `icon`, `danger`, `disabled`, `shortcut` y `keepOpen`. En React, `onSelect`; en Vue, `@select`.
+- `MenuCheckboxItem`: una casilla (`menuitemcheckbox`). En React, `checked` y `onCheckedChange`; en Vue, `v-model`.
+- `MenuRadioGroup` y `MenuRadioItem`: opciones de las que solo una está marcada (`menuitemradio`). En React, `value` y `onValueChange`; en Vue, `v-model`.
+- `MenuGroup`: opciones con un título (`label`) que se ve y que un lector de pantalla anuncia al entrar en el grupo. `MenuLabel` es un título suelto, solo visual. `MenuSeparator` es la línea entre grupos.
+- `Menu` tiene además `open`, que en React se controla con `onOpenChange` y en Vue con `v-model:open`, y `defaultOpen`, `align`, `side`, `disabled` y `contentClassName`, que en Vue se llama `contentClass`.
+- Sigue el patrón Menu Button de la APG:
+  - Flecha abajo o arriba sobre el disparador abre el menú en la primera o en la última opción.
+  - Las flechas, Inicio, Fin y la inicial mueven el foco y saltan las opciones desactivadas.
+  - Enter elige y cierra. En una casilla o una opción única, Espacio la marca sin cerrar el menú.
+  - Escape cierra y devuelve el foco al disparador. Tab sale y lo cierra.
+- Sale en la capa superior, como el resto de paneles.
+- `DropdownMenu` es ahora un atajo de `Menu` para una lista de `items`, con la misma API y el mismo HTML.
+- Clases nuevas, solo con tokens: `k5-menu__label`, `k5-menu__indicator` y `k5-menu__dot`. El punto de la opción única se dibuja con el borde para que no desaparezca en alto contraste.
+- Pruebas:
+  - Paridad de HTML entre React y Vue con todas las partes.
+  - En el navegador, en React y en Vue: teclado, casilla, opciones únicas, `keepOpen`, puntero y foco.
+  - axe con el menú abierto, en claro y en oscuro.
+  - En la pasada de axe con el menú abierto no se aplica `scrollable-region-focusable`. Las opciones de un menú van fuera del orden de Tab a propósito y se llega a ellas con las flechas. En su lugar, la prueba comprueba que Fin lleva a la última opción y que el panel la muestra.
+
+### Dialog, AlertDialog y Drawer
+
+- Montan el cuerpo y el pie al abrir y los desmontan al cerrar (dialog-2). Lo pesado (un editor de planos, un formulario que pide datos al abrirse) ya no se carga con el diálogo cerrado. Es lo que las apps hacían a mano: Memorias con su editor de cubierta y NeuroHelp con `AppDialog` y `ConfirmDialog`.
+- Prop nueva `keepMounted` (Vue: `keep-mounted`), por defecto `false`, para que el cuerpo y el pie se queden montados con el diálogo cerrado y conserven su estado.
+- Prop nueva `dirty` (dialog-3): hay cambios sin guardar. Cerrar desde el propio diálogo (Escape, el aspa o el fondo) abre encima la pregunta «¿Descartar los cambios?», un `AlertDialog` con las acciones de 0.11. «Seguir editando» devuelve el foco adonde estaba, con lo escrito intacto; «Descartar» cierra los dos. Cerrar desde la app (`open` a `false`, el botón «Guardar») no pregunta, y si la app cierra el diálogo mientras pregunta, la pregunta se va con él. Cuatro textos nuevos en español, alemán e inglés: `discardTitle`, `discardDescription`, `keepEditing` y `discard`. La pregunta va dentro del `<dialog>` y el de fuera no atiende el Escape que viene de ella: Escape sobre la pregunta nunca pregunta dos veces.
+- Prop nueva `size` (dialog-4): `sm`, `md`, `lg` y `xl`. En `Dialog`, 28, 32, 42 y 58 rem. En `Drawer`, los mismos nombres con anchos de panel: 26,25, 32, 42 y 56 rem. Siempre caben en la ventana. Sin `size` no se añade clase y el ancho es el de antes (`md` en `Dialog`, `sm` en `Drawer`); `fullscreen` gana si se piden los dos. Clases nuevas `k5-dialog--sm`, `--md`, `--lg` y `--xl`. Para un ancho a medida, `width` con `className`.
+- Prop nueva `asForm` (dialog-9; Vue: `as-form`): el cuerpo y el pie van en un mismo `<form class="k5-dialog__form">` con `display: contents`, así que la maquetación no cambia. Un `Button type="submit"` del pie envía sin `form="id"`, Intro en un campo también, y la validación del navegador (`required`, `pattern`…) frena el envío. El evento `submit` sube al `<dialog>`, donde lo recoge `onSubmit` (Vue: `@submit`) como hasta ahora, con `event.target` como formulario. Grado cancela el envío nativo: en una aplicación de una sola página, un formulario de diálogo nunca debe recargarla.
+- Arreglo: sin pie, el cuerpo perdía su margen de abajo mientras estaba abierta la pregunta de `dirty`, que va detrás, y el diálogo saltaba. La regla pasa de `:last-child` a `:last-of-type`.
+- El contenido se desmonta justo después de cerrar, no en el mismo pintado. Así, con el foco dentro, el foco vuelve adonde estaba, también en un `Drawer` sin velo (`modal={false}`), donde vuelve a la fila de la lista.
+- Pruebas:
+  - Paridad del HTML de React y Vue cerrado, abierto y con `keepMounted`, en los tres componentes.
+  - En el navegador, en React y en Vue: lo escrito se pierde al cerrar y se conserva con `keepMounted`; el foco vuelve a la fila desde el cuerpo de un `Drawer` sin velo. Esta última prueba falla si el contenido se desmonta en el mismo pintado.
+  - Con `dirty`, en el navegador, en React y en Vue: sin cambios cierra sin preguntar; con cambios preguntan Escape, el fondo y el aspa; «Seguir editando» devuelve el foco al campo; Escape sobre la pregunta solo la cierra a ella; «Descartar» cierra los dos y lo descartado no vuelve; «Guardar» desde la app no pregunta.
+  - `size`: paridad de HTML en los tres componentes y los cuatro anchos; en el navegador, un `Dialog` `lg` mide 672 px y un `Drawer` `xl`, 896 px.
+  - `asForm`: paridad de HTML; en el navegador, en React y en Vue, el envío vacío lo frena la validación, Intro envía, la app lee el formulario y la página no se recarga.
+  - `migrate`: avisa solo de los diálogos de Grado sin `keepMounted`, también en plantillas de Vue (`<alert-dialog>`), y no del `<dialog>` de HTML ni del de otra librería.
+
+### AlertDialog con acciones
+
+- `confirmLabel` (alert-dialog-1). Con él, `AlertDialog` pinta su pie: «Cancelar» en `secondary` primero y la acción después. Al abrir, el foco va a «Cancelar», la opción menos destructiva, como pide la APG. Sin `confirmLabel`, el pie sigue siendo libre (`footer`).
+- `onConfirm` (Vue: `@confirm`). Al confirmar, el diálogo se cierra. Si devuelve una promesa, espera: spinner en la acción, `aria-busy` en el diálogo, y ni «Cancelar», ni el aspa, ni Escape cierran. Se cierra cuando la promesa se cumple. Si falla, se queda abierto para reintentar y el error sigue su camino (no se traga). En Vue, `onConfirm` es una prop y no un evento para poder esperar a la promesa; en la plantilla se escribe igual, `@confirm`.
+- `tone` (alert-dialog-2): `danger` (por defecto con `confirmLabel`: icono de círculo con exclamación y botón `destructive`), `warning` (triángulo y botón `primary`) y `primary` (sin icono). El icono va encima del título, en un círculo con el tinte del tono y solo con tokens (`k5-dialog__icon`). Cada tono tiene su forma: no depende solo del color. Sin `tone` ni `confirmLabel`, nada cambia.
+- `loading` para la espera que lleva la app, `confirmDisabled` y `cancelLabel` (por defecto «Cancelar», texto nuevo `cancel` en español, alemán e inglés).
+- En Vue, `Dialog`, `AlertDialog` y `Drawer` comparten el montaje pero declaran sus props: las de la confirmación solo están en `AlertDialog`.
+- Pruebas:
+  - Paridad de HTML entre React y Vue con los tres tonos, la espera y el tono sin acciones.
+  - En el navegador, en React y en Vue: el foco en «Cancelar», la espera sin poder cerrar, el cierre al cumplirse y que se quede abierto si falla, con el error llegando a la página.
+  - axe con la confirmación abierta, en claro y en oscuro.
+
+### Tabs
+
+- `count` en cada item: el número junto al nombre, en gris terciario y con cifras tabulares (`k5-tabs__count`), como ya lo pintaba NeuroHelp. Forma parte del nombre de la pestaña («Abiertas 12»). Acepta número o texto; `0` también se pinta.
+- `lazy`: cada panel se monta la primera vez que se abre y se queda montado, con su estado. Sin `lazy`, todos se montan al principio, como hasta ahora. El panel sin abrir sigue en el HTML, vacío, porque la pestaña lo enlaza con `aria-controls`.
+- Pruebas: paridad de HTML con y sin `lazy`; en el navegador, en React y en Vue, el nombre con el número, el panel sin montar hasta abrirlo y lo escrito que se conserva al volver; axe con el contador en la pestaña elegida, en claro y en oscuro.
+
+### Table y DataTable
+
+- Cabeceras que se parten: `wrapHeader` en `Table` y `DataTable` las deja partirse en varias líneas, y `wrap` en una columna de `DataTable` solo la suya (clases `k5-table--wrap-head` y `k5-table__head--wrap`). Hasta ahora nunca se partían (`white-space: nowrap`), así que una tabla con títulos largos se salía de su caja y había que desplazarse en horizontal para ver el estado.
+- Una cabecera de una línea mide lo mismo que antes, 34 px. Las de la fila se alinean abajo, el botón de ordenar sigue la alineación de su cabecera y las filas no cambian de alto. Sin estas props, las tablas salen como hasta ahora.
+- Pruebas: paridad de HTML; en el navegador, en React y en Vue, la misma tabla en una caja de 420 px se sale sin `wrapHeader` y cabe con él, con la cabecera más alta y las filas igual.
+
+### Arreglos
+- **Foco inicial de los diálogos** (dialog-5). React y Vue lo dejaban en el aspa y `k5-dialog` lo llevaba al primer campo. Ahora los tres hacen lo mismo con `dialogInitialFocus`, nuevo en `@1k5-tech-es/grado/patterns`: va a lo marcado con `data-autofocus` y, si no hay, al primer control del cuerpo que de verdad acepte el foco. `AlertDialog` lo deja en «Cancelar» si tiene acciones y en el aspa si no. Un `Drawer` sin velo no lo mueve: se queda en la lista.
+- **Cierre nativo** (dialog-6). Cerrar el diálogo sin pasar por Grado (un `<form method="dialog">` dentro, `close()` con la `ref`) dejaba el estado abierto, la página sin scroll y el botón de abrir sin efecto. Ahora `Dialog`, `AlertDialog`, `Drawer` y `k5-dialog` escuchan `close` y cierran también su estado. `k5-dialog` quita `open`, devuelve el foco y avisa con `close`.
+- **Aspa en pantallas táctiles** (dialog-8). Ya seguía el alto de control desde 0.9; ahora una prueba en una página táctil comprueba que mide 44 px.
+- **Clase del panel de `Popover`** (popover-3): `contentClassName` (Vue: `contentClass`), con el mismo nombre que en `Menu`.
+- **`ContextMenu` sin parada de Tab** (context-menu-4). La zona era siempre una parada de Tab, también con `disabled` o cuando lo de dentro ya recibe el foco. `focusable={false}` la quita, y `disabled` también. Mayúsculas + F10 desde el hijo enfocado sigue abriendo el menú; sin nada enfocado dentro, al cerrar el foco vuelve adonde estaba.
+
+- **Espacio en un menú** (`DropdownMenu`, `ContextMenu`, `k5-menu`) saltaba a la opción siguiente en vez de elegir la que tenía el foco: `moveFocus` lo tomaba por la inicial de una opción. Ahora elige la opción, como pide la APG.
+
+### Capa flotante
+
+`Popover` (y con él el selector de columnas de `DataTable`), `DropdownMenu`, `ContextMenu`, `Tooltip` y las listas de `Combobox`, `MultiSelect`, `TimePicker` y `AddressInput`, y también `k5-menu` y `k5-combobox`, se abren ahora en la capa superior del navegador. Para ello llevan `popover="manual"` y se muestran con `showPopover()`, con `position: fixed` junto a su control:
+
+- Ya no los recorta un contenedor con `overflow` (una tarjeta, el cuerpo de un diálogo, una tabla con scroll) ni los tapa un diálogo modal (popover-1).
+- Si no caben, dan la vuelta. `Popover` cambia de lado y de borde, los menús se alinean con el otro borde y las listas se abren hacia arriba al fondo de la ventana. Todos siguen a su control al hacer scroll y al cambiar el tamaño de la ventana.
+- Las listas tienen el mismo ancho que su campo.
+- Al abrir, el foco entra en el panel sin desplazar la página ni el contenedor.
+- En el DOM, el panel sigue dentro de su componente, así que el teclado, Escape, el clic fuera y Tab funcionan igual que antes.
+- No añade dependencias. `@1k5-tech-es/grado/patterns` exporta tres funciones nuevas: `followAnchor` coloca el panel y lo sigue, `floatingPosition` hace el cálculo y `raisePanel` lo sube a la capa superior. `menuPosition` usa ahora `floatingPosition`.
+- Hay pruebas nuevas en el navegador, en React y en Vue:
+  - Un panel dentro de una caja de 48 px con scroll sale entero y queda por encima, y la caja no se desplaza.
+  - Al fondo de la ventana, el panel se abre hacia arriba.
+  - El panel sigue al botón cuando la página se mueve.
+  - El tooltip de un diálogo sale por encima del diálogo.
+  - Tab desde el último control de un `Popover` lo cierra (popover-5).
+
+### Tamaño
+
+- `@1k5-tech-es/grado/patterns` ya se puede podar entero. Las tablas de teléfonos, IBAN y textos se calculan en funciones marcadas como puras, así que importar una sola función ya no arrastra el resto del archivo. Esto compensa casi todo lo que pesa la capa flotante: `Popover` pasa de 9,2 a 9,1 KB, `DropdownMenu` se queda en 9,6 KB, `DataTable` baja de 15,1 a 15,0 KB y `grado-elements` se queda en 13,4 KB (gzip, Vue).
+- Hay dos excepciones. `Tooltip` no comparte la capa con nada más: pasa de 7,9 a 9,0 KB y su límite sube a 9,5 KB. Las entradas de formularios (`react-hook-form` 24,3 → 25,3 KB, `vee-validate` 14,0 → 14,9 KB) llevan cuatro listas: sus límites suben a 26 y 15,5 KB.
+- `Menu` con todas sus partes pesa 10,4 KB y su límite, fijado antes de escribirlo, es de 11 KB. `DropdownMenu` pasa de 9,6 a 10,2 KB porque recibe de `Menu` el disparador propio, `open` controlado y Espacio, y se queda dentro de su límite de 10,5 KB. Cada parte de `Menu` va marcada como pura: `DropdownMenu` no carga las casillas ni las opciones únicas que no usa.
+- `Dialog` pasa a 9,3 KB (Vue 9,6) porque el pie de `AlertDialog` usa `Button` y por los textos de `dirty` en tres idiomas, y su límite sube de 9 a 10 KB. Casi toda app que usa `Dialog` ya importa `Button`.
+
 ## 0.10.0 · 2 de diciembre de 2026
 
 0.10, «Jornada». Grado pasa a tener **un único diseño**, pensado para trabajar ocho horas sin cansarse: la calma de ChatGPT y el acabado de telli.com, con los colores de 1KOMMA5°. Desaparecen los temas Consola, Marca y Campo. Lienzo gris claro con el panel de trabajo en blanco, Inter en todo, botón principal en tinta, campos con radio 10, filetes continuos, un solo lenguaje de estados y el color en tintes suaves. Todos los componentes se han adaptado. Lo funcional de 0.9 (atajos, `DataTable` agrupada, filtros en partes, `DatePicker` natural…) se queda; cambia el aspecto.

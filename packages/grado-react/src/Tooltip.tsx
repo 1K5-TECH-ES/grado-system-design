@@ -1,10 +1,10 @@
 'use client'
-import { cloneElement, forwardRef, isValidElement, useState, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, forwardRef, isValidElement, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { cx, ICON_PATHS, keyShortcuts } from '@1k5-tech-es/grado/classes'
 import { Button } from './Button.js'
 import { ShortcutKeys } from './ShortcutKeys.js'
 import { PathIcon } from './PathIcon.js'
-import { useAutoId } from './hooks.js'
+import { useAutoId, useFloating } from './hooks.js'
 
 export interface TooltipProps {
   /** Nombre del botón de información. Con trigger no se usa: el control ya tiene el suyo. */
@@ -23,6 +23,10 @@ export const Tooltip = forwardRef<HTMLSpanElement, TooltipProps>(function Toolti
 ) {
   const [open, setOpen] = useState(false),
     id = useAutoId('k5-tooltip')
+  // La etiqueta va en la capa superior, centrada sobre su control (el elemento de antes). Si no cabe
+  // encima, debajo.
+  const bubble = useRef<HTMLSpanElement>(null)
+  const { panelProps } = useFloating(open, () => bubble.current?.previousElementSibling, bubble, { side: 'top', align: 'center' })
   return (
     <span
       ref={ref}
@@ -59,7 +63,7 @@ export const Tooltip = forwardRef<HTMLSpanElement, TooltipProps>(function Toolti
         </Button>
       )}
       {open && (
-        <span role="tooltip" id={id} className="k5-tooltip__content">
+        <span ref={bubble} {...panelProps} role="tooltip" id={id} className="k5-tooltip__content">
           {content}
           {shortcut?.length ? <ShortcutKeys keys={shortcut} className="k5-tooltip__shortcut" /> : null}
         </span>
