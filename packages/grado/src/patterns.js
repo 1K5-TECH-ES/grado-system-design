@@ -139,7 +139,9 @@ export function moveFocus(event, container, selector, horizontal = false) {
   else if (event.key === 'End') next = items.length - 1
   else if (event.key === (horizontal ? 'ArrowRight' : 'ArrowDown')) next = (index + 1) % items.length
   else if (event.key === (horizontal ? 'ArrowLeft' : 'ArrowUp')) next = (index - 1 + items.length) % items.length
-  else if (!horizontal && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+  // Una letra salta a la siguiente opción que empieza por ella. El espacio no es una letra: activa la
+  // opción enfocada (antes saltaba a la siguiente, porque toda opción «empieza» por un espacio).
+  else if (!horizontal && event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const ordered = [...items.slice(index + 1), ...items.slice(0, index + 1)]
     const match = ordered.find((el) => normalizeSearch(el.textContent).startsWith(normalizeSearch(event.key)))
     if (match) {

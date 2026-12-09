@@ -1,7 +1,7 @@
 // Grupo «superposiciones y acciones»: lógica compartida de ActionBar, ContextMenu y ToggleGroup.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { floatingPosition, menuPosition, selectedCount, toggleValues } from '@1k5-tech-es/grado/patterns'
+import { floatingPosition, menuPosition, moveFocus, selectedCount, toggleValues } from '@1k5-tech-es/grado/patterns'
 import { MESSAGES } from '@1k5-tech-es/grado/messages'
 
 test('selección de ActionBar con plural en los tres idiomas', () => {
@@ -59,4 +59,32 @@ test('ToggleGroup: una opción o ninguna, o varias en el orden de las opciones',
   assert.deepEqual(toggleValues(['u'], 'b', 'multiple', ['b', 'i', 'u']), ['b', 'u'])
   assert.deepEqual(toggleValues(['b', 'u'], 'b', 'multiple', ['b', 'i', 'u']), ['u'])
   assert.deepEqual(toggleValues(['u'], 'b', 'multiple'), ['u', 'b'])
+})
+
+test('menú: una letra salta a la opción que empieza por ella; el espacio no salta, activa', () => {
+  const doc = { activeElement: null }
+  const items = ['Editar', 'Eliminar', 'Importe'].map((textContent) => ({
+    textContent,
+    disabled: false,
+    getAttribute: () => null,
+    focus() {
+      doc.activeElement = this
+    },
+  }))
+  doc.activeElement = items[0]
+  const container = { ownerDocument: doc, querySelectorAll: () => items }
+  const press = (key) => {
+    let prevented = false
+    moveFocus({ key, preventDefault: () => (prevented = true) }, container, '[role^="menuitem"]')
+    return prevented
+  }
+  assert.equal(press('i'), true)
+  assert.equal(doc.activeElement, items[2])
+  // Antes, toda opción «empezaba» por el espacio y el foco saltaba a la siguiente sin activar nada.
+  assert.equal(press(' '), false)
+  assert.equal(doc.activeElement, items[2])
+  assert.equal(press('e'), true)
+  assert.equal(doc.activeElement, items[0])
+  assert.equal(press('ArrowUp'), true)
+  assert.equal(doc.activeElement, items[2])
 })
