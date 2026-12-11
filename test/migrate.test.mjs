@@ -146,7 +146,7 @@ test('la orden migrate cambia un proyecto de 0.1 y no toca node_modules', () => 
     assert.match(readFileSync(join(dir, 'src', 'App.tsx'), 'utf8'), /@1k5\/grado-react/)
     execFileSync(process.execPath, [bin, 'migrate'], { cwd: dir, encoding: 'utf8' })
     assert.match(readFileSync(join(dir, 'src', 'App.tsx'), 'utf8'), /@1k5-tech-es\/grado-react/)
-    assert.match(readFileSync(join(dir, 'package.json'), 'utf8'), /"@1k5-tech-es\/grado-react": "\^\d+\.\d+\.\d+"/)
+    assert.match(readFileSync(join(dir, 'package.json'), 'utf8'), /"@1k5-tech-es\/grado-react": "\^\d+\.\d+\.\d+(-[\w.]+)?"/)
     assert.match(readFileSync(join(dir, '.npmrc'), 'utf8'), /^@1k5-tech-es:registry=/)
     assert.equal(readFileSync(join(dir, 'node_modules', 'x', 'index.js'), 'utf8'), "import '@1k5/grado-react'\n")
     // Segunda pasada: ya no hay nada que hacer.

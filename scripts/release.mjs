@@ -2,12 +2,15 @@
 //   node scripts/release.mjs check 0.4.0   comprueba que los tres paquetes y sus dependencias internas
 //                                          están en esa versión y que el CHANGELOG tiene su sección, con fecha
 //   node scripts/release.mjs notes 0.4.0   imprime las notas de esa versión sacadas de CHANGELOG.md
+// Una versión candidata (0.11.0-rc.1) usa la sección de su versión final (0.11.0), cuyo título la nombra.
 import { readFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 const PACKAGES = ['grado', 'grado-react', 'grado-vue', 'grado-elements']
 const [command, version] = process.argv.slice(2)
+// 0.11.0-rc.1 → 0.11.0: la candidata no tiene sección propia en el CHANGELOG.
+const section = version?.replace(/-.*$/, '')
 
 if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version ?? '')) {
   console.error('Uso: node scripts/release.mjs check|notes <versión>, p. ej. 0.4.0')
@@ -38,17 +41,19 @@ if (command === 'check') {
   const plugin = JSON.parse(read('plugins/grado/.claude-plugin/plugin.json'))
   if (plugin.version !== version) problems.push(`plugins/grado/.claude-plugin/plugin.json está en ${plugin.version}`)
   const changelog = read('CHANGELOG.md')
-  if (!changelogSection(changelog, version)) problems.push(`CHANGELOG.md no tiene la sección ${version}`)
+  if (!changelogSection(changelog, section)) problems.push(`CHANGELOG.md no tiene la sección ${section}`)
   // La web y la release enseñan el título tal cual: «sin publicar» se quedaría para siempre (pasó con 0.3.0).
-  const heading = changelog.split('\n').find((line) => line.startsWith(`## ${version} `))
-  if (heading && /sin publicar/i.test(heading)) problems.push(`el título de ${version} en CHANGELOG.md dice «sin publicar»: pon la fecha`)
+  const heading = changelog.split('\n').find((line) => line.startsWith(`## ${section} `))
+  if (heading && /sin publicar/i.test(heading)) problems.push(`el título de ${section} en CHANGELOG.md dice «sin publicar»: pon la fecha`)
+  if (heading && section !== version && !heading.includes(version))
+    problems.push(`el título de ${section} en CHANGELOG.md no nombra la candidata ${version}`)
   if (problems.length) {
     console.error(`No se puede publicar ${version}:\n- ${problems.join('\n- ')}`)
     process.exit(1)
   }
   console.log(`Todo listo para publicar ${version}.`)
 } else if (command === 'notes') {
-  console.log(changelogSection(read('CHANGELOG.md'), version) ?? '')
+  console.log(changelogSection(read('CHANGELOG.md'), section) ?? '')
 } else {
   console.error(`Orden desconocida: ${command}`)
   process.exit(1)

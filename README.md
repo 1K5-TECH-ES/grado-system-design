@@ -64,6 +64,8 @@ npm run release:check -- 0.10.0  # versiones de los cuatro paquetes y sección d
 2. `npm run release:check -- X.Y.Z`. Si la API ha cambiado, `npm run api` y revisa el diff de `api/`.
 3. Crea y sube la etiqueta `vX.Y.Z`. El workflow `Release` prueba, publica los paquetes y crea la release con las notas y los `.tgz`.
 
+Una versión candidata (`X.Y.Z-rc.N`) sigue los mismos pasos con dos diferencias. La primera: no lleva sección propia en el CHANGELOG, usa la de `X.Y.Z`, cuyo título la nombra con su fecha (`## 0.11.0 · versión candidata 0.11.0-rc.1, 11 de diciembre de 2026`). La segunda: el workflow la publica con la etiqueta de npm `next` y marca la release como versión previa, así que `npm install` sin versión sigue instalando la última final. Para probarla: `npm install @1k5-tech-es/grado@next`.
+
 Los paquetes se publican en **GitHub Packages** con el ámbito `@1k5-tech-es`, el de la organización de GitHub. Son públicos, como este repositorio, pero el registro npm de GitHub pide un token con `read:packages` incluso para descargar paquetes públicos. El workflow publica con su propio `GITHUB_TOKEN`; no hace falta configurar secretos.
 
 ### Instalar en un proyecto interno
