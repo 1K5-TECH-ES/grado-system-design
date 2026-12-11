@@ -2,7 +2,7 @@
 
 Todas las versiones de `@1k5-tech-es/grado`, `@1k5-tech-es/grado-react`, `@1k5-tech-es/grado-vue` y, desde 0.6.0, `@1k5-tech-es/grado-elements`. Los paquetes comparten número de versión.
 
-## 0.11.0 · versión candidata 0.11.0-rc.1, 11 de diciembre de 2026
+## 0.11.0 · 11 de diciembre de 2026
 
 0.11 es la primera fase del plan hacia la 1.0: arreglar lo que piden las apps. El plan dejaba «Jornada» como estaba, salvo ante un fallo concreto, y lo hubo: aplicado a NeuroHelp, Grado se veía apagado y confuso. Por eso la 0.11 trae también «más vida» (decidido el 9 de diciembre): el color con una sola función cada vez.
 

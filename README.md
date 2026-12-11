@@ -23,6 +23,7 @@ Sistema de diseño de 1KOMMA5° España. Parte de 1komma5es_help, lo ajusta a la
 | 11. Memorias (0.7.0) | Lo que pidió pasar Memorias a Grado: diálogos centrados con Tailwind 4, `Dialog` a pantalla completa y sin cabecera, `Tooltip` sobre cualquier control, cabeceras de fila en `Table` y modo por defecto en `useTheme` | Hecha |
 | 13. Jornada (0.10.0) | Un único diseño para trabajar ocho horas, con la calma de ChatGPT y el acabado de telli y los colores de 1KOMMA5°. Fuera Consola, Marca y Campo; casi blanco, solo Inter (con tamaño óptico), botón principal en tinta, controles en píldora, colores suaves y todos los componentes adaptados | Hecha |
 | 12. Revisión y Precisión (0.9.0, con 0.8.0) | Skill `grado` para las apps y revisión de componentes (0.8); rediseño inspirado en Linear: Consola a 13 px y controles de 28 px, neutros en OKLCH, Inter variable, campos hundidos y controles propios, atajos de teclado, `DataTable` agrupada, filtros en partes, `DatePicker` con texto, `Drawer` sin velo y la web abriendo en Consola | Hecha |
+| 14. Lo que piden las apps (0.11.0) | Primera fase del plan hacia la 1.0: capa flotante común, `Menu` por partes, diálogos que montan su contenido solo abiertos, con `dirty`, `size` y `asForm`, `AlertDialog` con acciones, `count` y `lazy` en `Tabs`, cabeceras de tabla que se parten y «más vida» (la berenjena dice dónde estás, avatares por tono y etiquetas que pesan lo justo) | Hecha |
 
 ## Decisiones tomadas
 
@@ -55,7 +56,7 @@ npm run figma:check   # compara design/figma-tokens.json (export de Tokens Studi
 npm run catalog       # genera catalog/index.html con todos los componentes
 npm run docs:build    # genera la web y los paquetes descargables en docs-site/dist/
 npm run docs:check    # verifica rutas, anclas, ejemplos y descargas de la web generada
-npm run release:check -- 0.10.0  # versiones de los cuatro paquetes y sección del CHANGELOG, con fecha, antes de etiquetar
+npm run release:check -- 0.11.0  # versiones de los cuatro paquetes y sección del CHANGELOG, con fecha, antes de etiquetar
 ```
 
 ## Publicar una versión
