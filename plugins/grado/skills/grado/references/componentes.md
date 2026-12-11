@@ -1,6 +1,6 @@
 # Componentes
 
-Lista de **Grado 0.10.0**. Si la app tiene otra versión, los tipos en `node_modules/@1k5-tech-es/grado-react/dist/*.d.ts` (o `grado-vue`) mandan: un componente de esta lista que no esté ahí es de una versión posterior.
+Lista de **Grado 0.11.0**. Si la app tiene otra versión, los tipos en `node_modules/@1k5-tech-es/grado-react/dist/*.d.ts` (o `grado-vue`) mandan: un componente de esta lista que no esté ahí es de una versión posterior.
 
 ## 1. Primer componente
 
@@ -142,7 +142,7 @@ La sintaxis completa y los eventos están en `node_modules/@1k5-tech-es/grado-el
 
 Al actualizar desde 0.9: un único diseño («Jornada»), sin temas; `Tabs` vuelve al subrayado por defecto (`variant="pill"` para píldoras); campos con radio 10 y filas de tabla de 40 px; `--k5-primary` pasa a la tinta y la berenjena a `--k5-brand`; sin Newsreader; `AppShell` ya no tiene `brandHeader`; `Tabs` sale en píldora por defecto (`variant="line"` para el subrayado); controles de 28 · 36 · 44 px y texto de la interfaz a 14 px. El detalle está en el CHANGELOG.
 
-## 10. Trampas conocidas (0.10.0)
+## 10. Trampas conocidas (0.11.0)
 
 - **Hasta la 0.10, `Dialog` deja su contenido montado aunque esté cerrado**: si dentro hay algo pesado, móntalo solo cuando esté abierto (`{open && <Contenido />}` o `v-if="open"`). **Desde la 0.11**, `Dialog`, `AlertDialog` y `Drawer` montan el cuerpo y el pie solo mientras están abiertos y los desmontan al cerrar: no hace falta el `{open && …}`, y lo de dentro pierde su estado al cerrar. Para conservarlo (un formulario largo a medias), `keepMounted` (Vue: `keep-mounted`). `npx @1k5-tech-es/grado migrate` avisa de cada uno con su línea.
 - **Confirmaciones: desde la 0.11, no pintes el pie de `AlertDialog` a mano.** Con `confirmLabel` y `onConfirm` (Vue: `confirm-label` y `@confirm`) pinta «Cancelar» y la acción, abre con el foco en «Cancelar» y se cierra al confirmar. Si `onConfirm` devuelve la promesa de la petición, espera con spinner sin dejar cerrar y se cierra al acabar; si falla, se queda abierto. `tone`: `danger` (por defecto), `warning` o `primary`. También `loading`, `confirmDisabled` y `cancelLabel`. Sustituye a los `ConfirmDialog` propios.

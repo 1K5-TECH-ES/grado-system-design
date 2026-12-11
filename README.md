@@ -23,6 +23,7 @@ Sistema de diseño de 1KOMMA5° España. Parte de 1komma5es_help, lo ajusta a la
 | 11. Memorias (0.7.0) | Lo que pidió pasar Memorias a Grado: diálogos centrados con Tailwind 4, `Dialog` a pantalla completa y sin cabecera, `Tooltip` sobre cualquier control, cabeceras de fila en `Table` y modo por defecto en `useTheme` | Hecha |
 | 13. Jornada (0.10.0) | Un único diseño para trabajar ocho horas, con la calma de ChatGPT y el acabado de telli y los colores de 1KOMMA5°. Fuera Consola, Marca y Campo; casi blanco, solo Inter (con tamaño óptico), botón principal en tinta, controles en píldora, colores suaves y todos los componentes adaptados | Hecha |
 | 12. Revisión y Precisión (0.9.0, con 0.8.0) | Skill `grado` para las apps y revisión de componentes (0.8); rediseño inspirado en Linear: Consola a 13 px y controles de 28 px, neutros en OKLCH, Inter variable, campos hundidos y controles propios, atajos de teclado, `DataTable` agrupada, filtros en partes, `DatePicker` con texto, `Drawer` sin velo y la web abriendo en Consola | Hecha |
+| 14. Lo que piden las apps (0.11.0) | Primera fase del plan hacia la 1.0: capa flotante común, `Menu` por partes, diálogos que montan su contenido solo abiertos, con `dirty`, `size` y `asForm`, `AlertDialog` con acciones, `count` y `lazy` en `Tabs`, cabeceras de tabla que se parten y «más vida» (la berenjena dice dónde estás, avatares por tono y etiquetas que pesan lo justo) | Hecha |
 
 ## Decisiones tomadas
 
@@ -55,7 +56,7 @@ npm run figma:check   # compara design/figma-tokens.json (export de Tokens Studi
 npm run catalog       # genera catalog/index.html con todos los componentes
 npm run docs:build    # genera la web y los paquetes descargables en docs-site/dist/
 npm run docs:check    # verifica rutas, anclas, ejemplos y descargas de la web generada
-npm run release:check -- 0.10.0  # versiones de los cuatro paquetes y sección del CHANGELOG, con fecha, antes de etiquetar
+npm run release:check -- 0.11.0  # versiones de los cuatro paquetes y sección del CHANGELOG, con fecha, antes de etiquetar
 ```
 
 ## Publicar una versión
@@ -63,6 +64,8 @@ npm run release:check -- 0.10.0  # versiones de los cuatro paquetes y sección d
 1. Sube la versión en los cuatro `package.json` (y la dependencia `@1k5-tech-es/grado` de React, Vue y Elements) y en `plugins/grado/.claude-plugin/plugin.json`, `npm install --package-lock-only`, y escribe su sección en `CHANGELOG.md` con la fecha en el título. Actualiza la versión y lo que haya cambiado en la skill (`plugins/grado/skills/grado/`) y en `GUIA-INTEGRACION.md`: `npm test` avisa si se quedan atrás. Las guías de uso de la skill se generan con `npm run skill` desde las de la web.
 2. `npm run release:check -- X.Y.Z`. Si la API ha cambiado, `npm run api` y revisa el diff de `api/`.
 3. Crea y sube la etiqueta `vX.Y.Z`. El workflow `Release` prueba, publica los paquetes y crea la release con las notas y los `.tgz`.
+
+Una versión candidata (`X.Y.Z-rc.N`) sigue los mismos pasos con dos diferencias. La primera: no lleva sección propia en el CHANGELOG, usa la de `X.Y.Z`, cuyo título la nombra con su fecha (`## 0.11.0 · versión candidata 0.11.0-rc.1, 11 de diciembre de 2026`). La segunda: el workflow la publica con la etiqueta de npm `next` y marca la release como versión previa, así que `npm install` sin versión sigue instalando la última final. Para probarla: `npm install @1k5-tech-es/grado@next`.
 
 Los paquetes se publican en **GitHub Packages** con el ámbito `@1k5-tech-es`, el de la organización de GitHub. Son públicos, como este repositorio, pero el registro npm de GitHub pide un token con `read:packages` incluso para descargar paquetes públicos. El workflow publica con su propio `GITHUB_TOKEN`; no hace falta configurar secretos.
 

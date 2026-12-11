@@ -107,7 +107,7 @@ test('las descargas contienen paquetes compilados y sus versiones coinciden', ()
       assert.ok(archive.includes('package/dist/tokens.css'), path)
       assert.ok(archive.includes('package/dist/grado.css'), path)
     }
-    const version = path.match(/-(\d+\.\d+\.\d+)\.tgz$/)[1]
+    const version = path.match(/-(\d+\.\d+\.\d+(?:-[\w.]+)?)\.tgz$/)[1]
     assert.ok(archive.includes(`"version": "${version}"`))
   }
 })
@@ -127,7 +127,11 @@ test('cada componente tiene su página con guía de uso en tres partes y propied
 })
 
 test('Estado lista todos los componentes y Cambios empieza por la versión actual', () => {
-  const version = JSON.parse(readFileSync(new URL('../../packages/grado/package.json', import.meta.url), 'utf8')).version
+  // Una versión candidata (0.11.0-rc.1) no tiene sección propia: va en la de su versión final.
+  const version = JSON.parse(readFileSync(new URL('../../packages/grado/package.json', import.meta.url), 'utf8')).version.replace(
+    /-.*$/,
+    '',
+  )
   const status = pageHtml('status')
   const components = data.coverage.map((c) => c.id)
   assert.ok(components.length >= 74)
